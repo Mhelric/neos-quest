@@ -31,13 +31,28 @@
     - The fade alone is available as `fade_out()`/`fade_in()`. Signals: `transition_started`, `scene_ready`, `transition_finished`.
     - The last `spawn_id`/`facing` are stored in `last_spawn_id`/`last_facing`.
 
+- **Phase 1, step 2 (Neo Player Controller) — DONE** (29 headless checks pass; screenshots checked for all 4 directions):
+  - `scripts/tools/sprite_sheet_loader.gd` (`SpriteSheetLoader`) builds directional `SpriteFrames` from `data/neo_animations.json`. Tweak FPS there, not in code.
+  - `scripts/components/weapon_data.gd` (`WeaponData`) + `resources/weapons/sword_starlight_tier1.tres`.
+  - `scenes/player/player.tscn` + `scripts/player/player.gd` (`Player`):
+    - 8-way movement with Zelda-style 4-way facing (diagonals keep the current facing).
+    - IDLE / MOVE / ROLL (i-frames 0.35s) / SLASH (3-hit combo, last hit +1 damage, roll-cancel on settle frames) / SHIELD_PARRY (0.18s window on press) / SHIELD_HOLD (strafe, front-only cover) / HURT (knockback, 1s blinking invulnerability).
+    - Sockets follow `neo_socket_anchors.json` per frame. Left is mirrored.
+    - The hit conventions are in `CLAUDE.md`.
+  - `scenes/objects/training_dummy.tscn` (`TrainingDummy`) wobbles and flashes on hit. It can be reused in the yard.
+  - `scenes/levels/dev_sandbox.tscn` is the **temporary main scene** (F5). It is a fenced grass yard with 2 dummies, a debug readout, and F1 to simulate a hit from the front.
+  - All tuning values (`move_speed` 140, `roll_speed` 260, `parry_window` 0.18, etc.) are `@export`s on `Player`.
+
 ## Current active file & exact next task
-- **Code track (Claude Code) — Phase 1, step 2 (Neo Player Controller):**
-  - Build the `scripts/tools/sprite_sheet_loader.gd` helper, which turns the manifest grids into `SpriteFrames` (Down/Up/Right rows; Left = `flip_h`).
-  - Then `scenes/player/player.tscn` + `scripts/player/player.gd`: Layered Weapon-Socket hierarchy and the IDLE / MOVE / ROLL / SLASH / SHIELD_HOLD / SHIELD_PARRY / HURT state machine, driven by `data/neo_socket_anchors.json`.
-  - After that: `scenes/levels/arthurs_house.tscn`, `scenes/levels/blacksmith_yard.tscn`, `scenes/enemies/peapod.tscn`.
+- **Code track (Claude Code) — Phase 1, step 3 (Arthur's House):**
+  - `scenes/levels/arthurs_house.tscn` uses the interior `TileMapLayer`s (floor + walls/borders from `arthurs_interior_tileset_32x32.png`), the prop sprites with collisions, and a forge `PointLight2D`.
+  - The **Equipment Chest** (`scenes/objects/equipment_chest.tscn`, layer 8 `interact()`) grants `has_sword` + `has_shield` and sets the flag `&"arthurs_house_chest_opened"`.
+  - The front-door trigger calls `SceneTransition.change_scene("res://scenes/levels/blacksmith_yard.tscn", &"from_house")`.
+  - Then make `arthurs_house.tscn` the main scene instead of `dev_sandbox.tscn`.
+  - After that: `scenes/levels/blacksmith_yard.tscn` and `scenes/enemies/peapod.tscn`.
 
 ## Known bugs / pending tests
-- No main scene is set yet, so pressing F5 asks you to pick one.
+- Not yet play-tested by a human: check that movement and roll speeds, the combo timing and the parry window feel right. Tune them with the `Player` exports.
+- Headless tests: inject input with `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`. Injected `action_press` calls don't register as `just_pressed` reliably. Test scripts must not reference `Player`/`GameState` by class name at compile time, because autoloads aren't registered yet when a `--script` compiles.
 - `neo_swing_64x64.png` cells (3,0) and (2,2), and `peapod_spit_64x64.png` cell (2,2), have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame.
 - Left-facing uses `flip_h` on the Right row, so socket anchors from `neo_socket_anchors.json` must be mirrored in code (`x -> 64 - x`, `rot_deg -> -rot_deg`).

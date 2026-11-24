@@ -138,8 +138,9 @@ func from_dict(data: Dictionary) -> void:
 	new_game()
 	has_sword = data.get("has_sword", false)
 	has_shield = data.get("has_shield", false)
-	hearts = data.get("hearts", START_HEARTS)
-	health = data.get("health", max_health())
-	sols = data.get("sols", 0)
+	# int() because JSON numbers load as float.
+	hearts = int(data.get("hearts", START_HEARTS))
+	health = int(data.get("health", max_health()))
+	sols = int(data.get("sols", 0))
 	for f: String in data.get("flags", []):
 		set_flag(StringName(f))

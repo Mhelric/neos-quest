@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/dev_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/arthurs_yard_tileset_32x32.png" id="2_yard"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/objects/training_dummy.tscn" id="4_dummy"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_grass"]
+texture = ExtResource("2_yard")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_yard"]
+tile_size = Vector2i(32, 32)
+sources/0 = SubResource("TileSetAtlasSource_grass")
+
+[node name="DevSandbox" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_sandbox")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -10
+tile_set = SubResource("TileSet_yard")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(352, 224)
+
+[node name="TrainingDummy" parent="." instance=ExtResource("4_dummy")]
+position = Vector2(352, 150)
+
+[node name="TrainingDummy2" parent="." instance=ExtResource("4_dummy")]
+position = Vector2(460, 240)
+
+[node name="DebugLayer" type="CanvasLayer" parent="."]
+
+[node name="DebugLabel" type="Label" parent="DebugLayer"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1400.0
+offset_bottom = 90.0
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_outline_color = Color(0.0941, 0.0941, 0.1333, 1)
+theme_override_constants/outline_size = 6

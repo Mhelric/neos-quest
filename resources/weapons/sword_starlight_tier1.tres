@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/components/weapon_data.gd" id="1_wdata"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/sword_starlight_tier1.png" id="2_hand"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/sword_sheathed_back.png" id="3_back"]
+
+[resource]
+script = ExtResource("1_wdata")
+id = &"starlight_sword"
+display_name = "Starlight Sword"
+tier = 1
+hand_texture = ExtResource("2_hand")
+sheathed_texture = ExtResource("3_back")
+hilt_pivot = Vector2(16, 25)
+vfx_tint = Color(1, 1, 1, 1)
+damage = 1
+final_combo_bonus = 1
+knockback = 160.0

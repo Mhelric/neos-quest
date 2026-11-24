@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://resources/weapons/sword_starlight_tier1.tres" id="2_sword"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/shield_winged_star.png" id="3_shield"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(14, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(16, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_weapon"]
+size = Vector2(30, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(18, 18)
+
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+collision_mask = 17
+motion_mode = 1
+script = ExtResource("1_player")
+weapon = ExtResource("2_sword")
+
+[node name="ShadowSprite" type="Sprite2D" parent="."]
+
+[node name="BackSocket" type="Node2D" parent="."]
+z_index = -1
+
+[node name="SheathedSprite" type="Sprite2D" parent="BackSocket"]
+visible = false
+
+[node name="BodySprite" type="AnimatedSprite2D" parent="."]
+
+[node name="HandSocket" type="Node2D" parent="."]
+z_index = 1
+
+[node name="WeaponSprite" type="Sprite2D" parent="HandSocket"]
+visible = false
+
+[node name="ShieldSprite" type="Sprite2D" parent="HandSocket"]
+visible = false
+texture = ExtResource("3_shield")
+hframes = 3
+
+[node name="SlashArcVFX" type="AnimatedSprite2D" parent="HandSocket"]
+visible = false
+
+[node name="HitboxPivot" type="Node2D" parent="."]
+position = Vector2(0, -14)
+
+[node name="WeaponHitbox" type="Area2D" parent="HitboxPivot"]
+collision_layer = 8
+collision_mask = 160
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxPivot/WeaponHitbox"]
+position = Vector2(18, 0)
+shape = SubResource("RectangleShape2D_weapon")
+
+[node name="InteractArea" type="Area2D" parent="HitboxPivot"]
+collision_layer = 0
+collision_mask = 128
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxPivot/InteractArea"]
+position = Vector2(14, 0)
+shape = SubResource("RectangleShape2D_interact")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="FeetCollision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -16)
+zoom = Vector2(3, 3)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

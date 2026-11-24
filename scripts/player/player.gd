@@ -1,0 +1,593 @@
+class_name Player
+extends CharacterBody2D
+## Neo: 8-way movement, 4-way facing, Layered Weapon-Socket rendering and the
+## Phase 1 state machine (IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT).
+##
+## Hit conventions (used by enemies, props and projectiles):
+## - Enemy attacks hit `Hurtbox` (layer 3) and call
+##   `player.receive_hit(damage, source_position)` on its parent. The return
+##   value tells a projectile whether it was BLOCKED or PARRIED (reflect it).
+## - Neo's sword (`WeaponHitbox`, layer 4) hits areas/bodies on layers 6 and 8
+##   and calls `take_hit(damage: int, source_position: Vector2)` on the area
+##   itself, or on its parent if the area has no such method.
+## - `interact` calls `interact(player)` on the first area/body (or its parent)
+##   on layer 8 in front of Neo.
+
+signal state_changed(old_state: State, new_state: State)
+signal facing_changed(facing: Vector2)
+signal attack_landed(target: Node)
+signal blocked(source_position: Vector2)
+signal parried(source_position: Vector2)
+signal hurt(damage: int)
+signal interacted(target: Node)
+
+enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT }
+enum HitResult { IGNORED, HIT, BLOCKED, PARRIED }
+
+const ANIMATIONS_PATH: String = "res://data/neo_animations.json"
+const ANCHORS_PATH: String = "res://data/neo_socket_anchors.json"
+const SLASH_VFX_SHEET: String = "res://assets/vfx/vfx_slash_arc.png"
+const PARRY_VFX_SHEET: String = "res://assets/vfx/vfx_parry_ring.png"
+## Swing frames where the blade can hit (anchors with a visible slash arc).
+const ACTIVE_SWING_VFX_FRAMES: Array[int] = [0, 1, 2]
+const DIAGONAL_THRESHOLD: float = 0.3
+
+@export_group("Movement")
+@export var move_speed: float = 140.0
+@export var acceleration: float = 1400.0
+@export var friction: float = 1800.0
+
+@export_group("Roll")
+@export var roll_speed: float = 260.0
+## Speed multiplier at the end of the roll (eases from 1.0 down to this).
+@export var roll_end_speed_scale: float = 0.35
+@export var roll_iframe_time: float = 0.35
+@export var roll_cooldown: float = 0.12
+
+@export_group("Sword")
+@export var weapon: WeaponData
+@export var max_combo: int = 3
+@export var slash_lunge_speed: float = 80.0
+
+@export_group("Shield")
+@export var shield_move_speed: float = 55.0
+@export var parry_window: float = 0.18
+## Minimum dot(facing, direction to attacker) for the shield to cover a hit.
+@export var shield_cover_dot: float = 0.35
+
+@export_group("Damage")
+@export var hurt_time: float = 0.25
+@export var invulnerable_time: float = 1.0
+@export var hurt_knockback: float = 220.0
+
+var state: State = State.IDLE
+## Always one of the four cardinal directions.
+var facing: Vector2 = Vector2.DOWN
+var input_enabled: bool = true
+
+var _input_dir: Vector2 = Vector2.ZERO
+var _state_time: float = 0.0
+var _roll_dir: Vector2 = Vector2.DOWN
+var _roll_cooldown_left: float = 0.0
+var _invulnerable_left: float = 0.0
+var _knockback_dir: Vector2 = Vector2.ZERO
+var _combo_step: int = 0
+var _combo_queued: bool = false
+var _hit_this_swing: Array[Node] = []
+var _anchors: Dictionary = {}
+var _cell_size: Vector2 = Vector2(64, 64)
+var _pivot_foot: Vector2 = Vector2(32, 61)
+var _parry_vfx_playing: bool = false
+
+@onready var shadow_sprite: Sprite2D = $ShadowSprite
+@onready var back_socket: Node2D = $BackSocket
+@onready var sheathed_sprite: Sprite2D = $BackSocket/SheathedSprite
+@onready var body_sprite: AnimatedSprite2D = $BodySprite
+@onready var hand_socket: Node2D = $HandSocket
+@onready var weapon_sprite: Sprite2D = $HandSocket/WeaponSprite
+@onready var shield_sprite: Sprite2D = $HandSocket/ShieldSprite
+@onready var slash_vfx: AnimatedSprite2D = $HandSocket/SlashArcVFX
+@onready var hitbox_pivot: Node2D = $HitboxPivot
+@onready var weapon_hitbox: Area2D = $HitboxPivot/WeaponHitbox
+@onready var interact_area: Area2D = $HitboxPivot/InteractArea
+@onready var hurtbox: Area2D = $Hurtbox
+
+
+func _ready() -> void:
+	add_to_group(&"player")
+	_anchors = SpriteSheetLoader.load_json(ANCHORS_PATH)
+	_cell_size = _vec2(_anchors.get("cell_size", [64, 64]))
+	_pivot_foot = _vec2(_anchors.get("pivot_foot", [32, 61]))
+
+	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(ANIMATIONS_PATH)
+	body_sprite.centered = true
+	body_sprite.offset = _cell_size / 2.0 - _pivot_foot
+	body_sprite.frame_changed.connect(_apply_sockets)
+	body_sprite.animation_finished.connect(_on_body_animation_finished)
+
+	_setup_vfx()
+	_setup_shadow()
+	shield_sprite.offset = Vector2(16, 16) - _vec2(_anchors.get("shield_pivot", [16, 16]))
+	apply_weapon(weapon)
+
+	GameState.equipment_changed.connect(_on_equipment_changed)
+	hitbox_pivot.rotation = facing.angle()
+	_change_state(State.IDLE)
+
+
+func _physics_process(delta: float) -> void:
+	_input_dir = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") if input_enabled else Vector2.ZERO
+	_state_time += delta
+	_roll_cooldown_left = maxf(_roll_cooldown_left - delta, 0.0)
+	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+
+	match state:
+		State.IDLE, State.MOVE:
+			_physics_free_move(delta)
+		State.ROLL:
+			_physics_roll()
+		State.SLASH:
+			_physics_slash(delta)
+		State.SHIELD_PARRY:
+			_physics_shield_parry(delta)
+		State.SHIELD_HOLD:
+			_physics_shield_hold(delta)
+		State.HURT:
+			_physics_hurt(delta)
+
+	move_and_slide()
+	_update_blink()
+
+
+# --------------------------------------------------------------- public API
+
+## Called by enemy attacks and projectiles. See the hit conventions at the top.
+func receive_hit(damage: int, source_position: Vector2, knockback: float = -1.0) -> HitResult:
+	if GameState.is_dead() or _invulnerable_left > 0.0:
+		return HitResult.IGNORED
+	var to_source: Vector2 = global_position.direction_to(source_position)
+	var covered: bool = to_source == Vector2.ZERO or facing.dot(to_source) >= shield_cover_dot
+	if covered and state == State.SHIELD_PARRY:
+		_play_parry_vfx()
+		parried.emit(source_position)
+		return HitResult.PARRIED
+	if covered and state == State.SHIELD_HOLD:
+		velocity = -to_source * 60.0
+		blocked.emit(source_position)
+		return HitResult.BLOCKED
+
+	_knockback_dir = -to_source if to_source != Vector2.ZERO else -facing
+	if knockback >= 0.0:
+		_knockback_dir *= knockback / hurt_knockback
+	_invulnerable_left = invulnerable_time
+	GameState.damage(damage)
+	hurt.emit(damage)
+	_change_state(State.HURT)
+	return HitResult.HIT
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_left > 0.0
+
+
+func apply_weapon(data: WeaponData) -> void:
+	weapon = data
+	if weapon == null:
+		weapon_sprite.texture = null
+		sheathed_sprite.texture = null
+		return
+	weapon_sprite.texture = weapon.hand_texture
+	if weapon.hand_texture != null:
+		weapon_sprite.offset = weapon.hand_texture.get_size() / 2.0 - weapon.hilt_pivot
+	sheathed_sprite.texture = weapon.sheathed_texture
+	slash_vfx.modulate = weapon.vfx_tint
+	_apply_sockets()
+
+
+## Turns Neo to face a direction (cardinalised). Used by cutscenes and spawns.
+func face(direction: Vector2) -> void:
+	if direction == Vector2.ZERO:
+		return
+	var new_facing: Vector2 = Vector2(signf(direction.x), 0.0) if absf(direction.x) >= absf(direction.y) else Vector2(0.0, signf(direction.y))
+	if new_facing == facing:
+		return
+	facing = new_facing
+	hitbox_pivot.rotation = facing.angle()
+	facing_changed.emit(facing)
+	_play_state_animation()
+
+
+# --------------------------------------------------------------- states
+
+func _change_state(new_state: State) -> void:
+	var old_state: State = state
+	_exit_state(old_state)
+	state = new_state
+	_state_time = 0.0
+	_enter_state(new_state)
+	if old_state != new_state:
+		state_changed.emit(old_state, new_state)
+
+
+func _enter_state(s: State) -> void:
+	match s:
+		State.ROLL:
+			_roll_dir = _input_dir.normalized() if _input_dir != Vector2.ZERO else facing
+			_update_facing(_roll_dir)
+			_invulnerable_left = maxf(_invulnerable_left, roll_iframe_time)
+		State.SLASH:
+			_combo_step += 1
+			_combo_queued = false
+			_hit_this_swing.clear()
+			_update_facing(_input_dir)
+			velocity = facing * slash_lunge_speed
+		State.SHIELD_PARRY, State.SHIELD_HOLD:
+			velocity = Vector2.ZERO
+		State.HURT:
+			velocity = _knockback_dir * hurt_knockback
+			_combo_step = 0
+	_play_state_animation(true)
+
+
+func _exit_state(s: State) -> void:
+	match s:
+		State.ROLL:
+			_roll_cooldown_left = roll_cooldown
+		State.HURT:
+			body_sprite.self_modulate = Color.WHITE
+
+
+func _physics_free_move(delta: float) -> void:
+	if _try_start_action():
+		return
+	if _input_dir != Vector2.ZERO:
+		velocity = velocity.move_toward(_input_dir * move_speed, acceleration * delta)
+		_update_facing(_input_dir)
+		if state != State.MOVE:
+			_change_state(State.MOVE)
+	else:
+		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+		if state != State.IDLE:
+			_change_state(State.IDLE)
+
+
+func _physics_roll() -> void:
+	var duration: float = _animation_length(&"roll")
+	var t: float = clampf(_state_time / duration, 0.0, 1.0) if duration > 0.0 else 1.0
+	velocity = _roll_dir * roll_speed * lerpf(1.0, roll_end_speed_scale, t)
+
+
+func _physics_slash(delta: float) -> void:
+	velocity = velocity.move_toward(Vector2.ZERO, friction * 0.5 * delta)
+	if _just_pressed(&"attack") and _combo_step < max_combo:
+		_combo_queued = true
+	if _swing_hit_active():
+		_process_weapon_hits()
+	# Late roll-cancel out of the settle frames.
+	if body_sprite.frame >= 3 and _just_pressed(&"roll") and _roll_cooldown_left <= 0.0:
+		_combo_step = 0
+		_change_state(State.ROLL)
+
+
+func _physics_shield_parry(delta: float) -> void:
+	velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+	if _state_time < parry_window:
+		return
+	if _pressed(&"shield") and GameState.has_shield:
+		_change_state(State.SHIELD_HOLD)
+	else:
+		_change_state(State.IDLE)
+
+
+func _physics_shield_hold(delta: float) -> void:
+	if not _pressed(&"shield") or not GameState.has_shield:
+		_change_state(State.IDLE)
+		return
+	if _just_pressed(&"roll") and _roll_cooldown_left <= 0.0:
+		_change_state(State.ROLL)
+		return
+	# Strafe: facing stays locked while the shield is up.
+	velocity = velocity.move_toward(_input_dir * shield_move_speed, acceleration * delta)
+
+
+func _physics_hurt(delta: float) -> void:
+	velocity = velocity.move_toward(Vector2.ZERO, friction * 0.6 * delta)
+	if _state_time >= hurt_time and not GameState.is_dead():
+		_change_state(State.IDLE)
+
+
+func _try_start_action() -> bool:
+	if _just_pressed(&"roll") and _roll_cooldown_left <= 0.0:
+		_change_state(State.ROLL)
+		return true
+	if _just_pressed(&"attack") and GameState.has_sword and weapon != null:
+		_combo_step = 0
+		_change_state(State.SLASH)
+		return true
+	if GameState.has_shield:
+		if _just_pressed(&"shield"):
+			_change_state(State.SHIELD_PARRY)
+			return true
+		if _pressed(&"shield"):
+			_change_state(State.SHIELD_HOLD)
+			return true
+	if _just_pressed(&"interact"):
+		return _try_interact()
+	return false
+
+
+func _on_body_animation_finished() -> void:
+	match state:
+		State.ROLL:
+			_change_state(State.MOVE if _input_dir != Vector2.ZERO else State.IDLE)
+		State.SLASH:
+			if _combo_queued and _combo_step < max_combo:
+				_change_state(State.SLASH)
+			else:
+				_combo_step = 0
+				_change_state(State.IDLE)
+
+
+# --------------------------------------------------------------- combat & interaction
+
+func _swing_hit_active() -> bool:
+	var anchor: Dictionary = _swing_anchor(body_sprite.frame)
+	return int(anchor.get("vfx_frame", -1)) in ACTIVE_SWING_VFX_FRAMES
+
+
+func _process_weapon_hits() -> void:
+	var damage: int = weapon.damage + (weapon.final_combo_bonus if _combo_step >= max_combo else 0)
+	var candidates: Array[Node] = []
+	candidates.append_array(weapon_hitbox.get_overlapping_areas())
+	candidates.append_array(weapon_hitbox.get_overlapping_bodies())
+	for candidate: Node in candidates:
+		var target: Node = _hit_target(candidate, &"take_hit")
+		if target == null or target == self or target in _hit_this_swing:
+			continue
+		_hit_this_swing.append(target)
+		target.call(&"take_hit", damage, global_position)
+		attack_landed.emit(target)
+
+
+func _try_interact() -> bool:
+	var candidates: Array[Node] = []
+	candidates.append_array(interact_area.get_overlapping_areas())
+	candidates.append_array(interact_area.get_overlapping_bodies())
+	var best: Node = null
+	var best_dist: float = INF
+	for candidate: Node in candidates:
+		var target: Node = _hit_target(candidate, &"interact")
+		if target == null:
+			continue
+		var dist: float = global_position.distance_squared_to((candidate as Node2D).global_position)
+		if dist < best_dist:
+			best = target
+			best_dist = dist
+	if best == null:
+		return false
+	best.call(&"interact", self)
+	interacted.emit(best)
+	return true
+
+
+func _hit_target(node: Node, method: StringName) -> Node:
+	if node.has_method(method):
+		return node
+	var parent: Node = node.get_parent()
+	if parent != null and parent.has_method(method):
+		return parent
+	return null
+
+
+# --------------------------------------------------------------- facing & animation
+
+## Zelda-style: on a diagonal, keep the current facing if it is one of the two
+## pressed directions, so strafing along a wall does not flicker the sprite.
+func _update_facing(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	var diagonal: bool = absf(dir.x) > DIAGONAL_THRESHOLD and absf(dir.y) > DIAGONAL_THRESHOLD
+	if diagonal:
+		if facing.x != 0.0 and signf(dir.x) == facing.x:
+			return
+		if facing.y != 0.0 and signf(dir.y) == facing.y:
+			return
+	face(dir)
+
+
+func _dir_name() -> String:
+	if facing.y < 0.0:
+		return "up"
+	if facing.y > 0.0:
+		return "down"
+	return "right"
+
+
+func _state_animation_base() -> StringName:
+	match state:
+		State.MOVE:
+			return &"walk"
+		State.ROLL:
+			return &"roll"
+		State.SLASH:
+			return &"swing"
+		State.SHIELD_HOLD:
+			return &"block"
+		State.SHIELD_PARRY:
+			return &"parry"
+		State.HURT:
+			return &"idle"
+	return &"idle"
+
+
+func _play_state_animation(restart: bool = false) -> void:
+	var anim: StringName = StringName("%s_%s" % [_state_animation_base(), _dir_name()])
+	body_sprite.flip_h = facing.x < 0.0
+	if restart or not body_sprite.is_playing() or not _same_base(body_sprite.animation, anim):
+		body_sprite.stop()
+		body_sprite.play(anim)
+	elif body_sprite.animation != anim:
+		# Same action, new direction: keep the cycle position (walk turns).
+		var frame: int = body_sprite.frame
+		var progress: float = body_sprite.frame_progress
+		body_sprite.play(anim)
+		body_sprite.set_frame_and_progress(frame, progress)
+	if state == State.HURT:
+		body_sprite.self_modulate = Color(1.0, 0.45, 0.45)
+	_apply_sockets()
+
+
+func _same_base(a: StringName, b: StringName) -> bool:
+	return String(a).get_slice("_", 0) == String(b).get_slice("_", 0)
+
+
+func _animation_length(base: StringName) -> float:
+	var anim: StringName = StringName("%s_%s" % [base, _dir_name()])
+	var frames: SpriteFrames = body_sprite.sprite_frames
+	if frames == null or not frames.has_animation(anim):
+		return 0.0
+	return frames.get_frame_count(anim) / frames.get_animation_speed(anim)
+
+
+# --------------------------------------------------------------- layered sockets
+
+## Positions BackSocket / HandSocket / VFX for the current body frame using
+## `data/neo_socket_anchors.json`. Left reuses the right anchors mirrored.
+func _apply_sockets() -> void:
+	if _anchors.is_empty():
+		return
+	var dir: String = _dir_name()
+	var flip: bool = facing.x < 0.0
+	var mirror: float = -1.0 if flip else 1.0
+	var frame: int = body_sprite.frame
+
+	# Sheathed sword on the back.
+	var show_sheathed: bool = GameState.has_sword and weapon != null and state not in [State.SLASH, State.ROLL]
+	sheathed_sprite.visible = show_sheathed
+	if show_sheathed:
+		var back: Dictionary = _anchors["walk_back_socket"][dir]
+		var dy: float = 0.0
+		if state == State.MOVE:
+			var bob: Array = back.get("body_dy", [])
+			if not bob.is_empty():
+				dy = float(bob[frame % bob.size()])
+		back_socket.position = _cell_to_local(float(back["x"]), float(back["y"]) + dy, flip)
+		back_socket.rotation_degrees = float(back.get("rot_deg", 0.0)) * mirror
+		back_socket.z_index = int(back.get("z_index", -1))
+		sheathed_sprite.flip_h = flip
+
+	weapon_sprite.visible = false
+	shield_sprite.visible = false
+	if not _parry_vfx_playing:
+		slash_vfx.visible = false
+
+	if state == State.SLASH:
+		var hand: Dictionary = _swing_anchor(frame)
+		if hand.is_empty():
+			return
+		hand_socket.position = _cell_to_local(float(hand["x"]), float(hand["y"]), flip)
+		hand_socket.z_index = int(hand.get("z_index", 1))
+		weapon_sprite.visible = true
+		weapon_sprite.flip_h = flip
+		weapon_sprite.rotation_degrees = float(hand["rot_deg"]) * mirror
+		var vfx_frame: int = int(hand.get("vfx_frame", -1))
+		if vfx_frame >= 0:
+			var vfx_xy: Array = hand.get("vfx_xy", [32, 32])
+			slash_vfx.visible = true
+			slash_vfx.animation = &"slash"
+			slash_vfx.frame = vfx_frame
+			slash_vfx.position = _cell_to_local(float(vfx_xy[0]), float(vfx_xy[1]), flip) - hand_socket.position
+			slash_vfx.rotation_degrees = float(hand.get("vfx_rot", 0.0)) * mirror
+			slash_vfx.flip_h = flip
+			slash_vfx.flip_v = bool(hand.get("vfx_flip_v", false))
+	elif state == State.SHIELD_HOLD or state == State.SHIELD_PARRY:
+		var idx: int = 1 if state == State.SHIELD_PARRY else 0
+		var shield: Dictionary = _anchors["block_shield_socket"][dir][idx]
+		hand_socket.position = _cell_to_local(float(shield["x"]), float(shield["y"]), flip)
+		hand_socket.z_index = int(shield.get("z_index", 1))
+		shield_sprite.visible = true
+		shield_sprite.frame = int(shield.get("frame", 0))
+		shield_sprite.flip_h = flip
+
+
+func _swing_anchor(frame: int) -> Dictionary:
+	var list: Array = _anchors.get("swing_hand_socket", {}).get(_dir_name(), [])
+	if list.is_empty():
+		return {}
+	return list[clampi(frame, 0, list.size() - 1)]
+
+
+## Converts a pixel inside a 64x64 cell to a position relative to Neo's feet.
+func _cell_to_local(x: float, y: float, flip: bool) -> Vector2:
+	var px: float = _cell_size.x - x if flip else x
+	return Vector2(px - _pivot_foot.x, y - _pivot_foot.y)
+
+
+# --------------------------------------------------------------- visuals setup
+
+func _setup_vfx() -> void:
+	var frames := SpriteFrames.new()
+	frames.remove_animation(&"default")
+	SpriteSheetLoader.add_grid_animation(frames, &"slash", load(SLASH_VFX_SHEET), Vector2i(64, 64), 4, 0, 15.0, false)
+	SpriteSheetLoader.add_grid_animation(frames, &"parry", load(PARRY_VFX_SHEET), Vector2i(48, 48), 4, 0, 16.0, false)
+	slash_vfx.sprite_frames = frames
+	slash_vfx.animation = &"slash"
+	slash_vfx.visible = false
+	slash_vfx.animation_finished.connect(_on_vfx_finished)
+
+
+func _play_parry_vfx() -> void:
+	_parry_vfx_playing = true
+	slash_vfx.visible = true
+	slash_vfx.position = Vector2.ZERO
+	slash_vfx.rotation = 0.0
+	slash_vfx.flip_h = false
+	slash_vfx.flip_v = false
+	slash_vfx.modulate = Color.WHITE
+	slash_vfx.play(&"parry")
+
+
+func _on_vfx_finished() -> void:
+	if slash_vfx.animation == &"parry":
+		_parry_vfx_playing = false
+		slash_vfx.visible = false
+		slash_vfx.modulate = weapon.vfx_tint if weapon != null else Color.WHITE
+
+
+func _setup_shadow() -> void:
+	var w: int = 20
+	var h: int = 7
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var shadow_color := Color("#181822", 0.35)
+	for y: int in h:
+		for x: int in w:
+			var nx: float = (x + 0.5 - w / 2.0) / (w / 2.0)
+			var ny: float = (y + 0.5 - h / 2.0) / (h / 2.0)
+			if nx * nx + ny * ny <= 1.0:
+				img.set_pixel(x, y, shadow_color)
+	shadow_sprite.texture = ImageTexture.create_from_image(img)
+	shadow_sprite.position = Vector2(0, -1)
+
+
+func _update_blink() -> void:
+	var blinking: bool = _invulnerable_left > 0.0 and state != State.ROLL
+	modulate.a = (0.35 if fmod(_invulnerable_left, 0.12) < 0.06 else 1.0) if blinking else 1.0
+
+
+func _on_equipment_changed(_item: StringName, _owned: bool) -> void:
+	_apply_sockets()
+
+
+# --------------------------------------------------------------- helpers
+
+func _just_pressed(action: StringName) -> bool:
+	return input_enabled and Input.is_action_just_pressed(action)
+
+
+func _pressed(action: StringName) -> bool:
+	return input_enabled and Input.is_action_pressed(action)
+
+
+func _vec2(value: Variant) -> Vector2:
+	var arr: Array = value
+	return Vector2(float(arr[0]), float(arr[1]))

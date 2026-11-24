@@ -52,6 +52,18 @@ Player (CharacterBody2D)
 ```
 Weapons are never drawn into the body sheets. Swapping a weapon or tier only changes `WeaponSprite` through a `WeaponData` resource.
 
+The real scene (`scenes/player/player.tscn`) also has `BackSocket/SheathedSprite`, `HitboxPivot/WeaponHitbox`, `HitboxPivot/InteractArea`, `Hurtbox`, `FeetCollision` and `Camera2D` (zoom 3).
+
+## Hit & interaction conventions (all enemies, props and projectiles follow these)
+- **Enemy → Neo:** an enemy attack `Area2D` (layer 7, mask 3) overlaps Neo's `Hurtbox`. It calls `hurtbox.get_parent().receive_hit(damage, source_position)`, where `damage` is in half hearts. The return value is a `Player.HitResult`:
+  - `PARRIED`: reflect the projectile.
+  - `BLOCKED`: the projectile is destroyed.
+  - `HIT`: Neo took damage.
+  - `IGNORED`: Neo is invulnerable.
+- **Neo → targets:** the sword hits areas or bodies on layer 6 (EnemyHurtbox) or 8 (Interactables). It calls `take_hit(damage: int, source_position: Vector2)` on the area, or on its parent if the area has no such method. Each target is hit at most once per swing.
+- **Interact:** pressing `interact` calls `interact(player: Player)` on the nearest layer-8 area or body (or its parent) in front of Neo.
+- Animation and anchor data live in `data/neo_animations.json` and `data/neo_socket_anchors.json`. `SpriteSheetLoader` builds `SpriteFrames` named `<anim>_<down|up|right>`. Left uses `flip_h`, with anchors mirrored in code.
+
 ## Folder structure
 ```
 assets/      sprites/{characters,enemies,weapons}, tilesets, vfx, ui, audio/{music,sfx}, fonts

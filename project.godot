@@ -13,6 +13,7 @@ config_version=5
 config/name="Neo's Quest"
 config/description="A 2D top-down action-adventure set in the kingdom of Philadeia."
 config/version="0.1.0"
+run/main_scene="res://scenes/levels/dev_sandbox.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
