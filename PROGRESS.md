@@ -28,4 +28,5 @@
 
 ## Known bugs / pending tests
 - No main scene is set yet, so pressing F5 asks you to pick one.
-- Open the project once in Godot 4.7 (or run headless import) after merging `feat/phase1-sprites-and-tileset` so Godot generates `.import` sidecar files for the new PNG assets.
+- `neo_swing_64x64.png` cells (3,0) and (2,2), and `peapod_spit_64x64.png` cell (2,2), have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame.
+- Left-facing uses `flip_h` on the Right row, so socket anchors from `neo_socket_anchors.json` must be mirrored in code (`x -> 64 - x`, `rot_deg -> -rot_deg`).
