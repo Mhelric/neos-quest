@@ -62,7 +62,32 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 
 ---
 
-## 4. Pending Art Assets (Not Yet Committed)
-- **Arthur's Cottage (True 45° Top-Down 3/4) & Rooted Yard Props** (Oak Tree, Pine Sapling, Stump, Cuttable Grass/Bush/Crate/Pot pairs, Orthogonal Fences, Signpost, Training Dummy, Boulders) — pending cohesive regeneration matching `arthurs_yard_tileset_32x32.png` (style reference saved locally in gitignored `art_raw/previews/arthurs_yard_terrain_v4_scene.png`).
-- **Arthur's House Interior Tileset** (`32 × 32`) & **Equipment Chest**.
+## 4. Arthur's Cottage & Interactive Yard Props (`assets/tilesets/`)
+
+- **Standalone Cottage:** `assets/tilesets/arthurs_cottage.png` (`156 × 138` RGBA — true 45° top-down 3/4 roof depth, cobblestone doorstep, rooted base grass)
+- **Complete Props Atlas:** `assets/tilesets/arthurs_yard_props.png` (`448 × 320` RGBA — soft colored outlines, base grass tufts tucked around every grounded prop)
+
+| Prop Name | Atlas Rect (`x, y, w, h`) | Notes |
+| :--- | :---: | :--- |
+| `arthurs_cottage` | `4, 6, 156, 138` | Also saved standalone as `arthurs_cottage.png` |
+| `oak_tree` | `172, 24, 100, 118` | Warm-gold to cool-teal layered woodland oak |
+| `pine_sapling` | `288, 80, 38, 58` | Young woodland pine with base grass |
+| `mossy_stump` | `344, 106, 38, 32` | Rooted cut tree stump |
+| `tall_grass` / `tall_grass_cut` | `8, 165, 38, 41` / `54, 189, 28, 17` | Slashable grass intact & cut stubble |
+| `berry_bush` / `berry_bush_cut` | `96, 167, 40, 39` / `144, 170, 36, 36` | Slashable bush intact & cut stump |
+| `wood_crate` / `wood_crate_broken` | `192, 168, 30, 38` / `230, 177, 37, 29` | Smashable crate intact & broken planks |
+| `clay_pot` / `clay_pot_broken` | `280, 173, 27, 33` / `316, 180, 38, 26` | Smashable pot intact & ceramic shards |
+| `fence_rail_horiz` | `8, 277, 56, 27` | Horizontal 2-rail ranch fence |
+| `fence_picket_horiz` | `72, 277, 54, 27` | Horizontal wooden picket fence |
+| `fence_post` | `134, 277, 15, 27` | Single fence post / junction |
+| `fence_vert` | `156, 258, 15, 46` | Vertical orthogonal fence segment |
+| `signpost` | `184, 255, 33, 49` | Readable yard wooden sign (`Layer 8` interactable) |
+| `training_dummy` | `228, 248, 38, 56` | Slashable practice dummy in Arthur's yard |
+| `boulder_tall` / `boulder_flat` / `boulder_small` | `278, 266, 38, 38` / `324, 272, 38, 32` / `370, 285, 23, 19` | 3 mossy boulders |
+| `wildflower_cluster` | `402, 275, 28, 29` | Vibrant yard flower cluster |
+
+---
+
+## 5. Remaining Phase 1 Art (Future Pass)
+- **Arthur's House Interior Tileset** (`32 × 32`) & **Equipment Chest** (sword/shield pickup chest).
 - **HUD Icons** (Hearts, Energy Bar, Sols coin).

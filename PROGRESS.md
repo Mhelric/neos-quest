@@ -7,7 +7,10 @@
   - Weapons & VFX: `sword_starlight_tier1.png`, `sword_sheathed_back.png`, `shield_winged_star.png`, `vfx_slash_arc.png`, `vfx_parry_ring.png`.
 - Imported complete **Phase 1 Peapod Enemy Pack** into `assets/sprites/enemies/`:
   - `peapod_idle_64x64.png` (6f), `peapod_scuttle_64x64.png` (6f tripod gait), `peapod_spit_64x64.png` (5f 3-dir), `peapod_stunned_64x64.png` (6f orbiting stars), `pea_projectile_16x16.png` (normal + parried Starlight blue).
-- Imported cohesive **Arthur's Yard `32 × 32` Terrain TileSet** (`assets/tilesets/arthurs_yard_tileset_32x32.png`: seamless painterly meadow grass, transparent-edge feathery dirt path, complete 4-sided rooted cliff plateau, crystal-clear lotus pond, 4-frame animated water).
+- Imported complete cohesive **Arthur's Yard Environment Pack** into `assets/tilesets/`:
+  - `arthurs_yard_tileset_32x32.png` (`384 × 256` — seamless painterly meadow grass, transparent-edge feathery dirt path, complete 4-sided rooted cliff plateau, crystal-clear lotus pond, 4-frame animated water).
+  - `arthurs_cottage.png` (`156 × 138` — true 45° top-down 3/4 roof depth, cobblestone doorstep, rooted base grass).
+  - `arthurs_yard_props.png` (`448 × 320` — all 22 rooted yard props: Oak Tree, Pine Sapling, Stump, 4 intact+cut/broken slashable pairs, orthogonal fences, Signpost, Training Dummy, 3 mossy boulders, Wildflowers; exact AtlasTexture rects documented in `docs/phase1_assets_manifest.md`).
 - Added `docs/phase1_assets_manifest.md` and backed up local art-pipeline sources/scripts/previews in gitignored `art_raw/`.
 
 ## Current active file & exact next task
@@ -16,8 +19,8 @@
   - Create `scripts/autoload/scene_transition.gd`.
   - Register both as autoloads in `project.godot`.
   - Next after autoloads: build `scripts/tools/sprite_sheet_loader.gd` helper using `docs/phase1_assets_manifest.md` and wire `scenes/player/player.tscn` + `scripts/player/player.gd`.
-- **Art track (parallel):**
-  - Regenerate **Arthur's Cottage (true 45° top-down 3/4 roof depth)** and **Rooted Woodland Trees & Interactive Yard Props** matching `assets/tilesets/arthurs_yard_tileset_32x32.png` (use `art_raw/previews/arthurs_yard_terrain_v4_scene.png` as style reference), then save cleanly into `assets/tilesets/`.
+- **Art track (optional next pass):**
+  - Arthur's House Interior Tileset (`32 × 32`), Equipment Chest, and Phase 1 HUD Icons (Hearts, Energy Bar, Sols).
 
 ## Known bugs / pending tests
 - No main scene is set yet, so pressing F5 asks you to pick one.
