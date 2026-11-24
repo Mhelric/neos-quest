@@ -88,6 +88,17 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 
 ---
 
-## 5. Remaining Phase 1 Art (Future Pass)
-- **Arthur's House Interior Tileset** (`32 × 32`) & **Equipment Chest** (sword/shield pickup chest).
-- **HUD Icons** (Hearts, Energy Bar, Sols coin).
+## 5. Phase 1 HUD & UI Pack (`assets/ui/`)
+
+| File | Sheet Size | Grid (`Cols × Rows`) | Cell Size | Contents |
+| :--- | :---: | :---: | :---: | :--- |
+| `assets/ui/hud_hearts_16x16.png` | `64 × 16` | `4 × 1` | `16 × 16` | Col 0: Full Ruby, Col 1: Half, Col 2: Empty Socket, Col 3: Golden Dawn Heart |
+| `assets/ui/hud_energy_bar.png` | `96 × 48` | `1 × 3` | `96 × 16` | Row 0: Gold Frame + Prism Gem, Row 1: Starlight Blue Fill (`x=13..91`), Row 2: Low-Energy Amber Fill |
+| `assets/ui/hud_sol_coin_16x16.png` | `64 × 16` | `4 × 1` | `16 × 16` | 4-frame spinning crystal-gold Sol gem (HUD counter & in-world drop, `8 FPS`) |
+| `assets/ui/hud_item_slot_32x32.png` | `96 × 32` | `3 × 1` | `32 × 32` | Col 0: Standard Gold Slot, Col 1: Active Starlight Glow Slot, Col 2: Secondary Tool Slot |
+| `assets/ui/hud_prompt_icons_16x16.png` | `64 × 16` | `4 × 1` | `16 × 16` | Col 0: `[E]` Key, Col 1: `(A)` Gamepad, Col 2: One-Way Ledge Hop Arrow, Col 3: `[!]` Inspect Bubble |
+
+---
+
+## 6. Final Remaining Phase 1 Art
+- **Arthur's House Interior Tileset** (`32 × 32`) + **Blacksmith Forge Props** + **Equipment Chest** (Closed & Open states).

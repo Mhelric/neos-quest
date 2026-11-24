@@ -11,6 +11,8 @@
   - `arthurs_yard_tileset_32x32.png` (`384 × 256` — seamless painterly meadow grass, transparent-edge feathery dirt path, complete 4-sided rooted cliff plateau, crystal-clear lotus pond, 4-frame animated water).
   - `arthurs_cottage.png` (`156 × 138` — true 45° top-down 3/4 roof depth, cobblestone doorstep, rooted base grass).
   - `arthurs_yard_props.png` (`448 × 320` — all 22 rooted yard props: Oak Tree, Pine Sapling, Stump, 4 intact+cut/broken slashable pairs, orthogonal fences, Signpost, Training Dummy, 3 mossy boulders, Wildflowers; exact AtlasTexture rects documented in `docs/phase1_assets_manifest.md`).
+- Added complete hand-pixelled **Phase 1 HUD & UI Pack** into `assets/ui/`:
+  - `hud_hearts_16x16.png` (Full / Half / Empty / Dawn Gold), `hud_energy_bar.png` (Prism Frame + Starlight Fill + Low-Energy Flash), `hud_sol_coin_16x16.png` (4f spinning Sol gem), `hud_item_slot_32x32.png` (Standard / Active / Tool frames), `hud_prompt_icons_16x16.png` (`[E]`, `(A)`, Ledge-Hop Arrow, `[!]`).
 - Added `docs/phase1_assets_manifest.md` and backed up local art-pipeline sources/scripts/previews in gitignored `art_raw/`.
 
 ## Current active file & exact next task
@@ -19,8 +21,8 @@
   - Create `scripts/autoload/scene_transition.gd`.
   - Register both as autoloads in `project.godot`.
   - Next after autoloads: build `scripts/tools/sprite_sheet_loader.gd` helper using `docs/phase1_assets_manifest.md` and wire `scenes/player/player.tscn` + `scripts/player/player.gd`.
-- **Art track (optional next pass):**
-  - Arthur's House Interior Tileset (`32 × 32`), Equipment Chest, and Phase 1 HUD Icons (Hearts, Energy Bar, Sols).
+- **Art track (final Phase 1 piece):**
+  - **Arthur's House Interior Tileset (`32 × 32`) + Blacksmith Forge Props + Closed/Open Equipment Chest** (`assets/tilesets/arthurs_interior_tileset_32x32.png` & `arthurs_interior_props.png`).
 
 ## Known bugs / pending tests
 - No main scene is set yet, so pressing F5 asks you to pick one.
