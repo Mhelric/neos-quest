@@ -19,12 +19,23 @@
 - **Phase 1 Art Pack is now 100% COMPLETE** (all 25 production PNGs + `data/neo_socket_anchors.json` documented with exact rects/FPS in `docs/phase1_assets_manifest.md`).
 - Backed up all local art-pipeline sources, scripts, and visual mockups in gitignored `art_raw/`.
 
+- Committed the 25 Godot `.import` sidecars.
+- **Phase 1, step 1 (Core Autoloads) — DONE** (all 21 headless checks pass):
+  - `GameState` (`scripts/autoload/game_state.gd`):
+    - Fields: `has_sword`, `has_shield`, `hearts` (containers) and `health` (**half-heart units**: 8 = 4 full hearts, `damage(1)` = ½ heart) and `sols` (capped at 999).
+    - Methods: `damage()`, `heal()`, `heal_full()`, `add_heart_container()`, `add_sols()`, `spend_sols() -> bool`, `set_flag()`/`has_flag()` for one-shot world state (e.g. `&"arthurs_house_chest_opened"`), `new_game()`, `to_dict()`/`from_dict()` for saves.
+    - Signals: `health_changed(current, maximum)`, `sols_changed`, `equipment_changed(item, owned)`, `flag_changed`, `player_died`.
+  - `SceneTransition` (`scripts/autoload/scene_transition.gd`, CanvasLayer 100, `#181822` fade):
+    - Call `SceneTransition.change_scene(path, spawn_id, facing)`.
+    - The target level needs a `Marker2D` in group `spawn_point`, named after `spawn_id`. The player must be in group `player`. Neo is placed on the marker before the fade-in.
+    - The fade alone is available as `fade_out()`/`fade_in()`. Signals: `transition_started`, `scene_ready`, `transition_finished`.
+    - The last `spawn_id`/`facing` are stored in `last_spawn_id`/`last_facing`.
+
 ## Current active file & exact next task
-- **Code track (Claude Code) — Phase 1, step 1 (Core Autoloads):**
-  - Create `scripts/autoload/game_state.gd` to track `has_sword`, `has_shield`, `hearts` and `sols`.
-  - Create `scripts/autoload/scene_transition.gd`.
-  - Register both as autoloads in `project.godot`.
-  - Next after autoloads: build `scripts/tools/sprite_sheet_loader.gd` helper using `docs/phase1_assets_manifest.md`, wire `scenes/player/player.tscn` + `scripts/player/player.gd`, then `scenes/levels/arthurs_house.tscn` + `scenes/levels/blacksmith_yard.tscn` + `scenes/enemies/peapod.tscn`.
+- **Code track (Claude Code) — Phase 1, step 2 (Neo Player Controller):**
+  - Build the `scripts/tools/sprite_sheet_loader.gd` helper, which turns the manifest grids into `SpriteFrames` (Down/Up/Right rows; Left = `flip_h`).
+  - Then `scenes/player/player.tscn` + `scripts/player/player.gd`: Layered Weapon-Socket hierarchy and the IDLE / MOVE / ROLL / SLASH / SHIELD_HOLD / SHIELD_PARRY / HURT state machine, driven by `data/neo_socket_anchors.json`.
+  - After that: `scenes/levels/arthurs_house.tscn`, `scenes/levels/blacksmith_yard.tscn`, `scenes/enemies/peapod.tscn`.
 
 ## Known bugs / pending tests
 - No main scene is set yet, so pressing F5 asks you to pick one.
