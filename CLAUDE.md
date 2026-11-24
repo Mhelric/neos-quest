@@ -5,6 +5,7 @@ This file is for Claude Code and Antigravity. It is a 2D top-down action-adventu
 Read these before you start a task:
 - `docs/neos_quest_master_plan.md` is the design source of truth: scope, races, items, technical specs and roadmap.
 - `docs/neos_quest_full_story.md` is the narrative bible. `docs/neos_quest_story_short.md` is its summary.
+- `docs/phase1_assets_manifest.md` lists exact sprite sheet grids, FPS, socket anchors and tileset coordinates.
 - `PROGRESS.md` is the baton-pass file. Update it at the end of every task.
 
 ## Engine settings (already set in `project.godot`)
