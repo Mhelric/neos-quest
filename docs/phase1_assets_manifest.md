@@ -100,5 +100,40 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 
 ---
 
-## 6. Final Remaining Phase 1 Art
-- **Arthur's House Interior Tileset** (`32 × 32`) + **Blacksmith Forge Props** + **Equipment Chest** (Closed & Open states).
+## 6. Arthur's Blacksmith House Interior (`assets/tilesets/`)
+
+### Interior Terrain TileSet (`32 × 32`)
+- **File:** `assets/tilesets/arthurs_interior_tileset_32x32.png` (`384 × 256`, `12 × 8` tiles of `32 × 32`)
+
+| Atlas Coords (`Cols, Rows`) | Contents |
+| :--- | :--- |
+| `Cols 0–2, Rows 0–2` | Seamless `3 × 3` Honey-Oak Wooden Floorboards (`96 × 96` vignette-free toroidal planks) |
+| `Cols 3–4, Rows 0–1` | North Interior Wall — Plain Timber & Cream Plaster Bay (`64 × 64`) |
+| `Cols 5–6, Rows 0–1` | North Interior Wall — Plain Plaster Bay Variant (`64 × 64`) |
+| `Cols 7–8, Rows 0–1` | North Interior Wall — Glowing Sunlit Window Bay (`64 × 64`) |
+| `Cols 9–11, Rows 0–2` | Cobblestone Blacksmith Hearth Floor Pad (`96 × 96`, `3 × 3` bordered stone) |
+| `Cols 0–10, Row 3` | Dark-Oak Interior Cutaway Room Borders: `0: NW`, `1: North Cap`, `2: NE`, `3: West`, `4: East`, `5: SW`, `6: South`, `7: SE`, `8: Exit Door Left Jamb`, `9: Exit Door Right Jamb`, `10: Room Void` |
+
+### Interior Blacksmith Props & Equipment Chest Atlas
+- **File:** `assets/tilesets/arthurs_interior_props.png` (`384 × 256` RGBA — soft colored outlines, zero pink halo)
+
+| Prop Name | Atlas Rect (`x, y, w, h`) | Notes |
+| :--- | :---: | :--- |
+| `blacksmith_forge` | `6, 6, 86, 90` | Stone fireplace/forge with glowing embers & bellows (pair with `PointLight2D`) |
+| `anvil_stump` | `100, 55, 39, 41` | Iron blacksmith anvil on oak stump |
+| `quench_barrel` | `146, 60, 28, 36` | Wooden water quench barrel |
+| `weapon_rack` | `182, 46, 58, 50` | Oak rack holding swords & blacksmith hammers |
+| `chest_closed` | `250, 40, 48, 56` | Matched `48 × 56` cell — Dawn Star clasp closed state |
+| `chest_open` | `302, 40, 48, 56` | Matched `48 × 56` cell — lid open with warm golden interior glow (zero position jitter!) |
+| `neos_bed` | `8, 114, 52, 70` | Neo's oak bed with blue-and-cream quilt |
+| `blueprint_table` | `70, 125, 48, 59` | Worktable with sword blueprint & glowing lantern |
+| `stool_left` / `stool_right` | `126, 159, 20, 25` / `152, 159, 20, 25` | Standalone wooden stools |
+| `bookshelf` | `182, 120, 46, 64` | Tall oak bookcase filled with scrolls & tomes |
+| `nightstand` | `236, 148, 31, 36` | Small bedside oak dresser |
+| `exit_doormat` | `278, 160, 42, 24` | Wooden doorway exit threshold (`Layer 8` scene door trigger) |
+| `woven_rug` | `8, 198, 92, 50` | Warm red-and-gold fringed floor rug (draw on floor layer beneath Y-sorted characters) |
+
+---
+
+## Status: **Phase 1 Art Pack — 100% COMPLETE!**
+All **25 production PNG assets** + `data/neo_socket_anchors.json` are verified and ready for Claude Code to build the playable Phase 1 Vertical Slice.

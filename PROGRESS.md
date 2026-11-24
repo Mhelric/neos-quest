@@ -13,16 +13,18 @@
   - `arthurs_yard_props.png` (`448 × 320` — all 22 rooted yard props: Oak Tree, Pine Sapling, Stump, 4 intact+cut/broken slashable pairs, orthogonal fences, Signpost, Training Dummy, 3 mossy boulders, Wildflowers; exact AtlasTexture rects documented in `docs/phase1_assets_manifest.md`).
 - Added complete hand-pixelled **Phase 1 HUD & UI Pack** into `assets/ui/`:
   - `hud_hearts_16x16.png` (Full / Half / Empty / Dawn Gold), `hud_energy_bar.png` (Prism Frame + Starlight Fill + Low-Energy Flash), `hud_sol_coin_16x16.png` (4f spinning Sol gem), `hud_item_slot_32x32.png` (Standard / Active / Tool frames), `hud_prompt_icons_16x16.png` (`[E]`, `(A)`, Ledge-Hop Arrow, `[!]`).
-- Added `docs/phase1_assets_manifest.md` and backed up local art-pipeline sources/scripts/previews in gitignored `art_raw/`.
+- Added complete **Arthur's Blacksmith House Interior Pack** into `assets/tilesets/`:
+  - `arthurs_interior_tileset_32x32.png` (`384 × 256` — seamless honey-oak floorboards, 3-bay timber & plaster north walls with glowing window, cobblestone hearth pad, and complete dark-oak cutaway room borders + exit doorway jambs).
+  - `arthurs_interior_props.png` (`384 × 256` — 14 props: Blacksmith Forge, Anvil, Quench Barrel, Weapon Rack, matched `48 × 56` Closed/Open Dawn-Star Equipment Chest, Neo's Bed, Blueprint & Lantern Table, 2 Stools, Bookshelf, Nightstand, Exit Doormat, Woven Rug).
+- **Phase 1 Art Pack is now 100% COMPLETE** (all 25 production PNGs + `data/neo_socket_anchors.json` documented with exact rects/FPS in `docs/phase1_assets_manifest.md`).
+- Backed up all local art-pipeline sources, scripts, and visual mockups in gitignored `art_raw/`.
 
 ## Current active file & exact next task
-- **Code track — Phase 1, step 1 (Core Autoloads):**
+- **Code track (Claude Code) — Phase 1, step 1 (Core Autoloads):**
   - Create `scripts/autoload/game_state.gd` to track `has_sword`, `has_shield`, `hearts` and `sols`.
   - Create `scripts/autoload/scene_transition.gd`.
   - Register both as autoloads in `project.godot`.
-  - Next after autoloads: build `scripts/tools/sprite_sheet_loader.gd` helper using `docs/phase1_assets_manifest.md` and wire `scenes/player/player.tscn` + `scripts/player/player.gd`.
-- **Art track (final Phase 1 piece):**
-  - **Arthur's House Interior Tileset (`32 × 32`) + Blacksmith Forge Props + Closed/Open Equipment Chest** (`assets/tilesets/arthurs_interior_tileset_32x32.png` & `arthurs_interior_props.png`).
+  - Next after autoloads: build `scripts/tools/sprite_sheet_loader.gd` helper using `docs/phase1_assets_manifest.md`, wire `scenes/player/player.tscn` + `scripts/player/player.gd`, then `scenes/levels/arthurs_house.tscn` + `scenes/levels/blacksmith_yard.tscn` + `scenes/enemies/peapod.tscn`.
 
 ## Known bugs / pending tests
 - No main scene is set yet, so pressing F5 asks you to pick one.
