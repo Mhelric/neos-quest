@@ -1,0 +1,73 @@
+# Neo's Quest
+
+This file is for Claude Code and Antigravity. It is a 2D top-down action-adventure game built in Godot 4.7, written in GDScript.
+
+Read these before you start a task:
+- `docs/neos_quest_master_plan.md` is the design source of truth: scope, races, items, technical specs and roadmap.
+- `docs/neos_quest_full_story.md` is the narrative bible. `docs/neos_quest_story_short.md` is its summary.
+- `PROGRESS.md` is the baton-pass file. Update it at the end of every task.
+
+## Engine settings (already set in `project.godot`)
+- Viewport is 1920×1080. Stretch mode is `canvas_items` and aspect is `expand`. The default texture filter is `Nearest`.
+- World tiles are 32×32 on `TileMapLayer`. Character cells are 64×64, mini-bosses 96×96 and bosses 128×128.
+- `Camera2D` zoom is 2.5–3×, with `position_smoothing_enabled = true` at speed 8.0.
+- PC uses the Forward+ renderer and Android uses Mobile.
+
+## Collision layers
+| Layer | Name | Used by |
+|---|---|---|
+| 1 | World | Walls and obstacles |
+| 2 | Player | Player `CharacterBody2D` |
+| 3 | PlayerHurtbox | `Area2D` |
+| 4 | PlayerWeapon | Weapon and shield-parry `Area2D` |
+| 5 | EnemyBody | Enemy `CharacterBody2D` |
+| 6 | EnemyHurtbox | `Area2D` |
+| 7 | EnemyAttack | Enemy attacks and projectiles (`Area2D`) |
+| 8 | Interactables | Chests, statues, doors, push-blocks and ledge triggers |
+
+## Input actions
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| `move_up`, `move_down`, `move_left`, `move_right` | WASD or arrow keys | Left stick or D-pad |
+| `interact` | E | A |
+| `attack` | J or left mouse button | X |
+| `shield` | K or right mouse button | RB |
+| `roll` | Space | B |
+| `use_tool` | L | Y |
+| `switch_item` | Q | LB |
+| `pause` | Esc | Start |
+
+## Player node layout (Layered Weapon-Socket)
+```
+Player (CharacterBody2D)
+├── ShadowSprite (Sprite2D)
+├── BackSocket (Node2D, z_index = -1)
+├── BodySprite (AnimatedSprite2D)
+├── HandSocket (Node2D, z_index = +1)
+│   ├── WeaponSprite (Sprite2D)
+│   ├── ShieldSprite (Sprite2D)
+│   └── SlashArcVFX (AnimatedSprite2D)
+└── HitboxPivot (Node2D)
+```
+Weapons are never drawn into the body sheets. Swapping a weapon or tier only changes `WeaponSprite` through a `WeaponData` resource.
+
+## Folder structure
+```
+assets/      sprites/{characters,enemies,weapons}, tilesets, vfx, ui, audio/{music,sfx}, fonts
+scenes/      player, enemies, levels, ui, objects
+scripts/     autoload, player, enemies, components, tools (@tool editor helpers)
+resources/   .tres data such as weapons and enemies
+data/        JSON data such as dialogue, socket anchors and Memory Shard tables
+docs/        design documents
+```
+Keep each script next to its scene type (`scenes/player/player.tscn` pairs with `scripts/player/player.gd`). Use snake_case for files and PascalCase for `class_name`.
+
+## Code rules
+- Use GDScript 2.0 with static typing everywhere, for example `var speed: float = 160.0` and `func take_damage(amount: int) -> void:`.
+- Code first: keep `.tscn` files to the node hierarchy only. Put logic, state machines and data in `.gd`, `.tres` and JSON files. Never embed large sub-resources or hand-edit TileMap byte data.
+- Use signals for loose coupling between nodes and autoloads for global state (`GameState`, `SceneTransition`).
+- Never hand-edit `.godot/` or `*.import` files.
+
+## Git
+- `.godot/` is ignored. Commit source files, `.import` sidecars and `*.uid` files.
+- Use small commits with an imperative subject line.

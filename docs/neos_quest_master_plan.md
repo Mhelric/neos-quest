@@ -1,0 +1,342 @@
+# Neo's Quest — Complete Master Plan & AI Development Playbook (Godot 4.x)
+
+> [!NOTE]
+> This is the **complete, locked-in Master Plan** for *Neo's Quest*. It covers the core identity, scope guardrails, all 13 races of Philadeia, the **Prism of Dawn** & **The 5 Prismatic Regalia (Crowned Shards)**, the **5 Core Weapons + 5 Dungeon Gimmick Tools**, the **4 Defy Destiny Endings**, the **Godot 4.x Native-Viewport Pixel Art specs**, the **4-Phase Roadmap**, and your **Claude Code + Antigravity + Modified Spritecast + Gemini Web App** production workflow.
+
+---
+
+## 1. Core Identity
+
+* **Title:** *Neo's Quest*
+* **Genre:** 2D Top-Down Action-Adventure / Metroidvania-lite (*The Legend of Zelda: The Minish Cap* meets *Hollow Knight*)
+* **Elevator Pitch:** Explore the vast, multi-racial kingdom of **Philadeia—the Land of New Dawn** as **Neo**, a 17-year-old raised as the son of Philadeia's renowned blacksmith Arthur. Accompanied by a sharp-tongued, amnesiac Whisp fairy named **Ari** (secretly the presumed-dead **Princess Ira**), you must journey across five vibrant regions, forge alliances across 13 distinct species, and conquer ancient dungeons to gather **The 5 Prismatic Regalia (Crowned Shards)** needed to confront the **Dark Demon Lord Andres**. Yet prophecy is not a cage: by fusing **Memory Shards**, uncovering the truth of your real father and **The Prism of Dawn**, and making critical choices, you can **Defy Destiny** across 4 layered endings.
+* **Core Gameplay Loop:**
+  ```mermaid
+  flowchart LR
+      A["Explore 2D Overworld & Day/Night Secrets"] --> B["Talk to 13 Races & Fuse Memory Shards"]
+      B --> C["Unlock Region's Core Weapon & Enter Dungeon"]
+      C --> D["Find Dungeon Gimmick Tool & Solve Ira Whisp Puzzles"]
+      D --> E["Defeat Mini-Boss & Dungeon Boss"]
+      E --> F["Claim Prismatic Regalia (Crowned Shard)"]
+      F --> G["Upgrade Weapons at Arthur's Forge & Recruit Travelers to Hub"]
+      G --> A
+  ```
+* **Visual & Audio Vibe:**
+  * **Visuals:** *Zelda: The Minish Cap* 16×16 pixel-art charm rendered inside a **1920×1080 Native HD Viewport** (`canvas_items` stretch mode, `Nearest` texture filtering) for razor-sharp pixels paired with buttery-smooth HD camera panning, crisp HD UI, normal-mapped `PointLight2D` lighting (Ira's Whisp glow, torches, Prism beams), and a dynamic **Day/Night lighting cycle** (`CanvasModulate`).
+  * **Story & Structure Vibe:** *Hollow Knight*'s melancholic mystery, deep environmental lore, high-stakes currency recovery on death, 100% completion tracking, and layered multi-ending campaign structure.
+  * **Audio Vibe:** Emotional instrumental suites (strings, piano, woodwinds) that shift subtly between Day and Night, paired with punchy combat/parry SFX and expressive character voice blips.
+
+---
+
+## 2. Scope Limitations (Version 1.0 Guardrails)
+
+### Content Caps (v1.0 Hard Limits for ~24-Hour Full Completion)
+| Category | v1.0 Cap | Implementation Notes |
+| :--- | :--- | :--- |
+| **Overworld Zones** | **6 Zones** | Starter Outskirts + 5 Dual-Culture Regalia Regions (semi-open hub structure after Dungeon 1) |
+| **Towns / Hubs** | **2 Towns** | **Dawnhearth Village** (Starter Village with Arthur's Forge) & **Crownhaven** (Royal Hub Town that grows as travelers from all 13 races migrate in) |
+| **Main Dungeons** | **6 Dungeons** | 5 Prismatic Regalia Dungeons + **Corrupted Philadeia Castle (Final Citadel)** |
+| **Bosses & Mini-Bosses** | **6 Main Bosses (+1 True Final Boss) & 6 Mini-Bosses** | 1 Mini-Boss and 1 Main Boss per dungeon, plus **Queen Lazira** as the True Ending Final Boss |
+| **Unique Base Enemy Types** | **20 Base Archetypes** | Re-used across regions with elemental/nocturnal variants & AI tweaks (starting with the **Peapod**) |
+| **Core Weapons & Upgrades** | **5 Core Weapons (+ Shield & Dash)** | **Sword**, **Axe**, **Spear**, **Bow**, **Staff** — all upgradable across **3 Tiers** at Arthur's Forge |
+| **Dungeon Gimmick Tools** | **5 Dedicated Zelda Tools** | **Vine-Hookshot**, **Ember Bomb-Censer**, **Tidal Gust Jar**, **Cyclone Boomerang**, **Prism Lantern** |
+| **Races / Species** | **13 Living Species** | Populating the 5 regions and migrating to Crownhaven Hub Town via side quests & Memory Shards |
+| **Quests** | **6 Main Quests + 15 Side Quests** | Side quests triggered via dialogue choices and **Memory Shard** lore resonances. 7 are Racial Bond quests (Elves, Whisps, Wingards, Goblinkind, Dracons, Grimalkin, plus *The Archivist's Half*, which fuses the Loomwing and Aetherforged bonds) and 1 is *Ira's Three Trials*; the Philadean, Florakin, Lithorn, Serene and Howler bonds are earned inside main-story beats |
+| **100% Completion Collectibles** | **4 Core Pillars** | **Life Fragments** (3 per Heart), **Prism Vessels** (3 per Energy Bar upgrade), **Star Ore** (Weapon upgrades), **Memory Shards & Lore Scrolls** |
+
+### Explicit "In v1.0" vs. "Not in v1.0" List
+* **KEPT in v1.0:**
+  * **Arthur's Blacksmith Weapon Forging:** Upgrade all 5 Core Weapons across 3 Tiers using **Star Ore** and **Sols** (currency), increasing damage and unlocking a **Hold-Attack Charged Move** for each weapon.
+  * **Day/Night Cycle:** Real-time overworld cycle (~12m Day / ~8m Night, frozen inside dungeons) with instant meditation toggle at Save Statues.
+* **CUT from v1.0 (Scope Guardrails):**
+  * **No XP / Stat-Sheet Leveling:** Neo grows stronger strictly through Heart Containers, Prism Energy Vessels, Arthur's weapon upgrades, and new tools.
+  * **No Randomized Loot / Gear Inventory Bloat:** Every weapon and tool is unique and hand-placed.
+  * **No Equipable Charm/Rune Grids:** Keeps combat tuning focused on the 5 Core Weapons, 5 Gimmick Tools, and Princess Ira's abilities.
+  * **No Survival Crafting, Cooking, Fishing, or Farming Minigames.**
+  * **No Full Voice Acting:** Expressive short audio blips/barks only.
+  * **No Multiplayer.**
+
+---
+
+## 3. Mechanics & Systems
+
+### Controls, Movement & Animation
+* **Movement:** Free 8-directional pixel movement across a 16×16 tilemap grid. Walls, push-blocks, and switches snap cleanly to the grid while Neo moves smoothly in all 8 directions.
+* **Facing & Sprites:** 4-directional facing and attack animations (`Up`, `Down`, `Left`, `Right` with horizontal flip for Left/Right—cutting sprite production in half while wide weapon arcs naturally hit diagonal enemies).
+* **Mobility Progression:**
+  * **Roll (Available from Start):** Quick dodge burst with brief invincibility frames (i-frames) to evade attacks or roll into trees/obstacles.
+  * **Dash (Unlocked with 1st Prismatic Regalia in Dungeon 1):** High-speed directional burst allowing Neo to cross gap hazards and chain aggressive combat dodges.
+  * **Contextual One-Way Ledge Hopping (Available from Start):** When Neo stands facing a one-way cliff/ledge edge, a subtle contextual prompt appears; pressing the **Interact / A button (`action_interact`)** hops Neo cleanly down the ledge with a crisp jump arc and shadow (zero extra buttons needed on PC/Android, and prevents accidental cliff fall-offs during combat!). Climbing back up uses stairs, elevation paths, **Vine-Hookshot** anchors, or **Spear** vaults.
+  * **Water Traversal & Energy-Limited Swimming:**
+    * **Shallow Water (Ankle-Deep):** Neo wades slightly slower with water-splash particles and retains full combat & tool usage.
+    * **Deep Calm Water (Available from Start):** Neo swims while continuously draining his **Auto-Recharging Energy Bar**; hitting `0` Energy sputters/drowns him for `½ Heart` and resets him safely to the last dry bank. Weapons and tools are stowed while swimming (making water risky!), leaving movement and a quick **Swim-Dash burst** (costs extra Energy). Expanding the Energy Bar with **Prism Vessels** naturally unlocks longer swims and early semi-open hub shortcuts!
+    * **Strong Currents, Whirlpools & Dive-Under Dodge (Region 3 Upgrade):** Strong currents and underwater grates remain impassable until Neo earns the **Serenes' Tide-Scale Charm** in **Azureveil Loch (Region 3)**, which cuts swimming Energy drain, lets him swim against strong currents, and unlocks a brief **Dive-Under dodge** (pressing A/Roll while swimming) to duck beneath enemy projectiles and swim under water grates.
+
+### Combat, The 5 Core Weapons & The 5 Dungeon Gimmick Tools
+Neo's arsenal separates **Core Weapons** (combat playstyle + physical environment interaction, gifted by regional tribes/Arthur's blueprints and upgradable across 3 Tiers) from **Dungeon Gimmick Tools** (found inside each dungeon's major chest with unique puzzle & combat mechanics).
+
+| Region | Core Weapon (Upgradable 3 Tiers at Arthur's Forge) | Dungeon Gimmick Tool (Found in Dungeon Major Chest) |
+| :--- | :--- | :--- |
+| **Prologue & Region 1** | **Sword & Shield:** Fast 3-hit slash combo (cuts grass/vines); Tier 2/3 unlocks *Radiant Spin Slash*. **Shield** blocks attacks and reflects projectiles on a **Timed Parry**. | **Vine-Hookshot:** Latches onto Florakin seed-anchors and poles to pull Neo across gaps; yanks small enemies, strips Peapod shields, and grabs distant pickups. |
+| **Region 2** | **Axe:** Heavy armor-crushing cleave that shatters cracked basalt boulders, mineral walls, and enemy shields; Tier 2/3 unlocks *Seismic Quake Smash*. | **Ember Bomb-Censer ( & Magma Claws):** Swings/rolls timed explosive ember cores into rock crevices or monster jaws, and burrows into soft volcanic ash vents. |
+| **Region 3** | **Spear:** Long-range directional thrust that vaults across narrow water/spike channels and pries floor levers; Tier 2/3 unlocks *Tidal Piercing Charge*. | **Tidal Gust Jar (Air Sucker):** Inhales gas, webs, floating mines, and projectiles, then fires a high-pressure air/water blast to propel lily-rafts or knock enemies back. |
+| **Region 4** | **Bow:** Precision ranged arrows that trigger distant cliffside eye-switches and shoot through torches to ignite braziers; Tier 2/3 unlocks *Piercing Gale Shot*. | **Cyclone Boomerang:** Multi-target lock-on curved throw (up to 3 targets) that hits switches around corners, carries fire/wind between braziers, and stuns flyers. |
+| **Region 5** | **Staff:** Channels Whisp/Prism magic bursts and powers ancient Phyllis/Syllph monoliths; Tier 2/3 unlocks *Prismatic Nova Beam*. | **Prism Lantern (Lens of Dawn & Dusk):** Projects a localized aura of Daylight or Moonshadow inside puzzle rooms, solidifying shadow bridges and exposing illusions. |
+
+### Auto-Recharging Energy Bar, Health & Economy
+* **Health (Hearts):** Neo starts with **4 Hearts**. Collecting and fusing **3 Life Fragments** grants **+1 full Heart Container** (up to **10 Hearts** max at 100% completion).
+* **Auto-Recharging Energy Bar:** Powers **Bow arrows, Staff spells, Charged Weapon Attacks, Dungeon Tools, and deep-water Swimming / Swim-Dash bursts** (preventing any dungeon softlock from running out of ammo). Automatically begins regenerating after a brief pause on dry land. Collecting and fusing **3 Prism Vessels** permanently expands the Energy Bar's maximum capacity and recharge rate (naturally letting Neo swim across wider rivers and lakes earlier!).
+* **Currency ("Sols"):** Crystal-gold fragments of dawnlight dropped by enemies, chests, and grass tufts. Used at **Arthur's Forge**, regional shops, and the **Grimalkin Bounty Guild**.
+
+### Princess Ira — Controllable Whisp & Hybrid Companion
+* **Passive Companion:** Floats beside Neo as a luminous Whisp (`PointLight2D`), illuminating dark caves and providing tsundere commentary and puzzle hints.
+* **Direct Whisp Control Mode (Puzzle Partner):** Neo can channel Ira to fly independently across pits, squeeze through tiny grates/vine cracks, and flip internal dungeon switches.
+* **Human-Whisp Hybrid Form (Region 5 Awakening):** Late in the story, Ira unlocks the ability to transform between Whisp, Human, and her **Human-Whisp Hybrid Form**, granting a powerful synchronized duo attack and dual-character puzzle actions in the final dungeons. Her **Hybrid Resonance** is raised to its maximum by *Ira's Three Trials* (Dawn, Dusk, and Eclipse-hour dual-character puzzle rooms); maximum Resonance is one requirement for Ending D.
+
+### Death & The Regional Money-Snatcher System
+* When Neo dies, he respawns at the last **Goddess Phyllis Save Statue**, and **all carried Sols are snatched** by a regional thief enemy waiting at his death spot (or **right outside the dungeon entrance** if Neo died inside a dungeon or boss room):
+  * *Florawood / Caves:* **Goblin Cutpurse**
+  * *Roads / Canyon Outskirts:* **Forest Bandit**
+  * *Ruins / Docks:* **Hobgoblin Raider / Shadow Thief**
+  * *Eclipse Sanctum / Castle:* **Dark Elf Rogue Ninja**
+* **Second-Death Rule & Grimalkin Guild Safety Net:** If Neo dies a second time before defeating the thief, the prior stolen pouch is lost—**UNLESS** Neo visits the **Grimalkin Bounty/Informant Guild** in **Crownhaven Hub Town** and pays a finder's fee to recover his stolen stash.
+
+### Day/Night Cycle, Save Statues & Skavian Fast-Travel
+* **Real-Time Clock:** Runs on a smooth ~12-minute Day / ~8-minute Night cycle in the overworld (`CanvasModulate` lighting gradient) and **automatically freezes inside dungeons** so time-sensitive puzzles never break.
+* **Goddess Phyllis Save Statues:**
+  * **Proximity Auto-Save & Heal:** Walking near a statue automatically heals Neo's Hearts and saves progress.
+  * **Meditate (Day/Night Toggle):** Interacting with a statue lets Neo meditate to instantly shift between **Day** and **Night**.
+  * **Skavian Fast-Travel (Feather Flute):** After completing the Wingard questline and unlocking **Skavian** (the Wingards' giant sky-bird), Neo can play the **Feather Flute** at any discovered Save Statue to summon Skavian and fly directly to any other discovered region statue.
+
+### "Memory Shards" (Minish Cap Kinstone-Style Lore Resonance)
+* **How It Works:** Across chests, side quests, and hidden ruins, Neo finds broken halves of glowing crystal **Memory Shards** (splinters of the Prism that remember whatever happened near them).
+* **Lore Resonance Fusion:** Key NPCs across all **13 Races** display a resonance thought-bubble when they hold a matching half. Fusing two halves together triggers a **brief playable or visual flashback memory** of **General Andres, Arthur, Princess Ira, or the 13 Tribes** before the catastrophe (and, for the Sentinel Record, the catastrophe itself)—simultaneously unlocking hidden locations on the World Map, inspiring that NPC to travel to **Crownhaven Hub Town**, and progressing toward the **True Ending (Ending D)**.
+* **Racial Bonds & The Three Keys:** Each of the 13 races has exactly one bond (a keeper NPC holding a matching half). The Philadean bond is Arthur's **Royal Crest** (**Key 1**), and the Loomwing and Aetherforged bonds fuse together into the **Vault Memory** (**Key 2**). Completing all 13 bonds is one requirement of **Key 3** (Ending D). See the narrative bible's *Appendix A*.
+
+---
+
+## 4. World, Races, Lore & Story Outline
+
+### The Pantheon of 13 Races / Species of Philadeia
+| # | Species / Race | Culture, Gimmick & Homeland |
+| :--- | :--- | :--- |
+| **1** | **Philadeans** | The humans of Philadeia; builders of **Dawnhearth Village**, **Crownhaven**, and **Philadeia Castle**. |
+| **2** | **Elves (Light & Dark)** | Dual sister cultures of the **Eclipse Dual-Sanctum**: **Light Elves** weave solar/prismatic architecture by Day; **Dark Elves** master moon-silk, stealth, and ninja arts by Night. |
+| **3** | **Whisps** | Small luminous fairy beings born from ambient sparks of the Prism of Dawn. **Princess Ira** was remade as a Whisp by the Prism's last creation-light. |
+| **4** | **Lithorns** | Sentient crystal-and-basalt rock folk of **Pyrecrag Caldera & Star-Forge Mines**; master miners of **Star Ore** who taught Arthur's ancestors how to forge. |
+| **5** | **Serenes / Serenos** | Tide-singing amphibious Merfolk of **Azureveil Loch & Coral Sanctum**, guardians of the underwater currents and Cerulean Regalia. |
+| **6** | **Wingards** | Sky-dwelling avian highlanders of **Cloudcrest Spires**, riders and keepers of the great **Skavian** transport birds. |
+| **7** | **Goblinkind** | **Goblins, Moblins, and Hobgoblins**—scrappy tribal scavengers, raiders, and cutpurses roaming the wilds (with a few neutral outcasts). |
+| **8** | **Draconas / Dracons** | Proud dragon-blooded lizard warriors of the upper **Pyrecrag Caldera**, practicing an ancient martial code of volcanic fire. |
+| **9** | **Howlers** | Fierce all-female huntress and wolf-spirit warrior tribe ruling the red-rock bridges and moonlit cliffs of **Howling Canyon** below Cloudcrest. |
+| **10** | **Florakins** | Pint-sized, peaceful botanical seed/plant folk of **Emerald Florawood**—cousins to the corrupted wild **Peapods**. |
+| **11** | **Loomwings** | Gentle, lantern-carrying nocturnal moth scholars who emerge at **Night**, tend the Lore Archives in Crownhaven, and preserve the scrolls of Phyllis & Syllph. |
+| **12** | **Aetherforged** | Ancient golden-brass and starlight-crystal mechanical constructs built during the Golden Age of Goddess Phyllis to guard sacred temples. |
+| **13** | **Grimalkin** | Lynx- and fox-eared nomadic traders and master trackers who operate the **Crownhaven Bazaar** and the **Bounty/Informant Guild** that recovers stolen Sols. |
+
+### Mythological Backstory: The Prism of Dawn, The Twin Dawn Prophecy & The Twin Bloodlines
+* **The Twin Goddesses & The Gift of The Master:**
+  * **Phyllis & Syllph:** Two divine sisters of polar-opposite nature—**Phyllis** (depicted with flowing gradient-rainbow hair and deep light-blue eyes) and **Syllph, Goddess of Chaos**. Ancient legends mention only briefly that they shared a bitter sisterly rivalry and jealousy issues, without expanding further on their divine past.
+  * **The Prism of Dawn & The Twin Dawn Prophecy:** **The Prism of Dawn** was gifted directly to Goddess Phyllis by **The Master / God**, and the land of **Philadeia ("The Land of New Dawn")** was named in her honor. Before leaving the mortal world, Phyllis left the Prism of Dawn as a gift to the *people* of Philadeia (resting on the **Prism Altar** in the vault beneath Philadeia Castle) and entrusted **The 5 Prismatic Regalia (Crowned Shards)** to the ancient elders of the land; in hidden truth the shrines awaken **only for Phyllis's blood**, though over centuries the outer tribes forgot the bloodline law and passed it down simply as the folklore of **"the Bearer of the Dawn"** (keeping Neo's true lineage cryptic across Chapters 1–6!). She carved the **Twin Dawn Prophecy** in two halves: the cracked first half in the vault (*"To the child of my blood, born beneath the Twin Dawn, the Prism will open"*) and the second half kept by Aetherion in the Dual-Sanctum (*"...for a child of my sister's blood is born beside them. What the two choose together will mend the world or break it."*). Her **Dawn Echo**, an imprint left in the Prism's light, can speak in dreams to anyone who is a spark of the Prism. **General Andres** and his son **Neo** are descendants of Phyllis, while **Queen Lazira** and her daughter **Princess Ira** are descendants of Syllph.
+* **Queen Lazira's Deception, General Andres's Corruption & The Call to Quest:**
+  * **The Twin Dawn & Andres's Entrustment (17 Years Ago):** On one winter morning the sky split into a gold dawn and a violet dawn. That same day **Ira** was born to Queen Lazira and **Neo** to General Andres (whose wife died in childbirth). The instant newborn Neo cried, **Andres's Prism-cut Royal Crest blazed with Phyllis's rainbow light**, proving to Andres that they carried Phyllis's bloodline and that Neo was the child named in an Archive scroll quoting the first half of the prophecy. Fearing anyone craving the Prism would hunt his son—yet **not** suspecting Lazira—Andres came through a winter storm that night to his closest friend, **Arthur** (whose wife **Elowen** and baby had just died in childbirth), entrusting newborn Neo and the **Royal Crest** to him. **Arthur raised Neo without ever telling him he had another real father**, and the village believes Neo is Elowen's son. Andres visited as "Uncle Andres" until Neo was nine, when Lazira's growing obsession with old shrines made him stay away.
+  * **The Catastrophe in the Castle Depths (A Few Months Before Ch. 1):** Publicly revered as a saintly monarch, **Queen Lazira** secretly lusted after absolute power. She led a covert royal expedition into the vault beneath Philadeia Castle with General Andres to claim **The Prism of Dawn**, while teenage **Princess Ira** secretly followed them.
+  * Lazira read only the cracked first half of the prophecy, realized the Prism would never open for her, and tried to force it anyway. Because she carried the blood of **Syllph (Chaos)** and a heart twisted by greed, the Prism violently rejected her. Its living heart tore loose as the **Eclipse Core**, and the **Eclipse Mark** was seared into Lazira's palms (hidden beneath silk gloves).
+  * Seeking a vessel with the bloodline of **Phyllis**, the Eclipse Core fused into **General Andres**, possessing his mind with Lazira's greed and sealing him inside the **Dark Demon Lord's** armor. The Prism Altar stayed behind in the vault, and the Core raised the **Eclipse Barrier** around the castle's inner keep. **The Stalemate:** Although the Barrier and corrupted guards obey Lazira's Eclipse Mark, **Andres's trapped human will and Phyllis blood lock the Core inside his chest**, anchoring him motionless on the throne so Lazira cannot simply command the Core out of him while he lives.
+  * The blast killed the royal guard escort and struck **Princess Ira**, compressing her body and soul into a **Whisp** (a spark of the Prism) and sealing her memories; the ley-currents carried her to **Whisp Territory**, where she slept dormant inside a glowing **petal-cocoon** for months while receiving recurring dreams from the **Dawn Echo** of Goddess Phyllis. Lazira saw her daughter swallowed by light, believed her dead, and fled by **the Queen's Road** (an underground causeway to Crownhaven).
+  * Lazira evacuated the royal court to **Crownhaven (the Provisional Royal Capital)** and publicly claimed that **both General Andres and Princess Ira were killed**. When her secret **Grimalkin** spies tracked the rumor of Andres's hidden child to Dawnhearth, the **Grimalkin Guild-Master** quietly **burned the file**. Denied proof, Lazira disguised her summons as an innocent, grieving personal plea to **Arthur** (as former Royal Master Blacksmith) to send his finest apprentice/son to aid the nearby Verdant Shrine in honor of Andres—giving Arthur zero reason to suspect a trap while still testing Neo's Phyllis bloodline.
+  * **Arthur**, trusting the mourning Queen and believing Andres perished, asks 17-year-old Neo to answer the call. Meanwhile, waking from her petal-cocoon right as the forest blight reaches Whisp Territory—feeling like she is **"not in the right body"** and calling herself **"Ari"** (*Ira* backward)—she tries to fulfill her Dawn Echo dream on her own, gets chased by **Goblins**, and meets **Neo** purely by fate!
+
+### Key Cast
+* **Neo:** 17-year-old protagonist raised by Arthur; grows up believing Arthur (and Elowen, who died the day he was born) are his real parents, unaware that his biological father is General Andres ("Uncle Andres," still alive as the Dark Demon Lord) and that he is the Chosen Descendant of Goddess Phyllis born beneath the Twin Dawn.
+* **Princess Ira ("Ari"):** Neo's Whisp companion (same age as Neo, born beside him at the Twin Dawn). After sleeping dormant in a Whisp cocoon with locked memories, she wakes calling herself **"Ari"** and feeling uncomfortable in her Whisp body. Guided by the Dawn Echo of Goddess Phyllis, she teams up with Neo after he saves her from Goblins. Beginning slightly tsundere and sharp-tongued, she recovers her identity in the Dual-Sanctum (except the vault night, until she overhears Lazira and unlocks the **Vault Memory**), awakens her **Human-Whisp Hybrid form**, and is destined to become Philadeia's greatest ruler.
+* **Arthur:** Neo's adoptive father and Renowned Blacksmith of Philadeia; close comrade of Andres who raised Neo from infancy as his own son, asks Neo to answer the Queen's grieving plea, keeps General Andres's Royal Crest, gets the devastating Act IV realization that Andres is still alive inside the armor, and brings his portable field-forge wagon to the castle courtyard.
+* **Dark Demon Lord Andres:** Neo's biological father; possessed by the Eclipse Core and Queen Lazira's greed, locked in a silent stalemate on the throne of Philadeia Castle while his trapped human will holds back the Core from obeying Lazira. His true identity stays hidden until Arthur's Act IV realization, the Vault Memory, or the shattering of his helm in Ending A.
+* **Queen Lazira:** The true hidden mastermind behind Philadeia's fall, ruling in exile from Crownhaven while pretending to mourn her "dead" daughter Ira. Wears silk gloves to hide the **Eclipse Mark**, which grants her short shadow rifts and draws the expelled Eclipse Core; her Syllph blood fully awakens only when cornered into absorbing the raw Chaos malice (Avatar of Syllph).
+
+### World Flow & The 5 Prismatic Regalia (Crowned Shards)
+**The 5 Prismatic Regalia (Crowned Shards)** are the five sacred royal relics of Goddess Phyllis—refracting the five spectrum wavelengths of the **Prism of Dawn** and entrusted to the elder tribes of Philadeia. They awaken **only for a bearer of Phyllis's blood** and act both as a **5-beam Convergence Key** (to shatter the Eclipse Barrier around Philadeia Castle's inner keep) and as a **Prismatic Resonator** (when tuned by General Andres's **Royal Crest**, capable of refracting and splitting the Eclipse Core's black Chaos malice out of General Andres's soul).
+
+```mermaid
+flowchart TD
+    P["Prologue: Dawnhearth Village (Arthur's Forge)"] --> R1["Region 1: Emerald Florawood & Overgrown Vine Shrine"]
+    R1 -->|"Verdant Regalia (Shard #1) + Vine-Hookshot + Dash"| Hub["Crownhaven Crossroads (Royal Hub Town & Grimalkin Guild)"]
+    Hub --> R2["Region 2: Pyrecrag Caldera & Star-Forge Mines"]
+    Hub --> R3["Region 3: Azureveil Loch & Coral Sanctum"]
+    Hub --> R4["Region 4: Cloudcrest Spires & Howling Canyon"]
+    Hub --> R5["Region 5: Eclipse Dual-Sanctum (Temple of the Twin Loom)"]
+    R2 -->|"Crimson Regalia (Shard #2) + Axe + Ember Bomb-Censer"| C["Final Zone: Corrupted Philadeia Castle"]
+    R3 -->|"Cerulean Regalia (Shard #3) + Spear + Tidal Gust Jar"| C
+    R4 -->|"Amber Regalia (Shard #4) + Bow + Cyclone Boomerang + Skavian Flute"| C
+    R5 -->|"Violet Regalia (Shard #5) + Staff + Prism Lantern + Hybrid Ira"| C
+```
+
+Regions 2–4 can be played in any order; the **Eclipse Dual-Sanctum gate opens only for a bearer of four Regalia**, so the Region 5 revelations always come last.
+
+| Region & Dungeon | Races Featured | Core Weapon & Dungeon Tool | Mini-Boss & Main Boss | Prismatic Regalia Reward |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Emerald Florawood** (*Overgrown Vine Shrine*) | Philadeans, Florakins, Whisps, Goblins | **Sword & Shield** + **Vine-Hookshot** (+ **Dash** on boss clear) | *Mini-Boss:* Elder Snapper-Pod<br>*Boss:* **Mother Peapod (Briar-Queen Arachnoflora)** | **The Verdant Regalia** (Emerald Crowned Shard) |
+| **2. Pyrecrag Caldera** (*Molten Wyrm Citadel*) | Lithorns & Draconas/Dracons | **Axe** + **Ember Bomb-Censer** | *Mini-Boss:* Dracon Flame-Berserker<br>*Boss:* **Ignis-Valkor, Obsidian Magma-Wyrm** | **The Crimson Regalia** (Ruby Crowned Shard) |
+| **3. Azureveil Loch** (*Abyssal Palace of Tides*) | Serenes/Serenos Merfolk & Hobgoblin Raiders | **Spear** + **Tidal Gust Jar (Air Sucker)** (+ **Tide-Scale Charm** for currents & Dive-Under) | *Mini-Boss:* Hobgoblin Dread-Captain<br>*Boss:* **Charybdis-Vane, Siren Leviathan** | **The Cerulean Regalia** (Sapphire Crowned Shard) |
+| **4. Cloudcrest & Howling Canyon** (*Tempest Aerie*) | Wingards & Howlers (All-Female Tribe) | **Bow** + **Cyclone Boomerang** (+ **Feather Flute** for Skavian) | *Mini-Boss:* Howler Valkyrie Outrider<br>*Boss:* **Zephyra & The Tempest Storm-Roc** | **The Amber Regalia** (Gold Crowned Shard) |
+| **5. Eclipse Dual-Sanctum** (*Temple of the Twin Loom*) | Light Elves (Day), Dark Elves (Night), Loomwings & Aetherforged | **Staff** + **Prism Lantern** (+ **Hybrid Ira Awakening**) | *Mini-Boss:* Umbral Dark-Elf Ninja Master<br>*Boss:* **Aetherion, Twin-Souled Arbiter** | **The Violet Regalia** (Amethyst Crowned Shard) + **Sentinel Record Shard** |
+| **6. Philadeia Castle** (*The Eclipse Citadel*) | Corrupted Royal Guard, Moblins, Aetherforged Elites | Full Arsenal + Prismatic Regalia Resonance | *Mini-Boss:* Captain of the Fallen Guard<br>*Boss:* **Dark Demon Lord Andres** → **Queen Lazira, Shadow of the Eclipse** *(Incomplete — Ending B)* or **Avatar of Syllph** *(Complete in Prism Vault — Endings C/D)* | **The Prism of Dawn** |
+
+### "Defy Destiny" — The 4 Layered Endings
+The endings hinge on **three Keys** and one choice in the final phase of Andres's boss fight (see [neos_quest_full_story.md](file:///C:/Users/mhelric/.gemini/antigravity/brain/4a14aaa9-108d-46c6-8b61-85f398b74d5f/neos_quest_full_story.md) for the full narrative & Continuity Ledger):
+* **Key 1 — The Royal Crest:** From Arthur in Dawnhearth after Ch. 7 (prompted by Aetherion's cryptic poetic riddle about *"Creation's heir... one winter sunrise... elder blood of Creation's own line"* and its *"star-stone"*). Arthur breaks his silence, realizes Andres is alive inside the armor, and hands over the Crest needed to tune the Prismatic Resonator.
+* **Key 2 — The Vault Memory:** Returning to Crownhaven after Ch. 7, Ira overhears Lazira's cold mask slip as the Royal Loomwing Archivist pulls them into the Archive to recover his **3 hidden Night Cipher Lenses** and decrypt Aetherion's Sentinel Record Shard.
+* **Key 3 — The Twin Dawn Lattice:** All 13 Racial Memory Shard Bonds + Ira's full Hybrid Resonance (Three Trials) + Arthur's **Tier-3 Master Sword** (upgrading all 5 weapons counts toward 100% Completion separately).
+
+1. **Ending A — "Pawn of the Crown" (Standard Prophecy Ending — Hero Loses):**
+   * *Condition:* No Royal Crest (on a rushed playthrough without Key 1 or Key 2, Neo does **not** know Andres is inside the armor until the helm shatters—preserving the twist! If Neo has Key 2 alone, he lacks the Crest and Andres begs him to strike), or the player chooses the fatal strike anyway.
+   * *Outcome:* Andres perishes whispering *"You grew so tall... my son..."* Queen Lazira descends from the gallery, absorbs the entire freed **Eclipse Core** (Creation + Chaos), and blasts Neo and Ira out through the castle gates. Outside, Neo collapses beside his cracked sword as Lazira's gilded knights close in and a false golden light washes over Philadeia—the standard prophecy ends in defeat, leaving Lazira in total control of the kingdom before credits roll.
+2. **Ending B — "Blood of the Blacksmith, Heart of the Father" (Redemption Ending):**
+   * *Condition:* Key 1 (Royal Crest) in hand; activate **The 5 Prismatic Regalia as a Prismatic Resonator** to refract the curse out of Andres instead of killing him. No Key 2 (Vault Memory).
+   * *Outcome:* General Andres is freed and Creation-light returns to the Prism Altar. Exposed before a living Andres, Queen Lazira absorbs only the stray **Syllph Chaos residue** in the Throne Room and fights as an **Incomplete Final Boss (*Queen Lazira, Shadow of the Eclipse*)**. Once defeated, her unstable shadow rift collapses under the Regalia's light and violently banishes her into the void. Neo, Ira, Arthur, and Andres reunite believing she died—with no clue whether she actually survived out in the dark.
+3. **Ending C — "Eclipse of the New Dawn" (The Hero's Sacrifice Ending):**
+   * *Condition:* Key 1 + Key 2. Knowing Lazira's Eclipse Mark, **Hybrid Ira slams Lazira's shadow rift shut**, driving the cornered Queen down through the Throne Room floor into the subterranean **Prism Vault** where she awakens her **Complete Final Boss Form (*Queen Lazira, Avatar of Syllph*)**. Neo lacks Key 3.
+   * *Outcome:* Defeated in the subterranean Prism Vault, Lazira shatters the Containment Matrix. To keep Ira from sacrificing her Syllph soul, **Neo pushes Ira behind his shield and steps into the Prism Altar himself**, channeling the collapse into his body and sword and turning the corruption into rainbow snowfall. Lazira vanishes into the blinding light (fate left intentionally unknown). Andres and Ira recover Neo's quieted sword from the purified Altar to enshrine above Arthur's anvil as **Queen Ira** takes the throne in his honor.
+4. **Ending D — "True Dawn of Philadeia" (100% True Ending):**
+   * *Condition:* Meet Ending C's path **PLUS** Key 3 (all 13 Racial Memory Shard Bonds, Ira's full Hybrid Resonance, and Arthur's Tier-3 Master Sword).
+   * *Outcome:* As a **sky-splitting pillar of collapsing Prism light** erupts above Philadeia Castle, every fused Memory Shard in Crownhaven ignites and chimes in distress—drawing all **13 united racial envoys** into Crownhaven Plaza to raise their Shards in unison. Inside the vault, **Hybrid Ira**, **General Andres** (raising the Royal Crest Neo returned to him), and **Arthur** (who hurried down through the cleared halls) grab Neo's wrists, harmonizing Phyllis and Syllph's bloodlines through Neo's **Tier-3 Master Sword** so Neo lives! Queen Lazira is stripped of power and imprisoned, and Queen Ira leads Philadeia into a golden age.
+
+> [!TIP]
+> **Post-Credits Playability (*Zelda* & *Hollow Knight* Style):** After credits roll on **any** ending (including Ending A and Ending C), reloading the save file returns Neo to the final **Goddess Phyllis Save Statue** outside Philadeia Castle (with completed endings stamped on the save slot) so players can keep exploring, collect remaining Memory Shards/Keys, and challenge the Castle again for the other endings.
+
+---
+
+## 5. Technical & Art Specs (Godot 4.x)
+
+* **Engine:** Godot 4.x (GDScript, 2D Renderer: `Forward+` on PC / `Mobile` on Android)
+* **Native HD Viewport + Pixel Art Configuration:**
+  * **Base Viewport Size:** `1920 × 1080` (`display/window/size/viewport_width = 1920`, `viewport_height = 1080`)
+  * **Stretch Mode:** `canvas_items` | **Stretch Aspect:** `expand`
+  * **Default Texture Filter:** `Nearest` (`rendering/textures/canvas_textures/default_texture_filter = 0`)
+  * **Pixel Art Scale (HD-Pixel / *Eastward* & *Sea of Stars* Density):** `32 × 32` world tiles (`TileMapLayer`), **`64 × 64` character animation cells** (`~32 × 60` visual Neo — ~1.8 tiles tall, matching *Minish Cap* screen proportions while preserving crisp eyes, armor straps, and gold collar charm!), `96 × 96` mini-boss frames, and `128 × 128` main boss frames.
+  * **Camera Setup:** `Camera2D` with `zoom = Vector2(2.5, 2.5)` or `Vector2(3, 3)` (shows `640 × 360` to `768 × 432` art pixels = `20–24` tiles wide on screen, matching *Minish Cap* framing) and `position_smoothing_enabled = true` (`speed = 8.0`).
+* **Layered Weapon-Socket Player Architecture (Saves ~85% of Sprite Work):**
+  * Weapons and tools are **never** baked into Neo's body sheets. Inside `Player (CharacterBody2D)`:
+    ```text
+    Player (CharacterBody2D)
+    ├── ShadowSprite (Sprite2D)                  # Ground oval shadow (stays on floor during Ledge Hop!)
+    ├── BackSocket (Node2D, z_index = -1)        # Sheathed hilt/shield behind Neo (z = +1 when Facing UP)
+    ├── BodySprite (AnimatedSprite2D, z = 0)     # Universal poses: Idle, Walk, Swing_Slash, Thrust_Aim, Block_Parry, Roll
+    ├── HandSocket (Node2D, z_index = +1)        # Active weapon/shield/tool positioned via neo_socket_anchors.json
+    │   ├── WeaponSprite (Sprite2D)              # Single 1-frame PNG swapped by WeaponData.tres (all 5 weapons x 3 Tiers!)
+    │   ├── ShieldSprite (Sprite2D)              # Single 3-direction Winged-Star Shield PNG (Front / Back / Side)
+    │   └── SlashArcVFX (AnimatedSprite2D)       # Crisp 4-frame glowing pale-blue slash/cleave/thrust VFX + Parry Ring
+    └── HitboxPivot (Node2D)                     # Rotated by facing direction to align Area2D damage/parry hitboxes
+    ```
+  * **Universal Body Pose Reuse:** Only **4 core combat/exploration poses** (`Idle/Walk`, `Swing_Slash`, `Thrust_Aim`, `Block_Parry`) plus compact traversal poses (`Roll`, `Ledge Hop`, `Swim`, `Dive`) power all **5 Core Weapons (× 3 Forge Tiers) + Shield + 5 Dungeon Tools**. When Arthur upgrades a weapon to Tier 2 or Tier 3, GDScript swaps only a single standalone weapon PNG and VFX tint—zero body re-animation!
+* **Collision Layer Standard (Bitmask Spec):**
+  * `Layer 1`: World / Walls / Obstacles
+  * `Layer 2`: Player (`CharacterBody2D`)
+  * `Layer 3`: Player Hurtbox (`Area2D`)
+  * `Layer 4`: Player Weapon / Shield Parry Hitbox (`Area2D`)
+  * `Layer 5`: Enemy Body (`CharacterBody2D`)
+  * `Layer 6`: Enemy Hurtbox (`Area2D`)
+  * `Layer 7`: Enemy Attack / Projectile Hitbox (`Area2D` — e.g. Peapod seeds)
+  * `Layer 8`: Interactables / Chests / Statues / Doors / Push-Blocks / One-Way Ledge Triggers
+* **TileMapLayer Custom Data & Traversal States (Godot 4):**
+  * **Terrain Custom Data Layers:** Tag water tiles with `water_type` (`shallow`, `deep`, `current`) and cliff edges with `ledge_dir` (`Vector2i`, e.g. `DOWN`/`LEFT`/`RIGHT`) so Neo's controller knows when to trigger the contextual `A / Interact` hop prompt, splash particles, or Energy-draining swim state without spawning hundreds of extra Area2Ds.
+  * **Expanded Player State Machine:** Phase 1 core (`IDLE`, `MOVE`, `ROLL`, `SLASH`, `SHIELD_HOLD`, `SHIELD_PARRY`, `HURT`) expands cleanly in Phases 2–3 with `LEDGE_HOP` (briefly disables Layer 1 collision during the parabolic jump arc + shadow offset), `SWIM`, `SWIM_DASH`, `DIVE` (temporary invulnerability + passes under water grates), and `DROWN_RESPAWN` (resets Neo to `last_safe_pos` for `½ Heart`).
+
+---
+
+## 6. Four-Phase Development Roadmap
+
+### Phase 1: Vertical Slice / Working Demo (Immediate Milestone)
+* **Scope:** Playable build featuring **Arthur's Blacksmith House (Interior)** + **Blacksmith Front Yard (Exterior)**, Neo's 8-way movement + 4-way zero-shimmer `64×64` sprites (`Idle` 6f, `Walk` 8f, `Swing_Slash` 4f, `Block_Parry` 2f, `Roll` 6f) + Layered Weapon-Socket system (Starlight Sword, Winged-Star Shield, Slash Arc & Parry VFX), Equipment Chest, and the **Peapod** enemy.
+* **Step-by-Step Build List:**
+  1. **Core Autoloads & Project Setup:** Configure `1920×1080` `canvas_items` + `Nearest` filter, `32×32` tile grid + `Camera2D` zoom `2.5×–3×`, InputMap actions (PC + Android touch layer ready), `GameState.gd` autoload (tracks `has_sword`, `has_shield`, `hearts`, `sols`), and `SceneTransition.gd`.
+  2. **Neo Player Controller (`player.tscn` / `player.gd`):** Layered Weapon-Socket node hierarchy (`ShadowSprite`, `BackSocket`, `BodySprite`, `HandSocket`, `HitboxPivot`) + State Machine (`IDLE`, `MOVE`, `ROLL`, `SLASH`, `SHIELD_HOLD`, `SHIELD_PARRY`, `HURT`).
+  3. **Scene 1 — Arthur's House (`arthurs_house.tscn`):** `32×32` interior tilemap, fireplace `PointLight2D`, interactable **Equipment Chest** (grants Starlight Sword & Winged-Star Shield), and front door transition.
+  4. **Peapod Enemy & Seed Projectile (`peapod.tscn` / `pea_projectile.tscn`):**
+     * Peapod scuttles on 4 spider-like vine legs to maintain mid-range distance (`SCUTTLE`), plants its feet (`AIM_WINDUP`), and fires a `PeaProjectile` (`SPIT`).
+     * Holding Shield blocks the seed; pressing Shield within a `0.18s` parry window reflects the seed back at `1.8×` speed (`is_reflected = true`), putting the Peapod into a `STUNNED` state for Neo to rush in and finish with Sword slashes.
+  5. **Scene 2 — Blacksmith Front Yard (`blacksmith_yard.tscn`):** Fenced garden with cuttable grass tufts (dropping Sols/hearts) and 2–3 Peapods.
+
+### Phase 2: Core Loop & Region 1 Mini-Dungeon
+* **Scope:** HUD (4 Hearts, Auto-Recharging Energy Bar, Equipped Weapon/Tool slots, Sols counter), **Contextual A-Button One-Way Ledge Hopping**, **Shallow Wading & Energy-Limited Calm-Water Swimming (+ Swim-Dash / Drown Reset)**, Princess Ira Whisp companion (light + controllable grate-squeeze puzzle mode), **Overgrown Vine Shrine (Dungeon 1)**, **Vine-Hookshot** tool chest, **Mother Peapod** boss fight, and **The Verdant Regalia (Crowned Shard #1) + Dash** unlock.
+
+### Phase 3: Full Kingdom Content & Core Systems
+* **Scope:** **Crownhaven Hub Town** (with Grimalkin Bounty Guild & Loomwing Archive), **Regions 2–5** (including the **Serenes' Tide-Scale Charm** in Region 3 unlocking strong-current swimming & **Dive-Under** grate/projectile dodges) & **Philadeia Castle**, all **13 Races**, Arthur's 3-Tier Weapon Forge, Goddess Phyllis Save Statues + **Skavian Feather Flute Fast-Travel**, Regional Money-Snatchers (Goblin/Bandit/Thief/Ninja), **Memory Shard** flashback system, Day/Night cycle, and the **4 "Defy Destiny" Endings** (gated by the Royal Crest, the Vault Memory, and the 13 Racial Bonds).
+
+### Phase 4: Polish, Audio & PC/Android Release
+* **Scope:** Hit-stop, screen shake, particle effects, Day/Night adaptive soundtrack & combat SFX, Title Screen & 100% Completion menu, Android Virtual Touch Controls tuning, and Windows/Linux + Android APK/AAB exports.
+
+---
+
+## 7. AI Development & Art Pipeline Playbook (Claude Code + Antigravity + Modified Spritecast + Gemini Web)
+
+### A. Dual-Agent Coding Strategy: Maximizing Claude Code & Antigravity Limits
+To prevent burning through your **Claude Code** and **Antigravity** limits while keeping code quality sky-high, use **Code-First Godot Architecture** and **Strategic Model Routing**:
+
+#### 1. The "Code-First Godot" Rule (Saves ~70% of Tokens & Prevents Scene Corruption)
+* **Never let AI agents generate giant, monolithic `.tscn` files with embedded sub-resources.** Godot `.tscn` files filled with raw TileMap byte arrays or 40 `AnimationPlayer` tracks eat thousands of tokens and break UIDs.
+* **Instead:**
+  * Keep `.tscn` files minimal (node hierarchy only).
+  * Build animations, state machines, and enemy data in **pure `.gd` scripts** and clean `.tres` custom `Resource` files (e.g., `WeaponData.tres`, `EnemyStats.tres`) plus `neo_socket_anchors.json`.
+  * Create a procedural/scripted `SpriteSheetLoader.gd` helper that auto-builds `SpriteFrames` from standardized PNG grid sheets at runtime or via an `@tool` script!
+
+#### 2. The Shared Memory Bridge (`CLAUDE.md` + `PROGRESS.md`)
+Place two lightweight markdown files in the root of your Godot repository so **Claude Code** and **Antigravity** share the exact same brain when you switch tools upon hitting a usage limit:
+* **`CLAUDE.md` (Read by both Claude Code and Antigravity):** Points to this Master Plan, lists the 8 Collision Layers, Layered Weapon-Socket node paths, folder structure, and enforces GDScript 2.0 static typing (`var speed: float = 160.0`).
+* **`PROGRESS.md` (The Baton Pass File):** At the end of every coding task (or right when you hit 85–90% of a session limit), have the active agent update `PROGRESS.md` with:
+  * *Completed in last session*
+  * *Current active file & exact next task*
+  * *Known bugs / pending tests*
+  When you switch from Claude Code to Antigravity (or vice versa), simply say: *"Read `CLAUDE.md` and `PROGRESS.md` and continue the next task."* Zero tokens wasted re-exploring the repo!
+
+#### 3. Model Routing Matrix (What to Run Where)
+| Task Type | Primary Choice | Failover / Quota-Saver Choice | Why |
+| :--- | :--- | :--- | :--- |
+| **Core Architecture, State Machines & Complex Boss AI** | **Claude Code (Sonnet 4.6)** or **Antigravity (Gemini Pro / High)** | Save **Opus** only for tricky multi-system architectural debugging | Sonnet & Gemini Pro write clean, typed GDScript 4.x state machines at a fraction of Opus quota usage. |
+| **Scene Wiring, UI HUD, Dialogue JSONs, Item Resources & Bug Fixes** | **Antigravity (Gemini Flash / Pro)** | Claude Code (Sonnet) | High-volume data files (13 races dialogue, Memory Shard tables, HUD tweaks) consume lots of output tokens—offload these to Antigravity to preserve Claude Code limits for core mechanics! |
+| **Sprite Sheet Generation, Zero-Shimmer Animation & Palette Cleanup** | **Antigravity (Image Generator + Python Locked-Master Pipeline / Modified Spritecast)** | **Gemini Web App** (for character sheets, portraits & tileset rerolls) | Keeps all asset pipelines inside Antigravity and Gemini Web App so Claude Code uses 0 tokens on art tasks. |
+
+---
+
+### B. Art Pipeline: Zero-Shimmer Locked-Master Pipeline + Gemini Web App
+
+To prevent AI frame-to-frame "pixel boiling" (where hair/eyes/armor shift between frames) and keep pixel art 100% consistent across all 13 races, enforce this **Strict Grid & Locked-Master Standard**:
+
+#### 1. Standardized Sprite Cell Sizes
+* **Hero & Humanoid NPC Sprites (Neo, Arthur, Ira Hybrid, Tribal NPCs):**
+  * **Frame Cell Size:** **`64 × 64` pixels per frame** (`~32 × 60` visual character height, centered on head/torso centerline, feet grounded at `y = 61–62`).
+  * **Standard 3-Row Direction Layout:** `Row 0 = Facing Down`, `Row 1 = Facing Up`, `Row 2 = Facing Right` (Godot flips `flip_h = true` for **Left** automatically!).
+  * **Universal Body Action Sheets (Weapons Swapped via Socket):**
+    * `neo_idle_64x64.png`: **6 frames × 3 rows** (`384 × 192`) @ `5 FPS` (breathing + blink).
+    * `neo_walk_64x64.png`: **8 frames × 3 rows** (`512 × 192`) @ `9.5–10 FPS`.
+    * `neo_swing_64x64.png`: **5 frames × 3 rows** (`320 × 192`) @ `14–16 FPS` (Full-body twisting swing: Sword, Axe, Censer, Boomerang).
+    * `neo_block_64x64.png`: **2 frames × 3 rows** (`128 × 192`) (Guard + Parry Thrust).
+    * `neo_roll_64x64.png`: **10 frames × 3 rows** (`640 × 192`) @ `18–20 FPS` (Silky-smooth 10-frame 360° forward somersault/shoulder roll).
+    * *(Phases 2–3)* `neo_thrust_aim_64x64.png` (3f), `neo_traversal_64x64.png` (`Ledge Hop` 2f, `Swim` 4f, `Dive` 2f).
+* **Standalone Weapon, Shield & VFX Sprites:**
+  * **Weapons & Tools:** Individual `32 × 32` or `48 × 48` transparent PNGs (1 frame per tier) attached to `BackSocket` / `HandSocket`.
+  * **VFX Sheets:** `48 × 48` 4-frame glowing Slash Arcs & `32 × 32` 4-frame Parry Flash rings.
+* **Basic Enemies (Peapods, Goblins):** `48 × 48` or `64 × 64` frames matching Neo's pixel density.
+* **Environment Tilesets:** **`32 × 32` pixel grid** (`TileMapLayer`) so Neo stands ~1.8 tiles tall with crisp HD-pixel charm.
+* **Mini-Bosses / Main Dungeon Bosses:** `96 × 96` (Mini-Bosses) and `128 × 128` (Main Bosses like Mother Peapod).
+
+#### 2. Division of Labor: Gemini Web App vs. Antigravity Locked-Master Pipeline
+* **Use Gemini Web App For:**
+  1. **Character & Race Turnaround Concept Sheets:** Full-res designs (like your Neo reference sheet!) for Ari/Ira, Arthur, Queen Lazira, Andres, and the 13 Races.
+  2. **High-Res Dialogue Portraits (`256 × 256`):** Crisp bust portraits for dialogue boxes (especially tsundere Ari/Ira expressions!).
+  3. **Base Tileset & Prop Concepts:** Generating `32×32` interior furniture (Arthur's anvil, forge, chest, bed) and exterior tiles.
+  4. **Title Screen & Ending Illustrations:** Full `1920 × 1080` key art.
+* **Use Antigravity (Image Gen + Locked-Master Python Scripts / Modified Spritecast) For:**
+  1. **Generating Master Base Sprites (Down / Up / Right)** directly from your Gemini Web App concept sheet on a pure `#FF00FF` magenta background.
+  2. **Zero-Shimmer Frame Animation & Slicing:** Extracting exact native art-pixel grids, defringing outlines to pure `#181822`, locking head/eyes/torso pixels verbatim, animating smooth 6–8 frame limbs/cloth, and exporting Godot-ready transparent PNGs + socket anchor JSON!
+
+#### 3. Ready-to-Use Prompt Templates
+
+* **Master Base Sprite Prompt — Neo (`64×64` art-pixel cells, 3 directions):**
+  > *"Crisp 16-bit top-down 3/4-perspective pixel art sprite sheet in the style of The Legend of Zelda: The Minish Cap / Eastward, pure flat #FF00FF magenta background, zero blur, crisp 1px dark outlines. Character: Neo, 17-year-old hero with spiky ice-blue hair, bright light-blue eyes, dark navy scarf and tattered cloak clasped with a small gold charm on his right collar, silver chestplate and rounded silver pauldrons with diagonal brown leather strap, dark brown trousers/belt pouches, silver vambraces and greaves, unarmed hands relaxed at sides. 3 rows (Facing Down, Facing Up, Facing Right)."*
+
+* **Master Base Sprite Prompt — Peapod Enemy (`64×64` art-pixel cells):**
+  > *"Crisp 16-bit top-down 3/4-perspective pixel art enemy sprite sheet in the style of Zelda: The Minish Cap / Eastward, pure flat #FF00FF magenta background, crisp 1px dark outlines, matching Neo's pixel density. Creature: 'Peapod', a mischievous corrupted plant monster with a bulbous green Peashooter-like head and leafy crest, standing on 4 spider-like thorny vine legs. Generate clean Master poses (Facing Down, Up, Right) for Scuttle Walk, Inflate/Aim Windup, Seed Spit, and Dizzy Stunned."*
+
+* **Gemini Web App Prompt — Arthur's Blacksmith House & Yard Tileset (`32×32` grid):**
+  > *"Top-down 2D pixel art tileset sheet in the style of The Legend of Zelda: The Minish Cap / Eastward, aligned to a strict 32x32 pixel grid, vibrant warm palette, crisp 1px dark outlines, flat solid background. Include: wooden plank floor tiles, cobblestone hearth, glowing blacksmith forge and iron anvil, wooden table, bed, closed and open iron-bound treasure chest, exterior lush green grass tiles, dirt path, cuttable grass tufts, wooden fence, and lush Florawood border trees."*
