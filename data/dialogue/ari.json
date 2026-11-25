@@ -1,0 +1,223 @@
+{
+  "_notes": "Ari's lines. She does NOT know she is Princess Ira (no royal names, no Lazira, no vault). Tsundere, prickly, secretly kind. Moods: idle, happy, scold, glow. See scripts/components/dialogue_book.gd for the 'when' keys.",
+  "talk": [
+    {
+      "id": "intro", "event_only": true, "once": true,
+      "lines": [
+        {"text": "W-what are you staring at?!", "mood": "scold"},
+        {"text": "I wasn't running away. I was... strategically relocating.", "mood": "scold"},
+        {"text": "...Fine. Those Peapods would've been a problem. Thanks. I guess.", "mood": "idle"},
+        {"text": "I'm Ari. A Whisp. Obviously.", "mood": "happy"},
+        {"text": "There's something singing under the forest. A Regalia. A woman in my dreams said I have to find all five.", "mood": "glow"},
+        {"text": "And you have a sword, so... I'm coming with you. Just for now! Don't get any ideas.", "mood": "scold"},
+        {"text": "If you need my brilliant advice, press E. You will.", "mood": "happy"}
+      ]
+    },
+
+    {
+      "id": "low_health", "priority": 30,
+      "when": {"health_max": 2},
+      "lines": [
+        {"text": "You're blinking red, you know!", "mood": "scold"},
+        {"text": "Go find a heart or something. N-not because I'm worried!", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "in_combat", "priority": 25,
+      "when": {"enemies_near": true},
+      "lines": [
+        {"text": "Talking? NOW? There's a Peapod right there!", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "in_combat_tip", "priority": 25,
+      "when": {"enemies_near": true},
+      "lines": [
+        {"text": "When it puffs its cheeks, raise your shield right before the pea hits.", "mood": "idle"},
+        {"text": "Tap it, don't hold it. Then it goes right back. Even you can do that.", "mood": "happy"}
+      ]
+    },
+
+    {
+      "id": "house_first", "priority": 20, "once": true,
+      "when": {"area": "arthurs_house"},
+      "lines": [
+        {"text": "So THIS is where you live? It smells like coal and... socks.", "mood": "scold"},
+        {"text": "...It's warm, though. I'll allow it.", "mood": "happy"}
+      ]
+    },
+    {
+      "id": "house_forge", "priority": 15,
+      "when": {"area": "arthurs_house", "near": "Forge"},
+      "lines": [
+        {"text": "Your dad's forge hums. Like it's still thinking about the last sword it made.", "mood": "glow"},
+        {"text": "Don't touch it. You'll burn your eyebrows off and then I'll have to look at you.", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "house_anvil", "priority": 15,
+      "when": {"area": "arthurs_house", "near": "Anvil"},
+      "lines": [
+        {"text": "Clang, clang, clang. Is that all blacksmiths do all day?", "mood": "idle"},
+        {"text": "...Okay, the sword you've got IS pretty nice.", "mood": "happy"}
+      ]
+    },
+    {
+      "id": "house_bed", "priority": 15,
+      "when": {"area": "arthurs_house", "near": "Bed"},
+      "lines": [
+        {"text": "You call that a bed? The quilt's on sideways!", "mood": "scold"},
+        {"text": "Who even makes their own bed? Doesn't someone just come and-", "mood": "idle"},
+        {"text": "...Never mind. Forget I said that.", "mood": "idle"}
+      ]
+    },
+    {
+      "id": "house_books", "priority": 15,
+      "when": {"area": "arthurs_house", "near": "Bookshelf"},
+      "lines": [
+        {"text": "Scrolls about ore, hammers and more ore. Not ONE book about Whisps. Rude.", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "house_rack", "priority": 15,
+      "when": {"area": "arthurs_house", "near": "WeaponRack"},
+      "lines": [
+        {"text": "So many swords. And you picked the shiny one. Of course you did.", "mood": "idle"}
+      ]
+    },
+    {
+      "id": "house_table", "priority": 15,
+      "when": {"area": "arthurs_house", "near": "BlueprintTable"},
+      "lines": [
+        {"text": "Blueprints! ...I have no idea what I'm looking at.", "mood": "idle"},
+        {"text": "Neither do you. Admit it.", "mood": "happy"}
+      ]
+    },
+    {
+      "id": "house_chest", "priority": 15,
+      "when": {"area": "arthurs_house", "near": "EquipmentChest"},
+      "lines": [
+        {"text": "An empty chest. Thrilling. Ten out of ten.", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "house_chat_1", "priority": 5,
+      "when": {"area": "arthurs_house"},
+      "lines": [
+        {"text": "Can we go now? The Regalia won't find itself.", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "house_chat_2", "priority": 5,
+      "when": {"area": "arthurs_house"},
+      "lines": [
+        {"text": "Your house is small.", "mood": "idle"},
+        {"text": "...Cozy small! Not bad small. Stop looking at me like that.", "mood": "scold"}
+      ]
+    },
+
+    {
+      "id": "yard_first", "priority": 20, "once": true,
+      "when": {"area": "blacksmith_yard", "enemies_near": false},
+      "lines": [
+        {"text": "Those Peapods... they weren't always like that.", "mood": "idle"},
+        {"text": "Something in the roots is making them sick. I can feel it, like a bad tooth.", "mood": "glow"}
+      ]
+    },
+    {
+      "id": "yard_dummy", "priority": 15,
+      "when": {"area": "blacksmith_yard", "near": "TrainingDummy"},
+      "lines": [
+        {"text": "Practice on the dummy if you want. I'll be over here. Judging.", "mood": "happy"}
+      ]
+    },
+    {
+      "id": "yard_door", "priority": 15,
+      "when": {"area": "blacksmith_yard", "near": "HouseDoor"},
+      "lines": [
+        {"text": "Going back in? Fine. It's warm in there.", "mood": "idle"}
+      ]
+    },
+    {
+      "id": "yard_chat_1", "priority": 5,
+      "when": {"area": "blacksmith_yard"},
+      "lines": [
+        {"text": "Hear that? ...No? There's a song under the forest. Faint. Like something calling.", "mood": "glow"}
+      ]
+    },
+    {
+      "id": "yard_chat_2", "priority": 5,
+      "when": {"area": "blacksmith_yard"},
+      "lines": [
+        {"text": "Fresh air. Sunshine. Peapods. Mostly Peapods.", "mood": "idle"}
+      ]
+    },
+
+    {
+      "id": "chat_size", "priority": 0,
+      "lines": [
+        {"text": "This body is too small. Everything is too tall. Doors are too tall.", "mood": "scold"},
+        {"text": "YOU are too tall.", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "chat_following", "priority": 0,
+      "lines": [
+        {"text": "I'm not following you. We're just going the same way.", "mood": "idle"}
+      ]
+    },
+    {
+      "id": "chat_memory", "priority": 0,
+      "lines": [
+        {"text": "Don't ask me where I'm from. I don't remember.", "mood": "idle"},
+        {"text": "...I said DON'T ask.", "mood": "scold"}
+      ]
+    },
+    {
+      "id": "chat_many_talks", "priority": 8, "once": true,
+      "when": {"talks_min": 6},
+      "lines": [
+        {"text": "You talk to me a lot.", "mood": "idle"},
+        {"text": "...It's fine. It's not annoying. Shut up.", "mood": "scold"}
+      ]
+    }
+  ],
+
+  "barks": {
+    "hurt": [
+      {"text": "Ow- I mean, ow for YOU!", "mood": "scold"},
+      {"text": "Shield up, blacksmith boy!", "mood": "scold"},
+      {"text": "Watch it!", "mood": "scold"},
+      {"text": "That looked like it hurt.", "mood": "idle"}
+    ],
+    "low_health": [
+      {"text": "Your hearts! Neo, your hearts!", "mood": "scold"},
+      {"text": "You're blinking! Stop blinking!", "mood": "scold"}
+    ],
+    "parry": [
+      {"text": "Ooh! Nice parry!", "mood": "happy"},
+      {"text": "Ha! Send it back!", "mood": "glow"},
+      {"text": "...Okay, that was cool.", "mood": "happy"}
+    ],
+    "enemy_defeated": [
+      {"text": "One less Peapod.", "mood": "happy"},
+      {"text": "Poor thing. It wasn't always like that.", "mood": "idle"},
+      {"text": "You're welcome. For the moral support.", "mood": "happy"}
+    ],
+    "idle": [
+      {"text": "Are we waiting for something?", "mood": "idle"},
+      {"text": "Hellooo? Neo?", "mood": "scold"},
+      {"text": "I was counting how long you stand there. ...I lost count.", "mood": "idle"}
+    ],
+    "sols": [
+      {"text": "Sparkly!", "mood": "happy"},
+      {"text": "Ooh. Sols.", "mood": "happy"}
+    ],
+    "enter_arthurs_house": [
+      {"text": "Back inside? Good. It's warm in here.", "mood": "happy"}
+    ],
+    "enter_blacksmith_yard": [
+      {"text": "Fresh air! ...And Peapods.", "mood": "idle"}
+    ]
+  }
+}

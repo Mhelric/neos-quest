@@ -11,9 +11,14 @@ signal sols_changed(amount: int)
 signal equipment_changed(item: StringName, owned: bool)
 signal flag_changed(flag: StringName, value: bool)
 signal player_died
+signal energy_changed(current: float, maximum: float)
 
 const START_HEARTS: int = 4
 const MAX_SOLS: int = 999
+const START_ENERGY: float = 100.0
+## Energy starts refilling this long after it was last spent.
+const ENERGY_REGEN_DELAY: float = 1.0
+const ENERGY_REGEN_PER_SEC: float = 30.0
 
 var has_sword: bool = false:
 	set(value):
@@ -55,8 +60,41 @@ var sols: int = 0:
 		sols = clamped
 		sols_changed.emit(sols)
 
+## Auto-recharging energy bar (bow, staff, charged attacks, tools, swimming).
+var max_energy: float = START_ENERGY:
+	set(value):
+		max_energy = maxf(value, 1.0)
+		energy = minf(energy, max_energy)
+		energy_changed.emit(energy, max_energy)
+
+var energy: float = START_ENERGY:
+	set(value):
+		var clamped: float = clampf(value, 0.0, max_energy)
+		if is_equal_approx(energy, clamped):
+			return
+		energy = clamped
+		energy_changed.emit(energy, max_energy)
+
+var _energy_regen_wait: float = 0.0
+
 ## One-shot world state, e.g. &"arthurs_house_chest_opened".
 var _flags: Dictionary[StringName, bool] = {}
+
+
+func _process(delta: float) -> void:
+	if _energy_regen_wait > 0.0:
+		_energy_regen_wait -= delta
+	elif energy < max_energy:
+		energy += ENERGY_REGEN_PER_SEC * delta
+
+
+## Returns false (and spends nothing) if there isn't enough energy.
+func spend_energy(amount: float) -> bool:
+	if amount < 0.0 or amount > energy:
+		return false
+	energy -= amount
+	_energy_regen_wait = ENERGY_REGEN_DELAY
+	return true
 
 
 func max_health() -> int:
@@ -119,6 +157,8 @@ func new_game() -> void:
 	hearts = START_HEARTS
 	health = max_health()
 	sols = 0
+	max_energy = START_ENERGY
+	energy = max_energy
 	_flags.clear()
 
 
@@ -129,6 +169,7 @@ func to_dict() -> Dictionary:
 		"hearts": hearts,
 		"health": health,
 		"sols": sols,
+		"max_energy": max_energy,
 		"flags": _flags.keys().filter(func(f: StringName) -> bool: return _flags[f]).map(
 			func(f: StringName) -> String: return String(f)),
 	}
@@ -142,5 +183,7 @@ func from_dict(data: Dictionary) -> void:
 	hearts = int(data.get("hearts", START_HEARTS))
 	health = int(data.get("health", max_health()))
 	sols = int(data.get("sols", 0))
+	max_energy = float(data.get("max_energy", START_ENERGY))
+	energy = max_energy
 	for f: String in data.get("flags", []):
 		set_flag(StringName(f))

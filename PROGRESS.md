@@ -72,9 +72,46 @@
   - `ShadowTexture.get_ellipse(size)` (`scripts/components/shadow_texture.gd`) is a shared ground-shadow helper.
   - There are 2 Peapods in `dev_sandbox.tscn` for now. Run from the house: open the chest, go out the door, fight.
 
+- **HUD + Ari (Whisp) companion — DONE** (35 checks in `verify_ari.gd`; player, Peapod and house suites still pass; screenshots checked):
+  - **New autoloads** (registered in `project.godot` in this order, after `SceneTransition`):
+    - `Settings` (`scripts/autoload/settings.gd`): `hud_style`, `hud_autofade` and `ari_chatter`, saved to `user://settings.cfg`. Emits `changed(key)`.
+    - `Dialogue` (`scripts/autoload/dialogue.gd`): speech bubbles, described below.
+    - `HUD` (`scripts/ui/hud.gd`).
+    - `PauseMenu` (`scripts/ui/pause_menu.gd`).
+  - **HUD:** three switchable styles, Dawn Horizon (default), Forge Anvil and Ari's Lantern. The design write-up is in `docs/hud_concepts.md`.
+    - It shows hearts, energy, Sols, and the sword and shield charms with J/K hints.
+    - It fades when things are calm, and shakes and flashes on damage.
+  - **Energy:** `GameState` now has energy (`energy`, `max_energy`, `spend_energy()`, and regen after a 1 s delay). Nothing spends it yet; it's ready for tools in Phase 2.
+  - **Pause menu** (Esc / Start): Resume, HUD style (Left/Right to cycle), HUD fades when calm, Ari's chatter, and Quit. It pauses the tree.
+  - **Dialogue system:**
+    - `Dialogue.talk(speaker, lines)` pauses the world, shows a parchment bubble with a gold name tag that follows the speaker, and types the text out. E, A or J skips or advances.
+    - `Dialogue.bark(speaker, text)` shows a short comment without pausing.
+    - After a talk ends, `Player._just_pressed` ignores input for 250 ms, so the closing press doesn't swing the sword or restart the talk.
+  - **`DialogueBook`** (`scripts/components/dialogue_book.gd`):
+    - Lines are data in JSON (`data/dialogue/ari.json`).
+    - Each talk entry has `priority`, `once`, `event_only` and `when` conditions:
+      - `area`, `flags` and `not_flags`.
+      - `health_max` / `health_min`.
+      - `enemies_near`.
+      - `near`: the closest prop's node name, with trailing digits stripped.
+      - `has_sword` / `has_shield`, `sols_min` and `talks_min`.
+    - Seen `once` entries are saved as `dlg_ari_<id>` flags.
+  - **Ari** (`scenes/companions/ari.tscn` + `scripts/companions/ari.gd`, `AriCompanion`, group `companion`):
+    - **Movement:** she floats over the shoulder away from Neo's facing, with a bob, a ground shadow and a soft `PointLight2D` glow (stronger in the dark house). She uses the fly anim when moving and dash when she's far behind.
+    - **Talking:** when nothing else is in front of Neo, `interact` picks the nearest companion within 90 px.
+    - **Line choice:** her lines depend on the area, the prop Neo stands at, health, nearby enemies and how often he has talked to her. Moods (scold, glow, happy) drive her animation.
+    - **Barks** (8 s cooldown, can be turned off): hurt, low health, parry, enemy defeated, standing still for 20 s, gaining Sols, and entering an area.
+  - **Story beat:** the intro (`scripts/events/ari_intro_event.gd`, a node in `dev_sandbox.tscn`).
+    - Once both Peapods are defeated, Ari flies in from the forest edge, plays the `intro` talk and sets `ari_joined`.
+    - From then on every `Level` spawns her next to Neo (`Level.spawn_ari`).
+    - **F2** in the sandbox skips straight to it.
+    - Lines are spoiler-safe: nothing about Ira, Lazira or the princess.
+  - **Levels:** `Level` has a new `area_id` (house: `arthurs_house`; sandbox: `blacksmith_yard`). The Peapod has `is_defeated()`.
+
 ## Current active file & exact next task
 - **Code track (Claude Code) — Phase 1, step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`), using the yard tileset, `arthurs_cottage.png` and the yard props (AtlasProp). It has cuttable grass tufts that drop Sols/hearts, and 2–3 Peapods. Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
-- The user has a list of bugs to report after step 4. Handle those first.
+- The user has a list of bugs to report. Handle those first.
+- When the real Blacksmith Yard replaces the sandbox, move the `AriIntroEvent` node into it and set `area_id = &"blacksmith_yard"`.
 
 - **Walk sheet gap repair:** the magenta-removal pass had left see-through holes and slits in Neo's torso and hips. Down row: lines through the arms. Right row: a gap between the cape and the body that changed every frame. They were filled with the darkest neighbouring colour. The tool is `art_raw/scripts/repair_neo_walk.py`; it only works on rows y 32–49, so hair notches and real gaps between the legs are kept. Up to 24 px per frame were filled.
 - **Art track (Antigravity) — Neo Block & Side-Walk Redraw — DONE:**

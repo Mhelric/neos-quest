@@ -288,6 +288,10 @@ func take_reflected_hit(damage: int, source_position: Vector2) -> void:
 	stunned.emit()
 
 
+func is_defeated() -> bool:
+	return state == State.DEAD
+
+
 func is_stunned() -> bool:
 	return state == State.STUNNED
 

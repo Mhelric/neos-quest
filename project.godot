@@ -20,6 +20,10 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 GameState="*res://scripts/autoload/game_state.gd"
 SceneTransition="*res://scripts/autoload/scene_transition.gd"
+Settings="*res://scripts/autoload/settings.gd"
+Dialogue="*res://scripts/autoload/dialogue.gd"
+HUD="*res://scripts/ui/hud.gd"
+PauseMenu="*res://scripts/ui/pause_menu.gd"
 
 [display]
 

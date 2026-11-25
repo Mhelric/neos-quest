@@ -37,7 +37,7 @@ func _process(_delta: float) -> void:
 		Player.State.keys()[player.state], _facing_name(player.facing),
 		GameState.health, GameState.max_health(),
 		"(invulnerable)" if player.is_invulnerable() else "",
-		"Move WASD/Arrows | J/LMB slash (x3 combo) | K/RMB shield (tap = parry) | Space roll | F1 test hit",
+		"Move WASD/Arrows | J/LMB slash (x3 combo) | K/RMB shield (tap = parry) | Space roll | E talk to Ari | Esc settings | F1 test hit | F2 Ari joins",
 	]
 
 
@@ -48,6 +48,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		print("Test hit -> ", Player.HitResult.keys()[result])
 		if GameState.is_dead():
 			GameState.heal_full()
+	# F2: skip ahead to Ari joining.
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F2:
+		var intro: AriIntroEvent = get_node_or_null(^"AriIntroEvent") as AriIntroEvent
+		if intro != null:
+			intro.start()
 
 
 func _paint_ground() -> void:

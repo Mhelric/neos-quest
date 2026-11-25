@@ -63,6 +63,7 @@ The real scene (`scenes/player/player.tscn`) also has `BackSocket/SheathedSprite
 - **Neo → targets:** the sword hits areas or bodies on layer 6 (EnemyHurtbox) or 8 (Interactables). It calls `take_hit(damage: int, source_position: Vector2)` on the area, or on its parent if the area has no such method. Each target is hit at most once per swing.
 - **Interact:** pressing `interact` calls `interact(player: Player)` on the nearest layer-8 area or body (or its parent) in front of Neo.
 - **Enemies** are `CharacterBody2D` (layer 5, mask 1|2|5, `motion_mode` floating) with the origin at their feet, in group `enemy`. They have a `Hurtbox` (layer 6) whose parent has `take_hit`, and optionally a `ContactHitbox` (layer 7, mask 3). Projectiles that Neo can parry implement `reflect()` and then call `take_reflected_hit(damage, source_position)` (falling back to `take_hit`) on the enemy they hit. See `scripts/enemies/peapod.gd` and `pea_projectile.gd`.
+- **Dialogue & companions:** NPC and companion lines are JSON files in `data/dialogue/`, read through `DialogueBook`. They're shown with `Dialogue.talk(speaker, lines)`, which pauses the world, or `Dialogue.bark(speaker, text)`, which doesn't. Companions are in group `companion` and implement `interact(player)`. Neo talks to the nearest one when nothing else is in front of him. Each level sets `area_id`, which dialogue `when` conditions match against. Player options live in the `Settings` autoload. The HUD styles are described in `docs/hud_concepts.md`.
 - **Levels** extend `Level` (`scripts/levels/level.gd`) and set `room_rect`. They need a `Marker2D` in group `spawn_point` named `start`, plus one per entrance. Doors are `DoorTrigger` areas (`target_scene`, `target_spawn`, `arrive_facing`). Static props are `AtlasProp` nodes, with their origin at the foot and the root `y_sort_enabled`. One-shot world state (opened chests and so on) goes in `GameState` flags.
 - Animation and anchor data live in `data/neo_animations.json` and `data/neo_socket_anchors.json`. `SpriteSheetLoader` builds `SpriteFrames` named `<anim>_<down|up|right>`. Left uses `flip_h`, with anchors mirrored in code.
 
@@ -80,7 +81,7 @@ Keep each script next to its scene type (`scenes/player/player.tscn` pairs with 
 ## Code rules
 - Use GDScript 2.0 with static typing everywhere, for example `var speed: float = 160.0` and `func take_damage(amount: int) -> void:`.
 - Code first: keep `.tscn` files to the node hierarchy only. Put logic, state machines and data in `.gd`, `.tres` and JSON files. Never embed large sub-resources or hand-edit TileMap byte data.
-- Use signals for loose coupling between nodes and autoloads for global state (`GameState`, `SceneTransition`).
+- Use signals for loose coupling between nodes and autoloads for global state (`GameState`, `SceneTransition`, `Settings`, `Dialogue`, `HUD`, `PauseMenu`).
 - Never hand-edit `.godot/` or `*.import` files.
 
 ## Git

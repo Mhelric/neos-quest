@@ -10,6 +10,10 @@ extends Node2D
 @export var room_rect: Rect2 = Rect2(0, 0, 640, 360)
 @export var default_spawn: StringName = &"start"
 @export var default_facing: Vector2 = Vector2.DOWN
+## Story area id used by dialogue (`"when": {"area": ...}`), e.g. arthurs_house.
+@export var area_id: StringName = &""
+
+const ARI_SCENE: String = "res://scenes/companions/ari.tscn"
 
 
 func _ready() -> void:
@@ -24,6 +28,19 @@ func _ready() -> void:
 			player.global_position = marker.global_position
 		player.face(default_facing)
 	_fit_camera(player)
+	if GameState.has_flag(&"ari_joined"):
+		spawn_ari(player)
+
+
+## Adds Ari next to Neo (once she has joined, every level brings her along).
+func spawn_ari(player: Player) -> AriCompanion:
+	var existing: Node = get_tree().get_first_node_in_group(&"companion")
+	if existing is AriCompanion:
+		return existing as AriCompanion
+	var ari: AriCompanion = (load(ARI_SCENE) as PackedScene).instantiate() as AriCompanion
+	add_child(ari)
+	ari.snap_to_player()
+	return ari
 
 
 func _find_spawn(id: StringName) -> Node2D:

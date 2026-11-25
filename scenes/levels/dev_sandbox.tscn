@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/components/atlas_prop.gd" id="6_prop"]
 [ext_resource type="Texture2D" path="res://assets/tilesets/arthurs_interior_props.png" id="7_props"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/peapod.tscn" id="8_peapod"]
+[ext_resource type="Script" path="res://scripts/events/ari_intro_event.gd" id="9_ari_intro"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_grass"]
 texture = ExtResource("2_yard")
@@ -33,6 +34,7 @@ size = Vector2(48, 12)
 y_sort_enabled = true
 script = ExtResource("1_sandbox")
 room_rect = Rect2(0, 0, 704, 424)
+area_id = &"blacksmith_yard"
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -10
@@ -73,6 +75,9 @@ position = Vector2(130, 340)
 
 [node name="Peapod2" parent="." instance=ExtResource("8_peapod")]
 position = Vector2(600, 310)
+
+[node name="AriIntroEvent" type="Node" parent="."]
+script = ExtResource("9_ari_intro")
 
 [node name="DebugLayer" type="CanvasLayer" parent="."]
 

@@ -66,6 +66,8 @@ var state: State = State.IDLE
 ## Always one of the four cardinal directions.
 var facing: Vector2 = Vector2.DOWN
 var input_enabled: bool = true
+## How close a companion must be to talk to it with `interact`.
+var companion_talk_range: float = 90.0
 
 var _input_dir: Vector2 = Vector2.ZERO
 var _state_time: float = 0.0
@@ -372,10 +374,27 @@ func _try_interact() -> bool:
 			best = target
 			best_dist = dist
 	if best == null:
+		best = _nearest_companion()
+	if best == null:
 		return false
 	best.call(&"interact", self)
 	interacted.emit(best)
 	return true
+
+
+## Companions (Ari) float beside Neo rather than in front of him, so they
+## answer `interact` whenever nothing else is in reach.
+func _nearest_companion() -> Node:
+	var best: Node = null
+	var best_dist: float = companion_talk_range * companion_talk_range
+	for node: Node in get_tree().get_nodes_in_group(&"companion"):
+		if not node.has_method(&"interact") or not node is Node2D:
+			continue
+		var dist: float = global_position.distance_squared_to((node as Node2D).global_position)
+		if dist <= best_dist:
+			best = node
+			best_dist = dist
+	return best
 
 
 func _hit_target(node: Node, method: StringName) -> Node:
@@ -592,7 +611,13 @@ func _on_equipment_changed(_item: StringName, _owned: bool) -> void:
 # --------------------------------------------------------------- helpers
 
 func _just_pressed(action: StringName) -> bool:
-	return input_enabled and Input.is_action_just_pressed(action)
+	return input_enabled and not _dialogue_blocks() and Input.is_action_just_pressed(action)
+
+
+## The key press that closes a conversation must not also swing or interact.
+func _dialogue_blocks() -> bool:
+	var dialogue: Node = get_node_or_null(^"/root/Dialogue")
+	return dialogue != null and bool(dialogue.call(&"blocks_input"))
 
 
 func _pressed(action: StringName) -> bool:
