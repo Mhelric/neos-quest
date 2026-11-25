@@ -21,7 +21,8 @@ static func recoils(material: StringName) -> bool:
 
 
 ## Plays the reaction at `point` (global). `visual` gets the wobble/flash.
-static func play(material: StringName, parent: Node, point: Vector2, source: Vector2, visual: CanvasItem = null) -> void:
+## `amount_scale` > 1 makes a bigger burst (e.g. when a prop breaks).
+static func play(material: StringName, parent: Node, point: Vector2, source: Vector2, visual: CanvasItem = null, amount_scale: float = 1.0) -> void:
 	var cfg: Dictionary = config(material)
 	if cfg.is_empty() or parent == null:
 		return
@@ -38,6 +39,7 @@ static func play(material: StringName, parent: Node, point: Vector2, source: Vec
 		if not burst.has("direction"):
 			burst["direction"] = (away + Vector2.UP * 0.5).normalized()
 		burst["z"] = 2
+		burst["amount"] = int(round(float(b.get("amount", 6)) * amount_scale))
 		Fx.burst(parent, point, burst)
 	var mark: Dictionary = cfg.get("impact", {})
 	if not mark.is_empty():

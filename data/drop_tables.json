@@ -1,0 +1,26 @@
+{
+  "_notes": "What breakables drop (Pickup.drop_from_table). Weighted: one entry is picked per break. kind: sol (value = Sols), heart (value = half hearts), none.",
+  "grass": [
+    {"kind": "none", "weight": 70},
+    {"kind": "sol", "value": 1, "weight": 22},
+    {"kind": "heart", "value": 2, "weight": 8}
+  ],
+  "bush": [
+    {"kind": "none", "weight": 50},
+    {"kind": "sol", "value": 1, "weight": 30},
+    {"kind": "sol", "value": 5, "weight": 6},
+    {"kind": "heart", "value": 2, "weight": 14}
+  ],
+  "pot": [
+    {"kind": "none", "weight": 35},
+    {"kind": "sol", "value": 1, "weight": 30},
+    {"kind": "sol", "value": 5, "weight": 15},
+    {"kind": "heart", "value": 2, "weight": 20}
+  ],
+  "crate": [
+    {"kind": "none", "weight": 30},
+    {"kind": "sol", "value": 5, "weight": 40},
+    {"kind": "sol", "value": 10, "weight": 10},
+    {"kind": "heart", "value": 2, "weight": 20}
+  ]
+}

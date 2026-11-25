@@ -12,6 +12,14 @@ const PROPS: Texture2D = preload("res://assets/tilesets/arthurs_yard_props.png")
 const FENCE_H: Rect2 = Rect2(8, 277, 56, 27)
 const FENCE_V: Rect2 = Rect2(156, 258, 15, 46)
 const BOULDER: Rect2 = Rect2(278, 266, 38, 38)
+const TALL_GRASS: Rect2 = Rect2(8, 165, 38, 41)
+const TALL_GRASS_CUT: Rect2 = Rect2(54, 189, 28, 17)
+const BUSH: Rect2 = Rect2(96, 167, 40, 39)
+const BUSH_CUT: Rect2 = Rect2(144, 170, 36, 36)
+const CRATE: Rect2 = Rect2(192, 168, 30, 38)
+const CRATE_BROKEN: Rect2 = Rect2(230, 177, 37, 29)
+const POT: Rect2 = Rect2(280, 173, 27, 33)
+const POT_BROKEN: Rect2 = Rect2(316, 180, 38, 26)
 
 var _fence_sprites: Array[Sprite2D] = []
 
@@ -31,6 +39,7 @@ func _ready() -> void:
 	_build_fence()
 	_add_boulder(Vector2(5.5 * TILE, 9 * TILE))
 	_add_boulder(Vector2(16.5 * TILE, 4 * TILE))
+	_add_breakables()
 	super._ready()
 
 
@@ -93,6 +102,21 @@ func _build_fence() -> void:
 		shape.shape = box
 		shape.position = rect.get_center()
 		walls.add_child(shape)
+
+
+## Tall grass (top right), pots and crates (top left), berry bushes (bottom
+## right): all breakable, with drops from data/drop_tables.json.
+func _add_breakables() -> void:
+	for gy: int in 3:
+		for gx: int in 4:
+			var pos := Vector2(592 + gx * 24 + (gy % 2) * 12, 180 + gy * 20)
+			Breakable.make(self, "TallGrass", PROPS, TALL_GRASS, TALL_GRASS_CUT, &"grass", pos, Vector2.ZERO, 1, &"grass")
+	for pos: Vector2 in [Vector2(52, 92), Vector2(82, 88)]:
+		Breakable.make(self, "Pot", PROPS, POT, POT_BROKEN, &"ceramic", pos, Vector2(20, 10), 1, &"pot")
+	for pos: Vector2 in [Vector2(52, 134), Vector2(86, 132)]:
+		Breakable.make(self, "Crate", PROPS, CRATE, CRATE_BROKEN, &"wood", pos, Vector2(26, 12), 2, &"crate")
+	for pos: Vector2 in [Vector2(628, 380), Vector2(662, 362)]:
+		Breakable.make(self, "Bush", PROPS, BUSH, BUSH_CUT, &"foliage", pos, Vector2(30, 12), 1, &"bush")
 
 
 func _add_boulder(pos: Vector2) -> void:
