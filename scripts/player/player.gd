@@ -195,6 +195,13 @@ func _physics_process(delta: float) -> void:
 func receive_hit(damage: int, source_position: Vector2, knockback: float = -1.0) -> HitResult:
 	if GameState.is_dead() or _invulnerable_left > 0.0:
 		return HitResult.IGNORED
+	# Asleep (fading out, healing, waking): nothing can reach Neo.
+	if state == State.SLEEP:
+		return HitResult.IGNORED
+	# A hit knocks Neo off his seat first, so the seat is freed and his
+	# feet collision comes back before the knockback moves him.
+	if state == State.SIT:
+		stand_up()
 	var to_source: Vector2 = global_position.direction_to(source_position)
 	var covered: bool = to_source == Vector2.ZERO or facing.dot(to_source) >= shield_cover_dot
 	if covered and state == State.SHIELD_PARRY:

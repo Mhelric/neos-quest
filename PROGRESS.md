@@ -140,10 +140,17 @@
     - Added `Seat` (`scripts/components/seat.gd`, layer 8 `interact`, `CHAIR` and `BED`), `Player.State.SIT` / `Player.State.SLEEP` (`sit_on()`, `stand_up()`, `sat_down`/`stood_up`/`slept` signals), and mounted seats on `StoolLeft`, `StoolRight`, and `Bed` in `arthurs_house.gd`.
     - Sitting shows `Hold E: Sleep` on the bed; holding `interact` for `0.6 s` fades out, heals full (`GameState.heal_full()`), emits `slept` (ready for save & day/night clock hooks), and fades back in. Any move input stands Neo back up.
     - Added Ari's perch-while-seated behavior, `house_sit_stool` / `house_sit_bed` one-shot talks, and `slept` wake-up barks in `data/dialogue/ari.json` (plus guarded empty `create_tween()` calls in `ari.gd`).
+    - Fix (Claude Code): a hit while sitting now stands Neo up first, which frees the seat and turns his feet collision back on. Before, he could walk through walls afterwards. Hits are ignored while he's asleep. `verify_seat` is now 20/20.
   - **Step 7, Moving forge fire** (`verify_fire` 5/5):
     - Added reusable `FireEffect` (`scripts/components/fire_effect.gd`) + `resources/shaders/forge_fire.gdshader` (pixel-snapped dancing flames + rising ember `CPUParticles2D`, optional `custom_sheet` hook) synced to `ForgeLight` flicker, mounted inside the forge firebox opening in `arthurs_house.gd`.
   - **Wrap-up:** Updated `CLAUDE.md`, `tests/run_tests.sh`, and `tests/README.md`, and verified all 11 suites pass.
 - **Art brief for Antigravity** (placeholders in use): `neo_run`, `neo_sit`, `neo_sleep`, 64×64 portraits in 6 moods for Ari and Neo, and optional forge fire frames.
+- **Review notes (Claude Code) for follow-up:**
+  - **Art:** the oak tree in `arthurs_yard_props.png` (172,24,100,118) has a canopy that's half yellow and half teal; make it one colour.
+  - **Seat prompt:** "Hold E: Sleep" is a tiny 7 px Label and blurry at zoom 3. Use the `hud_prompt_icons` style the chest uses.
+  - **Grass bend:** grass always bends sideways, even when Neo walks straight up or down through it.
+  - **Grass performance:** each tuft polls `get_overlapping_bodies()` every frame. Gate it on `body_entered`/`body_exited` before big yards.
+  - **Run sheet:** `neo_run_64x64.png` (uncommitted) isn't wired into `data/neo_animations.json` yet.
 - **Next up — Phase 1, step 5 (Blacksmith Yard) & user bug list:**
 - **Code track (Claude Code) — Phase 1, step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`), using the yard tileset, `arthurs_cottage.png` and the yard props (AtlasProp). It has cuttable grass tufts that drop Sols/hearts, and 2–3 Peapods. Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
 - The user has a list of bugs to report. Handle those first.

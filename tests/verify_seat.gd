@@ -128,5 +128,31 @@ func run() -> void:
 	check(gs.health == gs.max_health(), "sleeping heals Neo to full (%d/%d)" % [gs.health, gs.max_health()])
 	check(p.state == p.State.IDLE and p.input_enabled, "Neo stands up with input restored after waking")
 
+	# 4. Getting hit while seated knocks Neo off cleanly (seat freed,
+	#    feet collision back), and hits are ignored while asleep.
+	gs.health = gs.max_health()
+	p.global_position = before_stool
+	p.face(Vector2.RIGHT)
+	await frames(5)
+	ev(&"interact", true)
+	await frames(3)
+	ev(&"interact", false)
+	await frames(6)
+	check(p.state == p.State.SIT, "re-seated on StoolLeft for hit test")
+	var res = p.receive_hit(1, p.global_position + Vector2(40, 0))
+	await frames(3)
+	check(res == p.HitResult.HIT and p.state == p.State.HURT, "hit while seated hurts Neo")
+	check(p.current_seat() == null and stool_seat._occupant == null, "hit frees the seat")
+	check(not p.get_node("FeetCollision").disabled, "feet collision restored after hit while seated")
+	await frames(70)
+	check(p.state == p.State.IDLE, "Neo recovers to idle after the hit")
+	p._invulnerable_left = 0.0
+	p._seat = bed_seat
+	p._change_state(p.State.SLEEP)
+	check(p.receive_hit(1, p.global_position + Vector2(40, 0)) == p.HitResult.IGNORED, "hits are ignored while asleep")
+	p._change_state(p.State.SIT)
+	p.stand_up()
+	await frames(3)
+
 	print("RESULT %d passed, %d failed" % [passed, failed])
 	quit()
