@@ -110,6 +110,10 @@
   - **Levels:** `Level` has a new `area_id` (house: `arthurs_house`; sandbox: `blacksmith_yard`). The Peapod has `is_defeated()`.
 
 ## Current active file & exact next task
+- **NEXT (user priority): Living World Pack.** The full plan is in `docs/living_world_plan.md`: run (Shift, toggle/hold), a bottom dialogue box with 64×64 portraits in 6 moods, hit effects by material with recoil, breakables, tree sway and grass bending, sitting and sleeping, and moving forge fire.
+  - Build order: run → dialogue box → hit materials → breakables → sway/grass → sitting → fire.
+  - Code comes first with placeholders. The art brief for Antigravity is in the plan.
+  - After this pack: the bug list, then step 5.
 - **Code track (Claude Code) — Phase 1, step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`), using the yard tileset, `arthurs_cottage.png` and the yard props (AtlasProp). It has cuttable grass tufts that drop Sols/hearts, and 2–3 Peapods. Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
 - The user has a list of bugs to report. Handle those first.
 - When the real Blacksmith Yard replaces the sandbox, move the `AriIntroEvent` node into it and set `area_id = &"blacksmith_yard"`.
