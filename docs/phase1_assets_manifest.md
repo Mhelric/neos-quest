@@ -34,11 +34,11 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 
 | File | Sheet Size | Grid (`Cols × Rows`) | Cell Size | Recommended FPS | Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `assets/sprites/enemies/peapod_idle_64x64.png` | `384 × 192` | `6 × 3` | `64 × 64` | `6` | Breathing pod + eye glint on Col 4 |
-| `assets/sprites/enemies/peapod_scuttle_64x64.png` | `384 × 192` | `6 × 3` | `64 × 64` | `11–12` | 6-leg alternating tripod spider gait |
-| `assets/sprites/enemies/peapod_spit_64x64.png` | `320 × 192` | `5 × 3` | `64 × 64` | `10–12` | 0: Inhale, 1: Peak Puff (parry cue), 2: Spit Burst, 3: Recoil, 4: Settle |
-| `assets/sprites/enemies/peapod_stunned_64x64.png` | `384 × 192` | `6 × 3` | `64 × 64` | `9` | Slumped dizzy wobble + 3D orbiting yellow stars |
-| `assets/sprites/enemies/pea_projectile_16x16.png` | `64 × 32` | `4 × 2` | `16 × 16` | `12` | Row 0 = Normal green-gold seed; Row 1 = Parried Starlight blue seed |
+| `assets/sprites/enemies/peapod_idle_64x64.png` | `384 × 192` | `6 × 3` | `64 × 64` | `6` | Consistent 4-leg spider-vine Peapod breathing + eye glint on Col 4 |
+| `assets/sprites/enemies/peapod_scuttle_64x64.png` | `384 × 192` | `6 × 3` | `64 × 64` | `11–12` | 4-leg alternating diagonal spider-vine gait |
+| `assets/sprites/enemies/peapod_spit_64x64.png` | `320 × 192` | `5 × 3` | `64 × 64` | `10–12` | 0: Inhale/Brace, 1: Peak Puff (parry cue), 2: Spit Burst (zero edge clip), 3: Recoil, 4: Settle |
+| `assets/sprites/enemies/peapod_stunned_64x64.png` | `384 × 192` | `6 × 3` | `64 × 64` | `9` | Slumped 4-leg splayed dizzy wobble + 3D orbiting yellow stars |
+| `assets/sprites/enemies/pea_projectile_16x16.png` | `64 × 32` | `4 × 2` | `16 × 16` | `12` | Row 0 = Normal lime-gold seed; Row 1 = Parried Starlight blue seed |
 
 ---
 

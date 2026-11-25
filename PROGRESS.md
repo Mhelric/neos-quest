@@ -5,8 +5,9 @@
 - Imported complete **Phase 1 Neo Sprite, Weapon & VFX Pack** into `assets/sprites/characters/`, `assets/sprites/weapons/`, `assets/vfx/`, and `data/neo_socket_anchors.json`:
   - Neo 64×64 sheets: `neo_idle_64x64.png` (6f), `neo_walk_64x64.png` (8f), `neo_swing_64x64.png` (5f full-body), `neo_block_64x64.png` (2f), `neo_roll_64x64.png` (10f grounded).
   - Weapons & VFX: `sword_starlight_tier1.png`, `sword_sheathed_back.png`, `shield_winged_star.png`, `vfx_slash_arc.png`, `vfx_parry_ring.png`.
-- Imported complete **Phase 1 Peapod Enemy Pack** into `assets/sprites/enemies/`:
-  - `peapod_idle_64x64.png` (6f), `peapod_scuttle_64x64.png` (6f tripod gait), `peapod_spit_64x64.png` (5f 3-dir), `peapod_stunned_64x64.png` (6f orbiting stars), `pea_projectile_16x16.png` (normal + parried Starlight blue).
+- Imported complete **Phase 1 Peapod Enemy Pack (Finalized v2.1 4-Leg Redesign)** into `assets/sprites/enemies/`:
+  - `peapod_idle_64x64.png` (6f), `peapod_scuttle_64x64.png` (6f 4-leg alternating spider-vine gait), `peapod_spit_64x64.png` (5f 3-dir, zero edge clip), `peapod_stunned_64x64.png` (6f splayed 4-leg dizzy wobble + orbiting stars), `pea_projectile_16x16.png` (normal lime-gold + parried Starlight blue).
+  - Unified anatomy to 4 sturdy arched thorny spider-vine legs across all 3 directions and all 4 states, locked to a harmonized botanical palette (`~25` colors, crisp `1px #181822` outline) matching Neo and Arthur's Yard.
 - Imported complete cohesive **Arthur's Yard Environment Pack** into `assets/tilesets/`:
   - `arthurs_yard_tileset_32x32.png` (`384 × 256` — seamless painterly meadow grass, transparent-edge feathery dirt path, complete 4-sided rooted cliff plateau, crystal-clear lotus pond, 4-frame animated water).
   - `arthurs_cottage.png` (`156 × 138` — true 45° top-down 3/4 roof depth, cobblestone doorstep, rooted base grass).
@@ -66,5 +67,5 @@
   - Run `art_raw/scripts/repair_neo_walk.py <in> <out> [y_start] [y_end]` on any new Neo sheet before committing.
 - Not yet play-tested by a human: check that movement and roll speeds, the combo timing and the parry window feel right. Tune them with the `Player` exports.
 - Headless tests: inject input with `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`. Injected `action_press` calls don't register as `just_pressed` reliably. Test scripts must not reference `Player`/`GameState` by class name at compile time, because autoloads aren't registered yet when a `--script` compiles.
-- `neo_swing_64x64.png` cells (3,0) and (2,2), and `peapod_spit_64x64.png` cell (2,2), have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame.
+- `neo_swing_64x64.png` cells (3,0) and (2,2) have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame. (`peapod_spit_64x64.png` edge-clipping was fixed in the v2.1 redesign.)
 - Left-facing uses `flip_h` on the Right row, so socket anchors from `neo_socket_anchors.json` must be mirrored in code (`x -> 64 - x`, `rot_deg -> -rot_deg`).
