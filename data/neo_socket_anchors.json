@@ -274,13 +274,13 @@
   "block_shield_socket": {
     "down": [
       {
-        "x": 36,
+        "x": 39,
         "y": 43,
         "frame": 0,
         "z_index": 1
       },
       {
-        "x": 34,
+        "x": 37,
         "y": 48,
         "frame": 0,
         "z_index": 1
@@ -288,13 +288,13 @@
     ],
     "up": [
       {
-        "x": 26,
+        "x": 32,
         "y": 34,
         "frame": 1,
         "z_index": -1
       },
       {
-        "x": 26,
+        "x": 32,
         "y": 29,
         "frame": 1,
         "z_index": -1
