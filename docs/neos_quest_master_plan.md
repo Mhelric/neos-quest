@@ -65,7 +65,8 @@
 * **Facing & Sprites:** 4-directional facing and attack animations (`Up`, `Down`, `Left`, `Right` with horizontal flip for Left/Right—cutting sprite production in half while wide weapon arcs naturally hit diagonal enemies).
 * **Mobility Progression:**
   * **Roll (Available from Start):** Quick dodge burst with brief invincibility frames (i-frames) to evade attacks or roll into trees/obstacles.
-  * **Dash (Unlocked with 1st Prismatic Regalia in Dungeon 1):** High-speed directional burst allowing Neo to cross gap hazards and chain aggressive combat dodges.
+  * **Run (Available from Start):** Shift / L3 (toggle by default, hold in Settings). Free, no Energy cost.
+  * **Dash (Unlocked with 1st Prismatic Regalia in Dungeon 1):** An upgrade to the run. Every run starts with a high-speed burst that costs a little Energy, lets Neo cross gap hazards and chains aggressive combat dodges.
   * **Contextual One-Way Ledge Hopping (Available from Start):** When Neo stands facing a one-way cliff/ledge edge, a subtle contextual prompt appears; pressing the **Interact / A button (`action_interact`)** hops Neo cleanly down the ledge with a crisp jump arc and shadow (zero extra buttons needed on PC/Android, and prevents accidental cliff fall-offs during combat!). Climbing back up uses stairs, elevation paths, **Vine-Hookshot** anchors, or **Spear** vaults.
   * **Water Traversal & Energy-Limited Swimming:**
     * **Shallow Water (Ankle-Deep):** Neo wades slightly slower with water-splash particles and retains full combat & tool usage.

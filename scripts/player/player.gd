@@ -37,6 +37,18 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export var acceleration: float = 1400.0
 @export var friction: float = 1800.0
 
+@export_group("Run")
+## Shift / L3 (Settings.run_mode: toggle or hold). Running is free.
+@export var run_speed: float = 210.0
+## Toggle mode switches the run off after standing still this long.
+@export var run_stop_after_still: float = 0.4
+## With the Dash unlocked (GameState.has_dash), a run starts with a burst.
+@export var dash_speed: float = 330.0
+@export var dash_time: float = 0.25
+@export var dash_energy_cost: float = 15.0
+## Rolling out of a run carries a little extra speed.
+@export var roll_run_bonus: float = 1.12
+
 @export_group("Roll")
 @export var roll_speed: float = 260.0
 ## Speed multiplier at the end of the roll (eases from 1.0 down to this).
@@ -66,6 +78,8 @@ var state: State = State.IDLE
 ## Always one of the four cardinal directions.
 var facing: Vector2 = Vector2.DOWN
 var input_enabled: bool = true
+## True while Neo is running (moving with the run toggle on / key held).
+var is_running: bool = false
 ## How close a companion must be to talk to it with `interact`.
 var companion_talk_range: float = 90.0
 
@@ -82,6 +96,12 @@ var _anchors: Dictionary = {}
 var _cell_size: Vector2 = Vector2(64, 64)
 var _pivot_foot: Vector2 = Vector2(32, 61)
 var _parry_vfx_playing: bool = false
+var _run_toggled: bool = false
+var _has_run: bool = false
+var _still_time: float = 0.0
+var _dash_left: float = 0.0
+var _dust_left: float = 0.0
+var _roll_boost: float = 1.0
 
 @onready var shadow_sprite: Sprite2D = $ShadowSprite
 @onready var back_socket: Node2D = $BackSocket
@@ -124,6 +144,7 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_roll_cooldown_left = maxf(_roll_cooldown_left - delta, 0.0)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+	_update_run(delta)
 
 	match state:
 		State.IDLE, State.MOVE:
@@ -216,6 +237,7 @@ func _change_state(new_state: State) -> void:
 func _enter_state(s: State) -> void:
 	match s:
 		State.ROLL:
+			_roll_boost = roll_run_bonus if is_running else 1.0
 			_roll_dir = _input_dir.normalized() if _input_dir != Vector2.ZERO else facing
 			_update_facing(_roll_dir)
 			_invulnerable_left = maxf(_invulnerable_left, roll_iframe_time)
@@ -245,7 +267,10 @@ func _physics_free_move(delta: float) -> void:
 	if _try_start_action():
 		return
 	if _input_dir != Vector2.ZERO:
-		velocity = velocity.move_toward(_input_dir * move_speed, acceleration * delta)
+		var speed: float = move_speed
+		if is_running:
+			speed = dash_speed if _dash_left > 0.0 else run_speed
+		velocity = velocity.move_toward(_input_dir * speed, acceleration * (2.0 if _dash_left > 0.0 else 1.0) * delta)
 		_update_facing(_input_dir)
 		if state != State.MOVE:
 			_change_state(State.MOVE)
@@ -258,7 +283,7 @@ func _physics_free_move(delta: float) -> void:
 func _physics_roll() -> void:
 	var duration: float = _animation_length(&"roll")
 	var t: float = clampf(_state_time / duration, 0.0, 1.0) if duration > 0.0 else 1.0
-	velocity = _roll_dir * roll_speed * lerpf(1.0, roll_end_speed_scale, t)
+	velocity = _roll_dir * roll_speed * _roll_boost * lerpf(1.0, roll_end_speed_scale, t)
 
 
 func _physics_slash(delta: float) -> void:
@@ -336,6 +361,59 @@ func _on_body_animation_finished() -> void:
 			else:
 				_combo_step = 0
 				_change_state(State.IDLE)
+
+
+# --------------------------------------------------------------- running
+
+func _update_run(delta: float) -> void:
+	var was: bool = is_running
+	var blocked: bool = not input_enabled or _dialogue_blocks() 		or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT]
+	if blocked:
+		_run_toggled = false
+	elif Settings.run_mode == Settings.RunMode.TOGGLE and _just_pressed(&"run"):
+		_run_toggled = not _run_toggled
+		_has_run = false
+	if _input_dir == Vector2.ZERO:
+		_still_time += delta
+		# Only a run that actually happened times out, so Shift can be
+		# pressed before starting to move.
+		if _still_time >= run_stop_after_still and _has_run:
+			_run_toggled = false
+	else:
+		_still_time = 0.0
+	var wants: bool = _pressed(&"run") if Settings.run_mode == Settings.RunMode.HOLD else _run_toggled
+	is_running = wants and not blocked and _input_dir != Vector2.ZERO
+	if is_running:
+		_has_run = true
+	if is_running and not was and GameState.has_dash and GameState.spend_energy(dash_energy_cost):
+		_dash_left = dash_time
+		_kick_dust(6, 40.0)
+	_dash_left = maxf(_dash_left - delta, 0.0) if is_running else 0.0
+	if is_running != was and state == State.MOVE:
+		var frame: int = body_sprite.frame
+		var progress: float = body_sprite.frame_progress
+		_play_state_animation(true)
+		body_sprite.set_frame_and_progress(frame, progress)
+	if is_running and state == State.MOVE and velocity.length() > move_speed:
+		_dust_left -= delta
+		if _dust_left <= 0.0:
+			_dust_left = 0.13
+			_kick_dust(3, 22.0)
+
+
+## Little puffs behind Neo's feet (run steps, dash start).
+func _kick_dust(amount: int, speed: float) -> void:
+	var back: Vector2 = -velocity.normalized() if velocity != Vector2.ZERO else -facing
+	Fx.burst(get_parent(), global_position + Vector2(randf_range(-3.0, 3.0), -1.0), {
+		"amount": amount, "speed": Vector2(speed * 0.4, speed), "direction": back + Vector2.UP * 0.6,
+		"spread": 55.0, "lifetime": 0.35, "size": Vector2(1, 2), "damping": 60.0,
+		"colors": footstep_colors(),
+	})
+
+
+## Dust colours for the ground under Neo (refined per tile in a later step).
+func footstep_colors() -> Array:
+	return [Color("#c9b48c"), Color("#a8916b"), Color("#e2d3b0")]
 
 
 # --------------------------------------------------------------- combat & interaction
@@ -433,7 +511,7 @@ func _dir_name() -> String:
 func _state_animation_base() -> StringName:
 	match state:
 		State.MOVE:
-			return &"walk"
+			return &"run" if is_running else &"walk"
 		State.ROLL:
 			return &"roll"
 		State.SLASH:

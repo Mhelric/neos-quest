@@ -6,6 +6,7 @@ extends Node
 signal changed(key: StringName)
 
 enum HudStyle { DAWN_HORIZON, ARI_LANTERN }
+enum RunMode { TOGGLE, HOLD }
 
 const PATH: String = "user://settings.cfg"
 const HUD_STYLE_NAMES: PackedStringArray = ["Dawn Horizon", "Ari's Lantern"]
@@ -36,6 +37,14 @@ var ari_chatter: bool = true:
 		ari_chatter = value
 		_save_and_emit(&"ari_chatter")
 
+## Shift / L3: press once to run (TOGGLE) or keep it held (HOLD).
+var run_mode: RunMode = RunMode.TOGGLE:
+	set(value):
+		if run_mode == value:
+			return
+		run_mode = value
+		_save_and_emit(&"run_mode")
+
 var _loading: bool = false
 
 
@@ -65,6 +74,7 @@ func load_settings() -> void:
 	hud_style = maxi(0, HUD_STYLE_IDS.find(id)) as HudStyle
 	hud_autofade = bool(cfg.get_value("hud", "autofade", true))
 	ari_chatter = bool(cfg.get_value("ari", "chatter", true))
+	run_mode = (RunMode.HOLD if String(cfg.get_value("controls", "run_mode", "toggle")) == "hold" else RunMode.TOGGLE)
 	_loading = false
 
 
@@ -73,6 +83,7 @@ func save_settings() -> void:
 	cfg.set_value("hud", "style_id", HUD_STYLE_IDS[int(hud_style)])
 	cfg.set_value("hud", "autofade", hud_autofade)
 	cfg.set_value("ari", "chatter", ari_chatter)
+	cfg.set_value("controls", "run_mode", "hold" if run_mode == RunMode.HOLD else "toggle")
 	cfg.save(PATH)
 
 

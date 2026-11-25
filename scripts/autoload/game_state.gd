@@ -34,6 +34,14 @@ var has_shield: bool = false:
 		has_shield = value
 		equipment_changed.emit(&"shield", value)
 
+## Dash (Dungeon 1 reward): makes the start of every run a fast burst.
+var has_dash: bool = false:
+	set(value):
+		if has_dash == value:
+			return
+		has_dash = value
+		equipment_changed.emit(&"dash", value)
+
 ## Heart containers. Each container holds 2 half-heart units.
 var hearts: int = START_HEARTS:
 	set(value):
@@ -154,6 +162,7 @@ func has_flag(flag: StringName) -> bool:
 func new_game() -> void:
 	has_sword = false
 	has_shield = false
+	has_dash = false
 	hearts = START_HEARTS
 	health = max_health()
 	sols = 0
@@ -166,6 +175,7 @@ func to_dict() -> Dictionary:
 	return {
 		"has_sword": has_sword,
 		"has_shield": has_shield,
+		"has_dash": has_dash,
 		"hearts": hearts,
 		"health": health,
 		"sols": sols,
@@ -179,6 +189,7 @@ func from_dict(data: Dictionary) -> void:
 	new_game()
 	has_sword = data.get("has_sword", false)
 	has_shield = data.get("has_shield", false)
+	has_dash = data.get("has_dash", false)
 	# int() because JSON numbers load as float.
 	hearts = int(data.get("hearts", START_HEARTS))
 	health = int(data.get("health", max_health()))

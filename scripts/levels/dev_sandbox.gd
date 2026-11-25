@@ -37,7 +37,7 @@ func _process(_delta: float) -> void:
 		Player.State.keys()[player.state], _facing_name(player.facing),
 		GameState.health, GameState.max_health(),
 		"(invulnerable)" if player.is_invulnerable() else "",
-		"Move WASD/Arrows | J/LMB slash (x3 combo) | K/RMB shield (tap = parry) | Space roll | E talk to Ari | Esc settings | F1 test hit | F2 Ari joins",
+		"Move WASD/Arrows | Shift run | J/LMB slash (x3 combo) | K/RMB shield (tap = parry) | Space roll | E talk to Ari | Esc settings | F1 test hit | F2 Ari joins",
 	]
 
 

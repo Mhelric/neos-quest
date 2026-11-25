@@ -3,7 +3,7 @@ extends CanvasLayer
 ## `PauseMenu` autoload). Keyboard and gamepad: up/down to pick a row,
 ## left/right to change it, E / A to activate, Esc / Start to close.
 
-const ROWS: Array[StringName] = [&"resume", &"hud_style", &"hud_autofade", &"ari_chatter", &"quit"]
+const ROWS: Array[StringName] = [&"resume", &"hud_style", &"hud_autofade", &"ari_chatter", &"run_mode", &"quit"]
 
 var is_open: bool = false
 var _selected: int = 0
@@ -76,6 +76,8 @@ func _change(step: int) -> void:
 			Settings.hud_autofade = not Settings.hud_autofade
 		&"ari_chatter":
 			Settings.ari_chatter = not Settings.ari_chatter
+		&"run_mode":
+			Settings.run_mode = Settings.RunMode.HOLD if Settings.run_mode == Settings.RunMode.TOGGLE else Settings.RunMode.TOGGLE
 
 
 func _activate() -> void:
@@ -98,6 +100,8 @@ func _row_text(row: StringName) -> String:
 			return "HUD fades when calm    %s" % ("On" if Settings.hud_autofade else "Off")
 		&"ari_chatter":
 			return "Ari's chatter    %s" % ("On" if Settings.ari_chatter else "Off")
+		&"run_mode":
+			return "Run (Shift)    %s" % ("Hold" if Settings.run_mode == Settings.RunMode.HOLD else "Toggle")
 		&"quit":
 			return "Quit game"
 	return ""
