@@ -33,10 +33,34 @@ extends StaticBody2D
 ## What the sword hits (data/hit_materials.json: wood, stone, metal, fabric,
 ## foliage, ceramic, grass, plaster). Empty = the sword passes through.
 @export var hit_material: StringName = &""
+## Gentle canopy wind sway (trees, bushes, wildflowers, tall grass).
+@export var sway: bool = false:
+	set(value):
+		sway = value
+		_apply_sway_shader()
+@export var sway_amount: float = 1.6
+@export var sway_speed: float = 1.8
+## Tall grass and wildflowers bend away from Neo and rustle when walked through.
+@export var bend_on_touch: bool = false:
+	set(value):
+		bend_on_touch = value
+		if is_inside_tree() and not Engine.is_editor_hint():
+			_apply_sway_shader()
+			if bend_on_touch:
+				_setup_touch_sensor()
+			set_process(bend_on_touch)
+
+const SWAY_SHADER: Shader = preload("res://resources/shaders/wind_sway.gdshader")
+const RUSTLE_COLORS: Array = [Color("#74bd4b"), Color("#4b9436"), Color("#a6d964")]
 
 var _sprite: Sprite2D
 var _shape: CollisionShape2D
 var hit_surface: HitSurface
+var _sway_mat: ShaderMaterial
+var _touch_area: Area2D
+var _bend_current: float = 0.0
+var _bend_target: float = 0.0
+var _rustle_cd: float = 0.0
 
 
 func _ready() -> void:
@@ -47,6 +71,95 @@ func _ready() -> void:
 		var inset: float = 2.0
 		var r := Rect2(-region.size.x / 2.0 + inset, -region.size.y + inset, region.size.x - inset * 2.0, region.size.y - inset * 2.0)
 		hit_surface = HitSurface.make(self, r, hit_material, _sprite)
+	_apply_sway_shader()
+	if not Engine.is_editor_hint() and bend_on_touch:
+		_setup_touch_sensor()
+	set_process(not Engine.is_editor_hint() and bend_on_touch)
+
+
+func _process(delta: float) -> void:
+	_rustle_cd = maxf(0.0, _rustle_cd - delta)
+	_bend_target = 0.0
+	if _touch_area != null:
+		for body: Node2D in _touch_area.get_overlapping_bodies():
+			if body.is_in_group(&"player"):
+				var dx: float = global_position.x - body.global_position.x
+				var push_dir: float = 1.0 if dx >= 0.0 else -1.0
+				var running: bool = bool(body.get(&"is_running"))
+				_bend_target = push_dir * (6.5 if running else 4.5)
+				var vel: Vector2 = body.get(&"velocity") if body.get(&"velocity") is Vector2 else Vector2.ZERO
+				if _rustle_cd <= 0.0 and vel.length() > 15.0:
+					_rustle_cd = 0.22 if running else 0.36
+					Fx.burst(get_parent(), global_position + Vector2(0, -region.size.y * 0.45), {
+						"colors": RUSTLE_COLORS,
+						"amount": 5 if running else 2,
+						"speed": Vector2(18, 42 if running else 28),
+						"direction": Vector2(push_dir * 0.5, -1.0),
+						"spread": 70.0,
+						"gravity": 40.0,
+						"lifetime": 0.38,
+						"size": Vector2(1, 2),
+					})
+				break
+	_bend_current = lerpf(_bend_current, _bend_target, 1.0 - exp(-12.0 * delta))
+	if absf(_bend_current) < 0.05 and _bend_target == 0.0:
+		_bend_current = 0.0
+	if _sway_mat != null:
+		_sway_mat.set_shader_parameter(&"bend", _bend_current)
+
+
+## Current horizontal bend offset in px (used by tests and effects).
+func get_bend() -> float:
+	return _bend_current
+
+
+func disable_foliage_motion() -> void:
+	sway = false
+	bend_on_touch = false
+	_bend_current = 0.0
+	_bend_target = 0.0
+	set_process(false)
+	if _touch_area != null:
+		_touch_area.queue_free()
+		_touch_area = null
+	if _sprite != null:
+		_sprite.material = null
+	_sway_mat = null
+
+
+func _apply_sway_shader() -> void:
+	if _sprite == null:
+		return
+	if not sway and not bend_on_touch:
+		_sprite.material = null
+		_sway_mat = null
+		return
+	if _sway_mat == null:
+		_sway_mat = ShaderMaterial.new()
+		_sway_mat.shader = SWAY_SHADER
+		_sway_mat.set_shader_parameter(&"phase", randf() * TAU)
+	_sway_mat.set_shader_parameter(&"sprite_height", maxf(region.size.y, 1.0))
+	_sway_mat.set_shader_parameter(&"sway_amount", sway_amount if sway else 0.0)
+	_sway_mat.set_shader_parameter(&"sway_speed", sway_speed)
+	_sway_mat.set_shader_parameter(&"bend", _bend_current)
+	_sprite.material = _sway_mat
+
+
+func _setup_touch_sensor() -> void:
+	if _touch_area != null:
+		return
+	_touch_area = Area2D.new()
+	_touch_area.name = "TouchSensor"
+	_touch_area.collision_layer = 0
+	_touch_area.collision_mask = 2  # Player body
+	_touch_area.monitorable = false
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(maxf(region.size.x * 0.75, 16.0), maxf(region.size.y * 0.45, 14.0))
+	cs.shape = rect
+	cs.position = Vector2(0, -rect.size.y * 0.5)
+	_touch_area.add_child(cs)
+	add_child(_touch_area, false, Node.INTERNAL_MODE_BACK)
 
 
 ## The prop's sprite (for effects that need to move or tint it).

@@ -59,6 +59,7 @@ func break_apart(source_position: Vector2) -> void:
 		hit_surface.queue_free()
 		hit_surface = null
 	base_size = Vector2.ZERO  # remnants never block
+	disable_foliage_motion()
 	if broken_region.size != Vector2.ZERO:
 		region = broken_region
 	else:

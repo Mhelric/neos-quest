@@ -417,26 +417,58 @@ func _update_run(delta: float) -> void:
 		var progress: float = body_sprite.frame_progress
 		_play_state_animation(true)
 		body_sprite.set_frame_and_progress(frame, progress)
-	if is_running and state == State.MOVE and velocity.length() > move_speed:
+	if state == State.MOVE and velocity.length() > 35.0:
 		_dust_left -= delta
 		if _dust_left <= 0.0:
-			_dust_left = 0.13
-			_kick_dust(3, 22.0)
+			if is_running and velocity.length() > move_speed:
+				_dust_left = 0.13
+				_kick_dust(3, 22.0)
+			else:
+				_dust_left = 0.30
+				_kick_dust(randi_range(1, 2), 11.0, 0.24)
 
 
-## Little puffs behind Neo's feet (run steps, dash start).
-func _kick_dust(amount: int, speed: float) -> void:
+## Little puffs behind Neo's feet (walk steps, run steps, dash start).
+func _kick_dust(amount: int, speed: float, life: float = 0.35) -> void:
 	var back: Vector2 = -velocity.normalized() if velocity != Vector2.ZERO else -facing
 	Fx.burst(get_parent(), global_position + Vector2(randf_range(-3.0, 3.0), -1.0), {
 		"amount": amount, "speed": Vector2(speed * 0.4, speed), "direction": back + Vector2.UP * 0.6,
-		"spread": 55.0, "lifetime": 0.35, "size": Vector2(1, 2), "damping": 60.0,
+		"spread": 55.0, "lifetime": life, "size": Vector2(1, 2), "damping": 60.0,
 		"colors": footstep_colors(),
 	})
 
 
-## Dust colours for the ground under Neo (refined per tile in a later step).
+## Ground material under Neo's feet from the active TileMapLayer's `ground` custom data.
+func ground_material() -> StringName:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return &""
+	for layer_name: NodePath in [^"Floor", ^"Ground"]:
+		var layer: TileMapLayer = scene.get_node_or_null(layer_name) as TileMapLayer
+		if layer == null or layer.tile_set == null:
+			continue
+		var cell: Vector2i = layer.local_to_map(layer.to_local(global_position))
+		var data: TileData = layer.get_cell_tile_data(cell)
+		if data != null:
+			var val: Variant = data.get_custom_data("ground")
+			if val is String and String(val) != "":
+				return StringName(String(val))
+	return &""
+
+
+## Dust / grass fleck colours for the ground under Neo.
 func footstep_colors() -> Array:
-	return [Color("#c9b48c"), Color("#a8916b"), Color("#e2d3b0")]
+	match ground_material():
+		&"grass":
+			return [Color("#6ab845"), Color("#498f34"), Color("#9ed458")]
+		&"dirt":
+			return [Color("#d6b370"), Color("#b38e52"), Color("#e8cc92")]
+		&"wood":
+			return [Color("#c9a06a"), Color("#9e7848"), Color("#e0be8c")]
+		&"stone":
+			return [Color("#a5aab5"), Color("#7d8290"), Color("#cfd4de")]
+		_:
+			return [Color("#c9b48c"), Color("#a8916b"), Color("#e2d3b0")]
 
 
 # --------------------------------------------------------------- combat & interaction

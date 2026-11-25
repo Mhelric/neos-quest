@@ -20,6 +20,9 @@ const CRATE: Rect2 = Rect2(192, 168, 30, 38)
 const CRATE_BROKEN: Rect2 = Rect2(230, 177, 37, 29)
 const POT: Rect2 = Rect2(280, 173, 27, 33)
 const POT_BROKEN: Rect2 = Rect2(316, 180, 38, 26)
+const OAK_TREE: Rect2 = Rect2(172, 24, 100, 118)
+const PINE_SAPLING: Rect2 = Rect2(288, 80, 38, 58)
+const WILDFLOWERS: Rect2 = Rect2(402, 275, 28, 29)
 
 var _fence_sprites: Array[Sprite2D] = []
 
@@ -40,6 +43,7 @@ func _ready() -> void:
 	_add_boulder(Vector2(5.5 * TILE, 9 * TILE))
 	_add_boulder(Vector2(16.5 * TILE, 4 * TILE))
 	_add_breakables()
+	_add_foliage()
 	super._ready()
 
 
@@ -70,6 +74,10 @@ func _paint_ground() -> void:
 	for y: int in size_in_tiles.y:
 		for x: int in size_in_tiles.x:
 			ground.set_cell(Vector2i(x, y), 0, Vector2i(x % 3, y % 3))
+	# Short warm dirt path leading down from the house doormat.
+	for y: int in range(1, 5):
+		for x: int in range(10, 12):
+			ground.set_cell(Vector2i(x, y), 0, Vector2i(8, 3))
 
 
 func _build_fence() -> void:
@@ -110,13 +118,44 @@ func _add_breakables() -> void:
 	for gy: int in 3:
 		for gx: int in 4:
 			var pos := Vector2(592 + gx * 24 + (gy % 2) * 12, 180 + gy * 20)
-			Breakable.make(self, "TallGrass", PROPS, TALL_GRASS, TALL_GRASS_CUT, &"grass", pos, Vector2.ZERO, 1, &"grass")
+			var g: Breakable = Breakable.make(self, "TallGrass", PROPS, TALL_GRASS, TALL_GRASS_CUT, &"grass", pos, Vector2.ZERO, 1, &"grass")
+			g.sway = true
+			g.sway_amount = 1.1
+			g.bend_on_touch = true
 	for pos: Vector2 in [Vector2(52, 92), Vector2(82, 88)]:
 		Breakable.make(self, "Pot", PROPS, POT, POT_BROKEN, &"ceramic", pos, Vector2(20, 10), 1, &"pot")
 	for pos: Vector2 in [Vector2(52, 134), Vector2(86, 132)]:
 		Breakable.make(self, "Crate", PROPS, CRATE, CRATE_BROKEN, &"wood", pos, Vector2(26, 12), 2, &"crate")
 	for pos: Vector2 in [Vector2(628, 380), Vector2(662, 362)]:
-		Breakable.make(self, "Bush", PROPS, BUSH, BUSH_CUT, &"foliage", pos, Vector2(30, 12), 1, &"bush")
+		var b: Breakable = Breakable.make(self, "Bush", PROPS, BUSH, BUSH_CUT, &"foliage", pos, Vector2(30, 12), 1, &"bush")
+		b.sway = true
+		b.sway_amount = 1.0
+
+
+## Swaying trees and bendable wildflowers to make the yard feel alive.
+func _add_foliage() -> void:
+	_make_sway_prop("OakTree", OAK_TREE, Vector2(164, 122), Vector2(30, 14), &"wood", 1.8, false)
+	_make_sway_prop("PineSapling", PINE_SAPLING, Vector2(486, 98), Vector2(18, 10), &"foliage", 1.5, false)
+	_make_sway_prop("PineSapling2", PINE_SAPLING, Vector2(54, 260), Vector2(18, 10), &"foliage", 1.5, false)
+	for i: int in 4:
+		var pos: Vector2 = [Vector2(296, 118), Vector2(414, 120), Vector2(308, 316), Vector2(448, 340)][i]
+		_make_sway_prop("Wildflowers%d" % (i + 1), WILDFLOWERS, pos, Vector2.ZERO, &"", 1.0, true)
+
+
+func _make_sway_prop(node_name: String, region: Rect2, pos: Vector2, base: Vector2,
+		mat: StringName, amount: float, bendable: bool) -> AtlasProp:
+	var p := AtlasProp.new()
+	p.name = node_name
+	p.atlas = PROPS
+	p.region = region
+	p.base_size = base
+	p.hit_material = mat
+	p.sway = true
+	p.sway_amount = amount
+	p.bend_on_touch = bendable
+	p.position = pos
+	add_child(p, true)
+	return p
 
 
 func _add_boulder(pos: Vector2) -> void:
