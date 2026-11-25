@@ -94,7 +94,8 @@
   - Block / shield: redrawn by Antigravity (0 repair fills) and back in use.
   - Swing: fixed (rows 28–49).
   - Left as is on purpose: idle and roll (only outline notches and real gaps behind the legs) and the Peapod sheets (the gaps are real spaces between its thin spider legs; filling them would merge the legs).
-  - Run `art_raw/scripts/repair_neo_walk.py <in> <out> [y_start] [y_end]` on any new Neo sheet before committing.
+  - Walk legs (y 40–63): fixed. The down-walk frames 0 and 4 had a 1 px see-through line across the stepping leg at the knee, so the leg looked detached. Small holes between the legs and the cape (all 3 rows, 85 px in total) were filled too. The tool is `art_raw/scripts/repair_neo_legs.py <in> <out> <rows> [y0] [--dry]`; `--dry` only reports.
+  - Run `art_raw/scripts/repair_neo_walk.py <in> <out> [y_start] [y_end]` on any new Neo sheet before committing. Then run `repair_neo_legs.py --dry` on it as well, to check the legs.
 - Not yet play-tested by a human: walk through Arthur's House (chest, door, yard and back). Also check that movement and roll speeds, the combo timing and the parry window feel right. Tune them with the `Player` exports.
 - Headless tests: Peapods in `dev_sandbox.tscn` will shoot Neo during player-only tests, so free them first. Inject input with `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`. Injected `action_press` calls don't register as `just_pressed` reliably. Test scripts must not reference `Player`/`GameState` by class name at compile time, because autoloads aren't registered yet when a `--script` compiles.
 - `neo_swing_64x64.png` cells (3,0) and (2,2) have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame. (`peapod_spit_64x64.png` edge-clipping was fixed in the v2.1 redesign.)
