@@ -50,7 +50,9 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export var slash_lunge_speed: float = 80.0
 
 @export_group("Shield")
-@export var shield_move_speed: float = 55.0
+## 0 = Neo plants his feet while shielding and the d-pad only turns him.
+## Raise it once a shield-walk animation exists (otherwise he glides).
+@export var shield_move_speed: float = 0.0
 @export var parry_window: float = 0.18
 ## Minimum dot(facing, direction to attacker) for the shield to cover a hit.
 @export var shield_cover_dot: float = 0.35
@@ -286,8 +288,14 @@ func _physics_shield_hold(delta: float) -> void:
 	if _just_pressed(&"roll") and _roll_cooldown_left <= 0.0:
 		_change_state(State.ROLL)
 		return
-	# Strafe: facing stays locked while the shield is up.
-	velocity = velocity.move_toward(_input_dir * shield_move_speed, acceleration * delta)
+	if shield_move_speed <= 0.0:
+		# Feet planted: direction input just turns the shield toward the threat.
+		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+		if _input_dir != Vector2.ZERO:
+			face(_input_dir)
+	else:
+		# Strafe: facing stays locked while the shield is up.
+		velocity = velocity.move_toward(_input_dir * shield_move_speed, acceleration * delta)
 
 
 func _physics_hurt(delta: float) -> void:

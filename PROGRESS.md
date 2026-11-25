@@ -36,7 +36,7 @@
   - `scripts/components/weapon_data.gd` (`WeaponData`) + `resources/weapons/sword_starlight_tier1.tres`.
   - `scenes/player/player.tscn` + `scripts/player/player.gd` (`Player`):
     - 8-way movement with Zelda-style 4-way facing (diagonals keep the current facing).
-    - IDLE / MOVE / ROLL (i-frames 0.35s) / SLASH (3-hit combo, last hit +1 damage, roll-cancel on settle frames) / SHIELD_PARRY (0.18s window on press) / SHIELD_HOLD (strafe, front-only cover) / HURT (knockback, 1s blinking invulnerability).
+    - IDLE / MOVE / ROLL (i-frames 0.35s) / SLASH (3-hit combo, last hit +1 damage, roll-cancel on settle frames) / SHIELD_PARRY (0.18s window on press) / SHIELD_HOLD (feet planted, d-pad turns the shield, front-only cover) / HURT (knockback, 1s blinking invulnerability).
     - Sockets follow `neo_socket_anchors.json` per frame. Left is mirrored.
     - The hit conventions are in `CLAUDE.md`.
   - `scenes/objects/training_dummy.tscn` (`TrainingDummy`) wobbles and flashes on hit. It can be reused in the yard.
@@ -55,6 +55,7 @@
 - Added `art_raw/.gdignore`, so Godot no longer imports the raw art folder.
 
 ## Known bugs / pending tests
+- **Art track (optional): shield-walk animation.** Neo can't walk with the shield up (`shield_move_speed = 0`), because there is no shield-walk sheet and he looked like he was gliding. If one is made (`neo_shield_walk_64x64.png`, 3 rows, legs stepping and torso locked in the guard pose), add it to `data/neo_animations.json`, play it in SHIELD_HOLD while moving, and set `shield_move_speed` to about 55.
 - **Art track (Antigravity): regenerate the side walk (`neo_walk_64x64.png` row 2).** Gap repair fixed the "missing back", but the side cycle still sways at the hips. In frames 3–5 the pelvis leans back while the torso stays put. The fix is a locked-master redraw: head and torso pixels identical in all 8 frames (only the anchors' `body_dy` bob), with only the legs, cape hem and arms animated. Run `repair_neo_walk.py` on any new sheet and check for holes before committing.
 - **Gap repair status:**
   - Walk: fixed (rows 32–49).
