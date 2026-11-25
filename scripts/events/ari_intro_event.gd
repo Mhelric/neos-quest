@@ -9,6 +9,9 @@ const FLAG: StringName = &"ari_joined"
 ## Where Ari starts, relative to Neo (off-screen, towards the forest).
 @export var arrive_offset: Vector2 = Vector2(360, -130)
 @export var start_delay: float = 1.2
+## Optional Marker2D she flies in from (e.g. the forest gate). Overrides
+## `arrive_offset` when set.
+@export var arrive_marker: NodePath
 
 var _running: bool = false
 var _saw_enemies: bool = false
@@ -47,8 +50,13 @@ func start(delay: float = 0.0) -> void:
 		return
 	player.input_enabled = false
 	var ari: AriCompanion = level.spawn_ari(player)
-	ari.global_position = player.global_position + arrive_offset
-	var side: float = signf(arrive_offset.x) if arrive_offset.x != 0.0 else 1.0
+	var from: Vector2 = player.global_position + arrive_offset
+	var marker: Node2D = get_node_or_null(arrive_marker) as Node2D if not arrive_marker.is_empty() else null
+	if marker != null:
+		from = marker.global_position
+	ari.global_position = from
+	var dx: float = from.x - player.global_position.x
+	var side: float = signf(dx) if dx != 0.0 else 1.0
 	ari.fly_to(player.global_position + Vector2(38.0 * side, -6.0))
 	await ari.arrived
 	player.face(ari.global_position - player.global_position)

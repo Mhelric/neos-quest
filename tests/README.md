@@ -30,7 +30,8 @@ Suites that take screenshots need a rendered run, so don't pass `--headless`. `v
 | `verify_nature` | Wind sway shader, grass/wildflower touch bending & rustle, per-ground footsteps |
 | `verify_seat` | Sitting on house stools & bed, standing up on move, hold-E sleep + full heal, Ari reactions |
 | `verify_fire` | Forge `FireEffect` shader, rising embers, flicker sync with `ForgeLight` |
-| `verify_house` | Arthur's House layout, chest, doors |
+| `verify_house` | Arthur's House layout, chest, door out to the Blacksmith Yard and back |
+| `verify_yard` | Blacksmith Yard layout, collisions, door, footsteps, garden grass, signpost, Peapods, Ari's arrival from the gate |
 | `verify_peapod` | Peapod AI, spit, parry and reflect, stun, death |
 | `verify_player` | Movement, roll, combo, shield, parry, hurt, sockets |
 

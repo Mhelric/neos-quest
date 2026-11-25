@@ -145,7 +145,7 @@ position = Vector2(192, 236)
 [node name="FrontDoor" type="Area2D" parent="."]
 position = Vector2(192, 280)
 script = ExtResource("7_door")
-target_scene = "res://scenes/levels/dev_sandbox.tscn"
+target_scene = "res://scenes/levels/blacksmith_yard.tscn"
 target_spawn = &"from_house"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FrontDoor"]
