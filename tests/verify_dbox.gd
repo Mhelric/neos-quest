@@ -67,6 +67,7 @@ func run() -> void:
 	p.global_position = Vector2(352, 240)
 	p.get_node("Camera2D").reset_smoothing()
 	var ari = current_scene.spawn_ari(p)
+	ari.mode = ari.Mode.SCRIPTED
 	ari.global_position = p.global_position + Vector2(36, -6)
 	await frames(10)
 

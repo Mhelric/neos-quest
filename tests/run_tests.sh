@@ -21,7 +21,7 @@ grep -E "SCRIPT ERROR|Parse Error" "$OUT/import.log" | sort -u | head -10
 CFG="$APPDATA/Godot/app_userdata/Neo's Quest/settings.cfg"
 [ -f "$CFG" ] && cp "$CFG" "$OUT/settings_backup.cfg"
 
-if [ -n "$1" ]; then SUITES="$1"; else SUITES="verify_run verify_dbox verify_ari verify_hits verify_breakables verify_house verify_peapod verify_player"; fi
+if [ -n "$1" ]; then SUITES="$1"; else SUITES="verify_run verify_dbox verify_ari verify_hits verify_breakables verify_nature verify_seat verify_fire verify_house verify_peapod verify_player"; fi
 H=""
 [ "$2" = "headless" ] && H="--headless"
 

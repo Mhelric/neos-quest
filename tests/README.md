@@ -27,6 +27,9 @@ Suites that take screenshots need a rendered run, so don't pass `--headless`. `v
 | `verify_ari` | Ari follow, talk and lines, barks, intro event, HUD |
 | `verify_hits` | Material hit effects, recoil on stone/metal, hit-stop |
 | `verify_breakables` | Grass, pot, crate and bush breaking; Sol/heart drops |
+| `verify_nature` | Wind sway shader, grass/wildflower touch bending & rustle, per-ground footsteps |
+| `verify_seat` | Sitting on house stools & bed, standing up on move, hold-E sleep + full heal, Ari reactions |
+| `verify_fire` | Forge `FireEffect` shader, rising embers, flicker sync with `ForgeLight` |
 | `verify_house` | Arthur's House layout, chest, doors |
 | `verify_peapod` | Peapod AI, spit, parry and reflect, stun, death |
 | `verify_player` | Movement, roll, combo, shield, parry, hurt, sockets |
@@ -36,9 +39,9 @@ Suites that take screenshots need a rendered run, so don't pass `--headless`. `v
 Copy an existing one.
 
 - **Input:** use `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`, so that `just_pressed` registers.
-- **Autoloads:** don't name `Player`, `GameState` or other autoloads/classes in type hints at the top level, because autoloads aren't registered yet when a `-s` script compiles. Fetch them with `root.get_node("GameState")`.
+- **Autoloads:** don't name `Player`, `GameState` or other autoloads/classes in type hints at the top level, because autoloads aren't registered yet when a `-s` script compiles. Fetch them with `root.get_node("GameState")` and `load(...)` scripts inside `run()`.
 - **Peapods:** free the Peapods in `dev_sandbox.tscn` first, unless the suite is about them, so they don't shoot Neo.
 
 ## Status
 
-`verify_breakables` currently errors out after the breaking checks and hangs until its 5-minute time limit. This is the known step 4 issue in `PROGRESS.md`: the test names `Pickup` at compile time.
+All 11 suites are passing (Living World Pack steps 1–7 complete).

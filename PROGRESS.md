@@ -129,38 +129,22 @@
     - `HitSurface` (layer 8 Area2D) and `HitMaterials` are the pieces. `AtlasProp.hit_material` creates a surface automatically.
     - Materials are set on all house furniture, the walls (plaster north, wood on the other sides), the chest, the dummies, the sandbox boulders and the fences.
 - **Test suites are in the repo:** `tests/verify_*.gd`. Run them with `tests/run_tests.sh [suite] [headless]`; set `GODOT` to your console exe if needed. `tests/README.md` lists what each suite covers and how to write a new one. Screenshots and logs go to `tests/shots/` (git-ignored). Run the suites after each step.
-- **Living World Pack, step 4 (Breakables + drops) — PAUSED at the user's request, code written, NOT committed:**
-  - Written:
-    - `scripts/components/breakable.gd` (`Breakable` extends `AtlasProp`; `hits_to_break`, `broken_region`, `drop_table`, `break_apart()`, `broken` signal).
-    - `scripts/components/pickup.gd` (`Pickup`: Sol or heart pops out, bobs, is collected on touch, blinks, and expires after 12 s).
-    - `data/drop_tables.json`.
-    - `HitMaterials.play(..., amount_scale)`.
-    - The sandbox now has 12 tall grass tufts (top right), 2 pots and 2 crates (top left; a crate takes 2 hits) and 2 bushes (bottom right).
-  - Test `tests/verify_breakables.gd`, first run: breaking works.
-    - Passing: grass is cut in 1 hit and shows stubble, pots break and stop blocking, crates take 2 hits, bushes are cut, and nothing breaks twice.
-  - **Known bug to fix first:** in the test run, drops never spawn ("Invalid access to property 'drop_from_table' on GDScript").
-    - Most likely cause: the test itself. `verify_breakables.gd` names `Pickup` and `Breakable` at compile time, so `pickup.gd` is compiled before the autoloads exist. That gives "Identifier not found: GameState" and leaves the `Pickup` class broken for the whole run. The same rule is in the notes below.
-    - Fix: in the test, use `load("res://scripts/components/pickup.gd")` / `breakable.gd` and check `c.get_script() == ...` instead of the class names.
-    - Then check in the real game (F6 the sandbox) that cutting grass drops Sols with no errors.
-    - If the game shows the same error, also change `Breakable.break_apart` to call an instance method through `call_deferred`, instead of the static `Pickup.drop_from_table.call_deferred(...)`.
-    - Then rerun the test for the pickup, heal and expire checks, and rerun the regressions (run, hits, player, Peapod, Ari).
-- **Remaining Living World steps:**
-  - **Step 5 — Tree sway, grass bending, footsteps:**
-    - A `wind_sway.gdshader`: canopy skew weighted by height, with a random phase, exposed as `AtlasProp.sway`.
-    - Tall grass and wildflowers bend away from Neo, with rustle particles.
-    - Footstep dust per ground material.
-    - Add an oak, pines, grass and wildflowers to the sandbox.
-  - **Step 6 — Sitting and sleeping:**
-    - A `Seat` component (layer 8 `interact`, `sit_offset`, `sit_facing`, kind chair or bed) on the stools and the bed. Any move input stands Neo up.
-    - On the bed, E sits and holding E sleeps: fade out, `heal_full`, a save/clock hook, fade in. Ari reacts.
-    - Note: AtlasProp hit surfaces are also on layer 8, so the interact logic must prefer the seat.
-    - The sit/sleep poses are placeholders: the idle frame lowered.
-  - **Step 7 — Moving forge fire:** a `FireEffect` node with a flame shader and ember particles synced to the ForgeLight flicker, over the forge opening (forge at (48,124)).
-  - **Wrap-up:**
-    - Update `CLAUDE.md` conventions: HitSurface/HitMaterials, Breakable, Pickup, Seat, Fx, the dialogue box, `speakers.json` and run.
-    - Run the full regression and commit.
-  - **Art brief for Antigravity** (placeholders in use): `neo_run`, `neo_sit`, `neo_sleep`, 64×64 portraits in 6 moods for Ari and Neo, and forge fire frames.
-  - After the pack: the user's bug list, then Phase 1 step 5 (Blacksmith Yard).
+- **Living World Pack, steps 4–7 (Antigravity) — DONE** (plan: `docs/living_world_plan.md`):
+  - **Step 4, Breakables + Drops** (`verify_breakables` 23/23):
+    - Fixed `verify_breakables.gd` to load `breakable.gd`/`pickup.gd` dynamically inside `run()` (avoiding pre-autoload compile errors), switched `Breakable.break_apart()` to deferred instance `_spawn_drop`, and fixed `Pickup.spawn()` to set position *before* `add_child()` so pickups arc from their break location instead of `(0, 0)`. Upgraded pickup sprite scale to crisp 1:1 nearest pixels.
+  - **Step 5, Tree sway, grass bending, per-ground footsteps** (`verify_nature` 17/17):
+    - Added `resources/shaders/wind_sway.gdshader` (AtlasTexture-safe height-weighted sway + horizontal `bend` uniform) wired via `AtlasProp.sway` and `AtlasProp.bend_on_touch` (with leaf rustle particles on touch and shader cleanup when a `Breakable` is cut).
+    - Added `"ground"` custom data layer (`wood`, `stone`, `grass`, `dirt`) to `resources/tilesets/arthurs_interior.tres` and `scenes/levels/dev_sandbox.tscn`. Updated `Player.ground_material()` / `footstep_colors()` so both subtle walking footsteps and stronger running puffs tint per ground tile.
+    - Added an Oak Tree, 2 Pine Saplings, 4 bendable Wildflower clusters, and a short dirt path strip to `dev_sandbox.gd`.
+  - **Step 6, Sitting and sleeping** (`verify_seat` 14/14):
+    - Added `Seat` (`scripts/components/seat.gd`, layer 8 `interact`, `CHAIR` and `BED`), `Player.State.SIT` / `Player.State.SLEEP` (`sit_on()`, `stand_up()`, `sat_down`/`stood_up`/`slept` signals), and mounted seats on `StoolLeft`, `StoolRight`, and `Bed` in `arthurs_house.gd`.
+    - Sitting shows `Hold E: Sleep` on the bed; holding `interact` for `0.6 s` fades out, heals full (`GameState.heal_full()`), emits `slept` (ready for save & day/night clock hooks), and fades back in. Any move input stands Neo back up.
+    - Added Ari's perch-while-seated behavior, `house_sit_stool` / `house_sit_bed` one-shot talks, and `slept` wake-up barks in `data/dialogue/ari.json` (plus guarded empty `create_tween()` calls in `ari.gd`).
+  - **Step 7, Moving forge fire** (`verify_fire` 5/5):
+    - Added reusable `FireEffect` (`scripts/components/fire_effect.gd`) + `resources/shaders/forge_fire.gdshader` (pixel-snapped dancing flames + rising ember `CPUParticles2D`, optional `custom_sheet` hook) synced to `ForgeLight` flicker, mounted inside the forge firebox opening in `arthurs_house.gd`.
+  - **Wrap-up:** Updated `CLAUDE.md`, `tests/run_tests.sh`, and `tests/README.md`, and verified all 11 suites pass.
+- **Art brief for Antigravity** (placeholders in use): `neo_run`, `neo_sit`, `neo_sleep`, 64×64 portraits in 6 moods for Ari and Neo, and optional forge fire frames.
+- **Next up — Phase 1, step 5 (Blacksmith Yard) & user bug list:**
 - **Code track (Claude Code) — Phase 1, step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`), using the yard tileset, `arthurs_cottage.png` and the yard props (AtlasProp). It has cuttable grass tufts that drop Sols/hearts, and 2–3 Peapods. Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
 - The user has a list of bugs to report. Handle those first.
 - When the real Blacksmith Yard replaces the sandbox, move the `AriIntroEvent` node into it and set `area_id = &"blacksmith_yard"`.
