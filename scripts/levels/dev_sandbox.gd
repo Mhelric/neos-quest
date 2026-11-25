@@ -27,6 +27,7 @@ const WILDFLOWERS: Rect2 = Rect2(402, 275, 28, 29)
 var _fence_sprites: Array[Sprite2D] = []
 
 @onready var ground: TileMapLayer = $Ground
+@onready var features: TileMapLayer = $Features
 @onready var player: Player = $Player
 @onready var debug_label: Label = $DebugLayer/DebugLabel
 
@@ -74,10 +75,15 @@ func _paint_ground() -> void:
 	for y: int in size_in_tiles.y:
 		for x: int in size_in_tiles.x:
 			ground.set_cell(Vector2i(x, y), 0, Vector2i(x % 3, y % 3))
-	# Short warm dirt path leading down from the house doormat.
-	for y: int in range(1, 5):
-		for x: int in range(10, 12):
-			ground.set_cell(Vector2i(x, y), 0, Vector2i(8, 3))
+	# Feathered grass-edged dirt path on Features layer over the meadow grass.
+	features.set_cell(Vector2i(10, 1), 0, Vector2i(3, 0))
+	features.set_cell(Vector2i(11, 1), 0, Vector2i(5, 0))
+	features.set_cell(Vector2i(10, 2), 0, Vector2i(3, 1))
+	features.set_cell(Vector2i(11, 2), 0, Vector2i(5, 1))
+	features.set_cell(Vector2i(10, 3), 0, Vector2i(3, 1))
+	features.set_cell(Vector2i(11, 3), 0, Vector2i(5, 1))
+	features.set_cell(Vector2i(10, 4), 0, Vector2i(3, 2))
+	features.set_cell(Vector2i(11, 4), 0, Vector2i(5, 2))
 
 
 func _build_fence() -> void:

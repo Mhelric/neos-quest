@@ -560,7 +560,7 @@ func ground_material() -> StringName:
 	var scene: Node = get_tree().current_scene
 	if scene == null:
 		return &""
-	for layer_name: NodePath in [^"Floor", ^"Ground"]:
+	for layer_name: NodePath in [^"Features", ^"Floor", ^"Ground"]:
 		var layer: TileMapLayer = scene.get_node_or_null(layer_name) as TileMapLayer
 		if layer == null or layer.tile_set == null:
 			continue

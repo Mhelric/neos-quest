@@ -162,8 +162,8 @@ func _setup_forge_fire() -> void:
 	var forge: Node2D = get_node_or_null(^"Forge") as Node2D
 	if forge == null or forge.get_node_or_null(^"ForgeFire") != null:
 		return
-	# Center of the stone firebox opening relative to Forge's foot origin.
-	FireEffect.make(forge, "ForgeFire", Vector2(-11.0, -22.0), Vector2(26.0, 20.0), _forge_light, 0.95)
+	# Inside the stone firebox arch above the logs (covers the static painted flame).
+	FireEffect.make(forge, "ForgeFire", Vector2(-11.0, -25.0), Vector2(24.0, 17.0), _forge_light, 0.95, true)
 
 
 func _setup_seats() -> void:

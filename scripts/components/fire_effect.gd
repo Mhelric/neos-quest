@@ -7,10 +7,11 @@ extends Node2D
 const FIRE_SHADER: Shader = preload("res://resources/shaders/forge_fire.gdshader")
 const EMBER_COLORS: Array = [Color("#fff4b2"), Color("#ffb833"), Color("#f06020"), Color("#c83218")]
 
-@export var flame_size: Vector2 = Vector2(26, 20)
+@export var flame_size: Vector2 = Vector2(24, 17)
 @export var ember_amount: int = 8
 @export var base_light_energy: float = 0.95
 @export var sync_light: PointLight2D
+@export var firebox_backdrop: bool = false
 @export var custom_sheet: Texture2D
 @export var custom_cols: int = 6
 
@@ -20,14 +21,15 @@ var _embers: CPUParticles2D
 var _intensity: float = 1.0
 
 
-static func make(parent: Node, node_name: String, pos: Vector2, size: Vector2 = Vector2(26, 20),
-		light: PointLight2D = null, base_energy: float = 0.95) -> FireEffect:
+static func make(parent: Node, node_name: String, pos: Vector2, size: Vector2 = Vector2(24, 17),
+		light: PointLight2D = null, base_energy: float = 0.95, backdrop: bool = false) -> FireEffect:
 	var f := FireEffect.new()
 	f.name = node_name
 	f.position = pos
 	f.flame_size = size
 	f.sync_light = light
 	f.base_light_energy = base_energy
+	f.firebox_backdrop = backdrop
 	parent.add_child(f, true)
 	return f
 
@@ -81,6 +83,7 @@ func _build_flame() -> void:
 	_mat.shader = FIRE_SHADER
 	_mat.set_shader_parameter(&"pixel_size", flame_size)
 	_mat.set_shader_parameter(&"intensity", 1.0)
+	_mat.set_shader_parameter(&"firebox_backdrop", firebox_backdrop)
 	rect.material = _mat
 	_flame = rect
 	add_child(rect)
