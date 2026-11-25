@@ -51,7 +51,12 @@
   - Then make `arthurs_house.tscn` the main scene instead of `dev_sandbox.tscn`.
   - After that: `scenes/levels/blacksmith_yard.tscn` and `scenes/enemies/peapod.tscn`.
 
+- **Walk sheet gap repair:** the magenta-removal pass had left see-through holes and slits in Neo's torso and hips. Down row: lines through the arms. Right row: a gap between the cape and the body that changed every frame. They were filled with the darkest neighbouring colour. The tool is `art_raw/scripts/repair_neo_walk.py`; it only works on rows y 32–49, so hair notches and real gaps between the legs are kept. Up to 24 px per frame were filled.
+- Added `art_raw/.gdignore`, so Godot no longer imports the raw art folder.
+
 ## Known bugs / pending tests
+- **Art track (Antigravity): regenerate the side walk (`neo_walk_64x64.png` row 2).** Gap repair fixed the "missing back", but the side cycle still sways at the hips. In frames 3–5 the pelvis leans back while the torso stays put. The fix is a locked-master redraw: head and torso pixels identical in all 8 frames (only the anchors' `body_dy` bob), with only the legs, cape hem and arms animated. Run `repair_neo_walk.py` on any new sheet and check for holes before committing.
+- The same see-through gaps exist in other sheets (`repair_neo_walk.py`'s band check finds 5–70 px per frame in swing rows 0–1, block row 2, the roll mid-frames and all Peapod sheets). Review those in game before repairing; some may be real gaps.
 - Not yet play-tested by a human: check that movement and roll speeds, the combo timing and the parry window feel right. Tune them with the `Player` exports.
 - Headless tests: inject input with `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`. Injected `action_press` calls don't register as `just_pressed` reliably. Test scripts must not reference `Player`/`GameState` by class name at compile time, because autoloads aren't registered yet when a `--script` compiles.
 - `neo_swing_64x64.png` cells (3,0) and (2,2), and `peapod_spit_64x64.png` cell (2,2), have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame.
