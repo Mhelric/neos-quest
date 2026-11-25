@@ -1,15 +1,19 @@
 {
-  "_notes": "Ari's lines. She does NOT know she is Princess Ira (no royal names, no Lazira, no vault). Tsundere, prickly, secretly kind. Moods: idle, happy, scold, glow. See scripts/components/dialogue_book.gd for the 'when' keys.",
+  "_notes": "Ari's lines. She does NOT know she is Princess Ira (no royal names, no Lazira, no vault). Tsundere, prickly, secretly kind. Moods: neutral, happy, angry, surprised, sad, embarrassed. Lines with \"speaker\": \"neo\" are Neo's replies (short, earnest). See scripts/components/dialogue_book.gd for the 'when' keys.",
   "talk": [
     {
       "id": "intro", "event_only": true, "once": true,
       "lines": [
-        {"text": "W-what are you staring at?!", "mood": "scold"},
-        {"text": "I wasn't running away. I was... strategically relocating.", "mood": "scold"},
-        {"text": "...Fine. Those Peapods would've been a problem. Thanks. I guess.", "mood": "idle"},
+        {"text": "W-what are you staring at?!", "mood": "angry"},
+        {"speaker": "neo", "text": "...You're glowing.", "mood": "surprised"},
+        {"text": "I KNOW I'm glowing! And I wasn't running away. I was... strategically relocating.", "mood": "embarrassed"},
+        {"speaker": "neo", "text": "From two Peapods?", "mood": "neutral"},
+        {"text": "...Fine. They would've been a problem. Thanks. I guess.", "mood": "embarrassed"},
         {"text": "I'm Ari. A Whisp. Obviously.", "mood": "happy"},
-        {"text": "There's something singing under the forest. A Regalia. A woman in my dreams said I have to find all five.", "mood": "glow"},
-        {"text": "And you have a sword, so... I'm coming with you. Just for now! Don't get any ideas.", "mood": "scold"},
+        {"speaker": "neo", "text": "I'm Neo. My dad's the blacksmith.", "mood": "happy"},
+        {"text": "There's something singing under the forest. A Regalia. A woman in my dreams said I have to find all five.", "mood": "surprised"},
+        {"text": "And you have a sword, so... I'm coming with you. Just for now! Don't get any ideas.", "mood": "angry"},
+        {"speaker": "neo", "text": "Okay. Welcome aboard, Ari.", "mood": "happy"},
         {"text": "If you need my brilliant advice, press E. You will.", "mood": "happy"}
       ]
     },
@@ -18,22 +22,23 @@
       "id": "low_health", "priority": 30,
       "when": {"health_max": 2},
       "lines": [
-        {"text": "You're blinking red, you know!", "mood": "scold"},
-        {"text": "Go find a heart or something. N-not because I'm worried!", "mood": "scold"}
+        {"text": "You're blinking red, you know!", "mood": "angry"},
+        {"speaker": "neo", "text": "I'm fine.", "mood": "sad"},
+        {"text": "Go find a heart or something. N-not because I'm worried!", "mood": "embarrassed"}
       ]
     },
     {
       "id": "in_combat", "priority": 25,
       "when": {"enemies_near": true},
       "lines": [
-        {"text": "Talking? NOW? There's a Peapod right there!", "mood": "scold"}
+        {"text": "Talking? NOW? There's a Peapod right there!", "mood": "angry"}
       ]
     },
     {
       "id": "in_combat_tip", "priority": 25,
       "when": {"enemies_near": true},
       "lines": [
-        {"text": "When it puffs its cheeks, raise your shield right before the pea hits.", "mood": "idle"},
+        {"text": "When it puffs its cheeks, raise your shield right before the pea hits.", "mood": "neutral"},
         {"text": "Tap it, don't hold it. Then it goes right back. Even you can do that.", "mood": "happy"}
       ]
     },
@@ -42,7 +47,8 @@
       "id": "house_first", "priority": 20, "once": true,
       "when": {"area": "arthurs_house"},
       "lines": [
-        {"text": "So THIS is where you live? It smells like coal and... socks.", "mood": "scold"},
+        {"text": "So THIS is where you live? It smells like coal and... socks.", "mood": "angry"},
+        {"speaker": "neo", "text": "Hey. Those are clean socks.", "mood": "embarrassed"},
         {"text": "...It's warm, though. I'll allow it.", "mood": "happy"}
       ]
     },
@@ -50,69 +56,72 @@
       "id": "house_forge", "priority": 15,
       "when": {"area": "arthurs_house", "near": "Forge"},
       "lines": [
-        {"text": "Your dad's forge hums. Like it's still thinking about the last sword it made.", "mood": "glow"},
-        {"text": "Don't touch it. You'll burn your eyebrows off and then I'll have to look at you.", "mood": "scold"}
+        {"text": "Your dad's forge hums. Like it's still thinking about the last sword it made.", "mood": "surprised"},
+        {"text": "Don't touch it. You'll burn your eyebrows off and then I'll have to look at you.", "mood": "angry"}
       ]
     },
     {
       "id": "house_anvil", "priority": 15,
       "when": {"area": "arthurs_house", "near": "Anvil"},
       "lines": [
-        {"text": "Clang, clang, clang. Is that all blacksmiths do all day?", "mood": "idle"},
-        {"text": "...Okay, the sword you've got IS pretty nice.", "mood": "happy"}
+        {"text": "Clang, clang, clang. Is that all blacksmiths do all day?", "mood": "neutral"},
+        {"speaker": "neo", "text": "Pretty much. It's not as boring as it sounds.", "mood": "happy"},
+        {"text": "...Okay, the sword you've got IS pretty nice.", "mood": "embarrassed"}
       ]
     },
     {
       "id": "house_bed", "priority": 15,
       "when": {"area": "arthurs_house", "near": "Bed"},
       "lines": [
-        {"text": "You call that a bed? The quilt's on sideways!", "mood": "scold"},
-        {"text": "Who even makes their own bed? Doesn't someone just come and-", "mood": "idle"},
-        {"text": "...Never mind. Forget I said that.", "mood": "idle"}
+        {"text": "You call that a bed? The quilt's on sideways!", "mood": "angry"},
+        {"text": "Who even makes their own bed? Doesn't someone just come and-", "mood": "neutral"},
+        {"speaker": "neo", "text": "...Someone like who?", "mood": "surprised"},
+        {"text": "...Never mind. Forget I said that.", "mood": "sad"}
       ]
     },
     {
       "id": "house_books", "priority": 15,
       "when": {"area": "arthurs_house", "near": "Bookshelf"},
       "lines": [
-        {"text": "Scrolls about ore, hammers and more ore. Not ONE book about Whisps. Rude.", "mood": "scold"}
+        {"text": "Scrolls about ore, hammers and more ore. Not ONE book about Whisps. Rude.", "mood": "angry"}
       ]
     },
     {
       "id": "house_rack", "priority": 15,
       "when": {"area": "arthurs_house", "near": "WeaponRack"},
       "lines": [
-        {"text": "So many swords. And you picked the shiny one. Of course you did.", "mood": "idle"}
+        {"text": "So many swords. And you picked the shiny one. Of course you did.", "mood": "neutral"}
       ]
     },
     {
       "id": "house_table", "priority": 15,
       "when": {"area": "arthurs_house", "near": "BlueprintTable"},
       "lines": [
-        {"text": "Blueprints! ...I have no idea what I'm looking at.", "mood": "idle"},
-        {"text": "Neither do you. Admit it.", "mood": "happy"}
+        {"text": "Blueprints! ...I have no idea what I'm looking at.", "mood": "surprised"},
+        {"text": "Neither do you. Admit it.", "mood": "happy"},
+        {"speaker": "neo", "text": "...Maybe a little.", "mood": "embarrassed"}
       ]
     },
     {
       "id": "house_chest", "priority": 15,
       "when": {"area": "arthurs_house", "near": "EquipmentChest"},
       "lines": [
-        {"text": "An empty chest. Thrilling. Ten out of ten.", "mood": "scold"}
+        {"text": "An empty chest. Thrilling. Ten out of ten.", "mood": "angry"}
       ]
     },
     {
       "id": "house_chat_1", "priority": 5,
       "when": {"area": "arthurs_house"},
       "lines": [
-        {"text": "Can we go now? The Regalia won't find itself.", "mood": "scold"}
+        {"text": "Can we go now? The Regalia won't find itself.", "mood": "angry"}
       ]
     },
     {
       "id": "house_chat_2", "priority": 5,
       "when": {"area": "arthurs_house"},
       "lines": [
-        {"text": "Your house is small.", "mood": "idle"},
-        {"text": "...Cozy small! Not bad small. Stop looking at me like that.", "mood": "scold"}
+        {"text": "Your house is small.", "mood": "neutral"},
+        {"text": "...Cozy small! Not bad small. Stop looking at me like that.", "mood": "embarrassed"}
       ]
     },
 
@@ -120,8 +129,9 @@
       "id": "yard_first", "priority": 20, "once": true,
       "when": {"area": "blacksmith_yard", "enemies_near": false},
       "lines": [
-        {"text": "Those Peapods... they weren't always like that.", "mood": "idle"},
-        {"text": "Something in the roots is making them sick. I can feel it, like a bad tooth.", "mood": "glow"}
+        {"text": "Those Peapods... they weren't always like that.", "mood": "sad"},
+        {"speaker": "neo", "text": "They used to just sit in the vegetable rows.", "mood": "sad"},
+        {"text": "Something in the roots is making them sick. I can feel it, like a bad tooth.", "mood": "surprised"}
       ]
     },
     {
@@ -135,79 +145,81 @@
       "id": "yard_door", "priority": 15,
       "when": {"area": "blacksmith_yard", "near": "HouseDoor"},
       "lines": [
-        {"text": "Going back in? Fine. It's warm in there.", "mood": "idle"}
+        {"text": "Going back in? Fine. It's warm in there.", "mood": "neutral"}
       ]
     },
     {
       "id": "yard_chat_1", "priority": 5,
       "when": {"area": "blacksmith_yard"},
       "lines": [
-        {"text": "Hear that? ...No? There's a song under the forest. Faint. Like something calling.", "mood": "glow"}
+        {"text": "Hear that? ...No? There's a song under the forest. Faint. Like something calling.", "mood": "surprised"}
       ]
     },
     {
       "id": "yard_chat_2", "priority": 5,
       "when": {"area": "blacksmith_yard"},
       "lines": [
-        {"text": "Fresh air. Sunshine. Peapods. Mostly Peapods.", "mood": "idle"}
+        {"text": "Fresh air. Sunshine. Peapods. Mostly Peapods.", "mood": "neutral"}
       ]
     },
 
     {
       "id": "chat_size", "priority": 0,
       "lines": [
-        {"text": "This body is too small. Everything is too tall. Doors are too tall.", "mood": "scold"},
-        {"text": "YOU are too tall.", "mood": "scold"}
+        {"text": "This body is too small. Everything is too tall. Doors are too tall.", "mood": "angry"},
+        {"text": "YOU are too tall.", "mood": "angry"},
+        {"speaker": "neo", "text": "Sorry?", "mood": "surprised"}
       ]
     },
     {
       "id": "chat_following", "priority": 0,
       "lines": [
-        {"text": "I'm not following you. We're just going the same way.", "mood": "idle"}
+        {"text": "I'm not following you. We're just going the same way.", "mood": "embarrassed"}
       ]
     },
     {
       "id": "chat_memory", "priority": 0,
       "lines": [
-        {"text": "Don't ask me where I'm from. I don't remember.", "mood": "idle"},
-        {"text": "...I said DON'T ask.", "mood": "scold"}
+        {"text": "Don't ask me where I'm from. I don't remember.", "mood": "sad"},
+        {"speaker": "neo", "text": "I wasn't going to ask.", "mood": "neutral"},
+        {"text": "...Good. Thanks.", "mood": "embarrassed"}
       ]
     },
     {
       "id": "chat_many_talks", "priority": 8, "once": true,
       "when": {"talks_min": 6},
       "lines": [
-        {"text": "You talk to me a lot.", "mood": "idle"},
-        {"text": "...It's fine. It's not annoying. Shut up.", "mood": "scold"}
+        {"text": "You talk to me a lot.", "mood": "neutral"},
+        {"text": "...It's fine. It's not annoying. Shut up.", "mood": "embarrassed"}
       ]
     }
   ],
 
   "barks": {
     "hurt": [
-      {"text": "Ow- I mean, ow for YOU!", "mood": "scold"},
-      {"text": "Shield up, blacksmith boy!", "mood": "scold"},
-      {"text": "Watch it!", "mood": "scold"},
-      {"text": "That looked like it hurt.", "mood": "idle"}
+      {"text": "Ow- I mean, ow for YOU!", "mood": "surprised"},
+      {"text": "Shield up, blacksmith boy!", "mood": "angry"},
+      {"text": "Watch it!", "mood": "angry"},
+      {"text": "That looked like it hurt.", "mood": "sad"}
     ],
     "low_health": [
-      {"text": "Your hearts! Neo, your hearts!", "mood": "scold"},
-      {"text": "You're blinking! Stop blinking!", "mood": "scold"}
+      {"text": "Your hearts! Neo, your hearts!", "mood": "surprised"},
+      {"text": "You're blinking! Stop blinking!", "mood": "angry"}
     ],
     "parry": [
       {"text": "Ooh! Nice parry!", "mood": "happy"},
-      {"text": "Ha! Send it back!", "mood": "glow"},
-      {"text": "...Okay, that was cool.", "mood": "happy"}
+      {"text": "Ha! Send it back!", "mood": "surprised"},
+      {"text": "...Okay, that was cool.", "mood": "embarrassed"}
     ],
     "enemy_defeated": [
       {"text": "One less Peapod.", "mood": "happy"},
-      {"text": "Poor thing. It wasn't always like that.", "mood": "idle"},
+      {"text": "Poor thing. It wasn't always like that.", "mood": "sad"},
       {"text": "You're welcome. For the moral support.", "mood": "happy"}
     ],
     "idle": [
-      {"text": "Are we waiting for something?", "mood": "idle"},
-      {"text": "Hellooo? Neo?", "mood": "scold"},
-      {"text": "I was counting how long you stand there. ...I lost count.", "mood": "idle"}
+      {"text": "Are we waiting for something?", "mood": "neutral"},
+      {"text": "Hellooo? Neo?", "mood": "angry"},
+      {"text": "I was counting how long you stand there. ...I lost count.", "mood": "neutral"}
     ],
     "sols": [
       {"text": "Sparkly!", "mood": "happy"},
@@ -217,7 +229,7 @@
       {"text": "Back inside? Good. It's warm in here.", "mood": "happy"}
     ],
     "enter_blacksmith_yard": [
-      {"text": "Fresh air! ...And Peapods.", "mood": "idle"}
+      {"text": "Fresh air! ...And Peapods.", "mood": "neutral"}
     ]
   }
 }

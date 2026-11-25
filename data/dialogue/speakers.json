@@ -1,0 +1,22 @@
+{
+  "_notes": "Who talks how. important = bottom dialogue box with portrait; otherwise a bubble over the speaker's head. Portrait sheets are 64x64 busts, one column per mood in the `moods` order, facing right (flipped in code). Until a sheet exists the placeholder crops the in-game sprite (crop = x, y, w, h inside the cell) and shows the mood with a tinted backdrop and an emote badge.",
+  "moods": ["neutral", "happy", "angry", "surprised", "sad", "embarrassed"],
+  "speakers": {
+    "ari": {
+      "name": "Ari",
+      "important": true,
+      "portrait": "res://assets/sprites/portraits/ari_portrait_64x64.png",
+      "placeholder": {"sheet": "res://assets/sprites/characters/ari_whisp_idle_48x48.png", "cell": [48, 48], "crop": [8, 6, 32, 32]},
+      "placeholder_moods": {
+        "angry": {"sheet": "res://assets/sprites/characters/ari_whisp_scold_48x48.png"},
+        "surprised": {"sheet": "res://assets/sprites/characters/ari_whisp_glow_48x48.png", "col": 2}
+      }
+    },
+    "neo": {
+      "name": "Neo",
+      "important": true,
+      "portrait": "res://assets/sprites/portraits/neo_portrait_64x64.png",
+      "placeholder": {"sheet": "res://assets/sprites/characters/neo_idle_64x64.png", "cell": [64, 64], "crop": [16, 2, 32, 32]}
+    }
+  }
+}

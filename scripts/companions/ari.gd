@@ -12,7 +12,7 @@ signal arrived
 
 const ANIMATIONS_PATH: String = "res://data/ari_whisp_animations.json"
 const DIALOGUE_PATH: String = "res://data/dialogue/ari.json"
-const SPEAKER_NAME: String = "Ari"
+const SPEAKER_ID: String = "ari"
 
 enum Mode { FOLLOW, SCRIPTED }
 
@@ -103,12 +103,12 @@ func interact(player: Player) -> void:
 	if lines.is_empty():
 		return
 	player.face(global_position - player.global_position)
-	Dialogue.talk(self, lines, SPEAKER_NAME)
+	Dialogue.talk(self, lines, SPEAKER_ID)
 
 
 ## Plays a scripted conversation by id (e.g. "intro").
 func talk_id(id: String) -> void:
-	Dialogue.talk(self, book.get_talk(id), SPEAKER_NAME)
+	Dialogue.talk(self, book.get_talk(id), SPEAKER_ID)
 
 
 ## What Ari can see right now, for DialogueBook `when` checks.
@@ -174,20 +174,29 @@ func _on_talk_finished(speaker: Node2D) -> void:
 		_bark_left = bark_cooldown
 
 
+## Maps a portrait mood onto Ari's sprite: angry = scold, surprised = glow,
+## happy = a little hop, embarrassed = a shy wobble.
 func _set_mood(mood: String) -> void:
+	mood = Portraits.normalize_mood(mood)
 	match mood:
-		"scold":
+		"angry":
 			_mood_anim = "scold"
-		"glow":
+		"surprised":
 			_mood_anim = "glow"
 		_:
 			_mood_anim = ""
 	_play(_mood_anim if _mood_anim != "" else "idle", true)
+	var t: Tween = create_tween()
 	if mood == "happy":
-		# A little hop.
-		var t: Tween = create_tween()
 		t.tween_property(self, "_hop", 6.0, 0.1)
 		t.tween_property(self, "_hop", 0.0, 0.18)
+	elif mood == "embarrassed":
+		t.tween_property(sprite, "rotation", 0.12, 0.08)
+		t.tween_property(sprite, "rotation", -0.12, 0.12)
+		t.tween_property(sprite, "rotation", 0.0, 0.08)
+	elif mood == "sad":
+		t.tween_property(self, "_hop", -3.0, 0.25)
+		t.tween_property(self, "_hop", 0.0, 0.4)
 
 
 # --------------------------------------------------------------- movement

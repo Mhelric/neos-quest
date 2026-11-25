@@ -66,7 +66,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
-	visible = player != null
+	visible = player != null and not Dialogue.is_box_open()
 	if not visible:
 		return
 	if get_tree().paused:

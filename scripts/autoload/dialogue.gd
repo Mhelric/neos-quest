@@ -1,14 +1,18 @@
 extends CanvasLayer
-## Speech bubbles (registered as the `Dialogue` autoload).
+## Conversations and speech bubbles (registered as the `Dialogue` autoload).
 ##
-## - `talk(speaker, lines)`: a conversation. The world pauses, a bubble
-##   floats over the speaker, text types out; `interact` (E / A) finishes the
-##   line or goes to the next one. Emits `line_started` per line (speakers
-##   use it for moods) and `finished` at the end.
+## - `talk(owner, lines, speaker_id)`: a conversation. The world pauses and
+##   the text types out; `interact` (E / A) finishes the line or goes to the
+##   next one. Important speakers (data/dialogue/speakers.json) use the
+##   bottom box with a pixel portrait that changes with each line's mood;
+##   everyone else gets a bubble over their head. Emits `line_started` per
+##   line (speakers use it for moods) and `finished` at the end.
 ## - `bark(speaker, text)`: a short comment that floats over the speaker
 ##   for a few seconds without pausing anything. Ignored during a talk.
 ##
-## A line is a Dictionary: {"text": String, "mood": String (optional)}.
+## A line is a Dictionary: {"text": String, "mood": String, "speaker": "neo"}.
+## `speaker` is optional (defaults to the conversation owner). Moods:
+## neutral, happy, angry, surprised, sad, embarrassed.
 
 signal line_started(speaker: Node2D, line: Dictionary)
 signal finished(speaker: Node2D)
@@ -19,21 +23,56 @@ const BUBBLE_MAX_W: float = 620.0
 const BARK_MAX_W: float = 460.0
 const ABOVE_SPEAKER: float = 62.0  # world px above the speaker's origin
 
-var _speaker: Node2D
+const BOX_W: float = 1560.0
+const BOX_H: float = 260.0
+const BOX_BOTTOM: float = 36.0
+const PORTRAIT_SCALE: float = 3.0
+const PORTRAIT_PX: float = 64.0 * PORTRAIT_SCALE
+const MOOD_COLORS: Dictionary = {
+	"neutral": Color("#3b3f58"),
+	"happy": Color("#c98a2e"),
+	"angry": Color("#a8423e"),
+	"surprised": Color("#b8a03a"),
+	"sad": Color("#3e5a96"),
+	"embarrassed": Color("#b65a7c"),
+}
+
+var _owner: Node2D
+var _owner_id: String = ""
+var _line_node: Node2D
 var _lines: Array = []
 var _index: int = -1
 var _typing: bool = false
 var _chars: float = 0.0
 var _talking: bool = false
-var _speaker_mode: ProcessMode = PROCESS_MODE_INHERIT
+var _box_mode: bool = false
+var _owner_mode: ProcessMode = PROCESS_MODE_INHERIT
 var _input_block_until: int = 0
+var _portrait_right: bool = false
+var _current_portrait: String = ""
 
+# Bubble (unimportant speakers).
 var _bubble: PanelContainer
 var _name: Label
+var _name_tag: PanelContainer
 var _text: Label
 var _next_marker: Label
 var _tail: Polygon2D
 
+# Bottom box (important speakers).
+var _box: PanelContainer
+var _box_row: HBoxContainer
+var _portrait_frame: PanelContainer
+var _portrait_holder: Control
+var _portrait_bg: ColorRect
+var _portrait: TextureRect
+var _badge: MoodBadge
+var _box_text: Label
+var _box_name: Label
+var _box_name_tag: PanelContainer
+var _box_next: Label
+
+# Barks.
 var _bark_bubble: PanelContainer
 var _bark_text: Label
 var _bark_tail: Polygon2D
@@ -51,27 +90,40 @@ func is_talking() -> bool:
 	return _talking
 
 
+## True while the bottom box is up (the HUD hides its lower half).
+func is_box_open() -> bool:
+	return _talking and _box_mode
+
+
 ## True right after a talk ends, so the closing key press doesn't also hit
 ## the player (e.g. start the same talk again).
 func blocks_input() -> bool:
 	return _talking or Time.get_ticks_msec() < _input_block_until
 
 
-func talk(speaker: Node2D, lines: Array, speaker_name: String = "Ari") -> void:
-	if _talking or lines.is_empty() or speaker == null:
+## `speaker_id` picks the name, portrait and box/bubble style from
+## data/dialogue/speakers.json (e.g. "ari"). Unknown ids get a bubble.
+func talk(talker: Node2D, lines: Array, speaker_id: String = "") -> void:
+	if _talking or lines.is_empty() or talker == null:
 		return
 	_hide_bark()
 	_talking = true
-	_speaker = speaker
+	_owner = talker
+	_owner_id = speaker_id if speaker_id != "" else String(talker.name).to_snake_case()
 	_lines = lines
 	_index = -1
-	_name.text = speaker_name
-	_speaker_mode = speaker.process_mode
-	speaker.process_mode = Node.PROCESS_MODE_ALWAYS
+	_box_mode = Portraits.is_important(_owner_id)
+	_owner_mode = talker.process_mode
+	talker.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
-	_bubble.visible = true
-	_tail.visible = true
-	_name_tag.visible = true
+	_current_portrait = ""
+	if _box_mode:
+		var player: Node2D = _player()
+		_portrait_right = player != null and talker.global_position.x >= player.global_position.x
+		_box.visible = true
+		_box_name_tag.visible = true
+		_box.modulate.a = 0.0
+		_box.create_tween().tween_property(_box, "modulate:a", 1.0, 0.12)
 	_next_line()
 
 
@@ -95,26 +147,30 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if _typing:
 			_typing = false
-			_text.visible_characters = -1
-			_next_marker.visible = true
+			_active_label().visible_characters = -1
 		else:
 			_next_line()
 
 
 func _process(delta: float) -> void:
 	if _talking:
+		var label: Label = _active_label()
 		if _typing:
 			_chars += CHARS_PER_SEC * delta
-			_text.visible_characters = int(_chars)
-			if _chars >= _text.get_total_character_count():
+			label.visible_characters = int(_chars)
+			if _chars >= label.get_total_character_count():
 				_typing = false
-				_text.visible_characters = -1
-				_next_marker.visible = true
-		_next_marker.modulate.a = 0.55 + 0.45 * sin(Time.get_ticks_msec() / 160.0)
-		_bubble.reset_size()
-		_follow(_bubble, _tail, _speaker)
-		_next_marker.position = _bubble.position + _bubble.size - Vector2(30, 34)
-		_name_tag.position = _bubble.position + Vector2(22, -_name_tag.size.y + 8)
+				label.visible_characters = -1
+		var marker: Label = _box_next if _box_mode else _next_marker
+		marker.visible = not _typing
+		marker.modulate.a = 0.55 + 0.45 * sin(Time.get_ticks_msec() / 160.0)
+		if _box_mode:
+			_layout_box()
+		else:
+			_bubble.reset_size()
+			_follow(_bubble, _tail, _line_node)
+			_name_tag.position = _bubble.position + Vector2(22, -_name_tag.size.y + 8)
+			_next_marker.position = _bubble.position + _bubble.size - Vector2(30, 34)
 	if _bark_bubble.visible:
 		if not is_instance_valid(_bark_speaker) or get_tree().paused:
 			if not is_instance_valid(_bark_speaker):
@@ -127,34 +183,98 @@ func _process(delta: float) -> void:
 			_hide_bark()
 
 
+func _active_label() -> Label:
+	return _box_text if _box_mode else _text
+
+
 func _next_line() -> void:
 	_index += 1
 	if _index >= _lines.size():
 		_end()
 		return
 	var line: Dictionary = _lines[_index]
-	_text.text = String(line.get("text", ""))
-	_text.visible_characters = 0
+	var id: String = String(line.get("speaker", _owner_id))
+	var mood: String = Portraits.normalize_mood(String(line.get("mood", "neutral")))
+	_line_node = _owner
+	if id == "neo" and _owner_id != "neo":
+		var player: Node2D = _player()
+		if player != null:
+			_line_node = player
+	var label: Label = _active_label()
+	label.text = String(line.get("text", ""))
+	label.visible_characters = 0
 	_chars = 0.0
 	_typing = true
-	_next_marker.visible = false
-	_fit(_bubble, _text, BUBBLE_MIN_W, BUBBLE_MAX_W)
-	line_started.emit(_speaker, line)
+	if _box_mode:
+		_show_portrait(id, mood)
+	else:
+		_name.text = Portraits.display_name(id)
+		_bubble.visible = true
+		_tail.visible = true
+		_name_tag.visible = true
+		_fit(_bubble, _text, BUBBLE_MIN_W, BUBBLE_MAX_W)
+	line_started.emit(_line_node, line)
 
 
 func _end() -> void:
-	var speaker: Node2D = _speaker
+	var talker: Node2D = _owner
 	_talking = false
-	_bubble.visible = false
-	_tail.visible = false
-	_name_tag.visible = false
-	_next_marker.visible = false
-	if is_instance_valid(speaker):
-		speaker.process_mode = _speaker_mode
+	for item: CanvasItem in [_bubble, _tail, _name_tag, _next_marker, _box, _box_name_tag, _box_next]:
+		item.visible = false
+	if is_instance_valid(talker):
+		talker.process_mode = _owner_mode
 	get_tree().paused = false
 	_input_block_until = Time.get_ticks_msec() + 250
-	finished.emit(speaker)
+	finished.emit(talker)
 
+
+func _hide_bark() -> void:
+	_bark_bubble.visible = false
+	_bark_tail.visible = false
+	_bark_speaker = null
+
+
+func _player() -> Node2D:
+	return get_tree().get_first_node_in_group(&"player") as Node2D
+
+
+# --------------------------------------------------------------- bottom box
+
+## Portrait side alternates like a back-and-forth: the conversation owner
+## sits on the side they're on relative to Neo, Neo on the other.
+func _show_portrait(id: String, mood: String) -> void:
+	var right: bool = _portrait_right if id != "neo" or _owner_id == "neo" else not _portrait_right
+	_box_row.move_child(_portrait_frame, 1 if right else 0)
+	_box_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_box_name.text = Portraits.display_name(id)
+	_portrait.texture = Portraits.get_texture(id, mood)
+	_portrait.flip_h = right  # portraits face right; on the right they look left
+	_portrait_bg.color = MOOD_COLORS.get(mood, MOOD_COLORS["neutral"])
+	_badge.mood = mood if Portraits.is_placeholder(id) else ""
+	_badge.queue_redraw()
+	var key: String = "%s/%s/%s" % [id, mood, right]
+	if key != _current_portrait:
+		_current_portrait = key
+		# Small pop whenever the face changes.
+		_portrait_holder.pivot_offset = _portrait_holder.size / 2.0
+		_portrait_holder.scale = Vector2(1.08, 1.08)
+		_portrait_holder.create_tween().tween_property(_portrait_holder, "scale", Vector2.ONE, 0.14)
+	_layout_box()
+
+
+func _layout_box() -> void:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = minf(BOX_W, view.x - 48.0)
+	_box.size = Vector2(w, BOX_H)
+	_box.position = Vector2(roundf((view.x - w) / 2.0), view.y - BOX_H - BOX_BOTTOM)
+	var right: bool = _portrait_frame.get_index() == 1
+	var tag_x: float = _box.position.x + (w - _box_name_tag.size.x - 30.0 if right else 30.0)
+	_box_name_tag.position = Vector2(tag_x, _box.position.y - _box_name_tag.size.y + 10.0)
+	var marker_x: float = _box.position.x + w - 52.0 - (PORTRAIT_PX + 40.0 if right else 0.0)
+	_box_next.position = Vector2(marker_x, _box.position.y + BOX_H - 50.0)
+
+
+# --------------------------------------------------------------- bubbles
 
 ## Sizes a bubble to its text: as wide as the text up to `max_w`, wrapping
 ## beyond that. The wrap width is set on the label before measuring so an
@@ -169,12 +289,6 @@ func _fit(bubble: PanelContainer, label: Label, min_w: float, max_w: float) -> v
 	label.size = Vector2(w, label.size.y)
 	bubble.size = Vector2.ZERO
 	bubble.reset_size()
-
-
-func _hide_bark() -> void:
-	_bark_bubble.visible = false
-	_bark_tail.visible = false
-	_bark_speaker = null
 
 
 ## Keeps a bubble above its speaker on screen, clamped inside the view; the
@@ -197,6 +311,8 @@ func _follow(bubble: Control, tail: Polygon2D, speaker: Node2D) -> void:
 	])
 
 
+# --------------------------------------------------------------- build
+
 func _build() -> void:
 	# Conversation bubble.
 	_bubble = PanelContainer.new()
@@ -207,34 +323,22 @@ func _build() -> void:
 	box.shadow_size = 1
 	_bubble.add_theme_stylebox_override(&"panel", box)
 	_bubble.visible = false
-
 	_text = UiStyle.label("", 30, UiStyle.INK)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size = Vector2(BUBBLE_MIN_W, 0)
 	_bubble.add_child(_text)
-	# The "next" arrow sits in the bubble's bottom-right corner, outside the
-	# layout, so it doesn't add a row of height.
-	_next_marker = UiStyle.label("v", 22, UiStyle.GOLD_DARK)
-	_next_marker.visible = false
-
 	_tail = _make_tail()
 	add_child(_tail)
 	add_child(_bubble)
+	_name = UiStyle.label("", 24, UiStyle.INK)
+	_name_tag = _make_tag(_name)
+	add_child(_name_tag)
+	# The "next" arrow sits in the corner, outside the layout.
+	_next_marker = UiStyle.label("v", 22, UiStyle.GOLD_DARK)
+	_next_marker.visible = false
 	add_child(_next_marker)
 
-	# Name tag sits on the bubble's top edge.
-	_name = UiStyle.label("Ari", 24, UiStyle.INK)
-	var tag := PanelContainer.new()
-	var tag_box: StyleBoxFlat = UiStyle.panel(UiStyle.GOLD, UiStyle.INK, 4)
-	tag_box.content_margin_top = 2
-	tag_box.content_margin_bottom = 2
-	tag_box.content_margin_left = 14
-	tag_box.content_margin_right = 14
-	tag.add_theme_stylebox_override(&"panel", tag_box)
-	tag.add_child(_name)
-	tag.visible = false
-	add_child(tag)
-	_name_tag = tag
+	_build_box()
 
 	# Bark bubble (smaller, no name tag).
 	_bark_bubble = PanelContainer.new()
@@ -247,14 +351,86 @@ func _build() -> void:
 	_bark_bubble.visible = false
 	_bark_text = UiStyle.label("", 24, UiStyle.INK)
 	_bark_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_bark_text.custom_minimum_size = Vector2(0, 0)
 	_bark_bubble.add_child(_bark_text)
 	_bark_tail = _make_tail()
 	add_child(_bark_tail)
 	add_child(_bark_bubble)
 
 
-var _name_tag: PanelContainer
+func _build_box() -> void:
+	_box = PanelContainer.new()
+	var style: StyleBoxFlat = UiStyle.panel(UiStyle.PARCHMENT, UiStyle.INK, 6)
+	style.content_margin_left = 28
+	style.content_margin_right = 28
+	style.content_margin_top = 28
+	style.content_margin_bottom = 24
+	style.shadow_size = 1
+	_box.add_theme_stylebox_override(&"panel", style)
+	_box.visible = false
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_box)
+
+	_box_row = HBoxContainer.new()
+	_box_row.add_theme_constant_override(&"separation", 30)
+	_box.add_child(_box_row)
+
+	_portrait_frame = PanelContainer.new()
+	var frame_style: StyleBoxFlat = UiStyle.panel(UiStyle.INK, UiStyle.GOLD_DARK, 4)
+	frame_style.set_content_margin_all(4)
+	_portrait_frame.add_theme_stylebox_override(&"panel", frame_style)
+	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_box_row.add_child(_portrait_frame)
+
+	_portrait_holder = Control.new()
+	_portrait_holder.custom_minimum_size = Vector2(PORTRAIT_PX, PORTRAIT_PX)
+	_portrait_frame.add_child(_portrait_holder)
+	_portrait_bg = ColorRect.new()
+	_portrait_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_portrait_holder.add_child(_portrait_bg)
+	var shade := ColorRect.new()  # darker lower half, like a vignette
+	shade.color = Color(UiStyle.INK, 0.35)
+	shade.anchor_top = 0.62
+	shade.anchor_right = 1.0
+	shade.anchor_bottom = 1.0
+	_portrait_holder.add_child(shade)
+	_portrait = TextureRect.new()
+	_portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait_holder.add_child(_portrait)
+	_badge = MoodBadge.new()
+	_badge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_portrait_holder.add_child(_badge)
+
+	_box_text = UiStyle.label("", 36, UiStyle.INK)
+	_box_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_box_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_box_text.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_box_text.add_theme_constant_override(&"line_spacing", 6)
+	_box_text.custom_minimum_size = Vector2(400, 0)
+	_box_row.add_child(_box_text)
+
+	_box_name = UiStyle.label("", 30, UiStyle.INK)
+	_box_name_tag = _make_tag(_box_name)
+	add_child(_box_name_tag)
+	_box_next = UiStyle.label("v", 28, UiStyle.GOLD_DARK)
+	_box_next.visible = false
+	add_child(_box_next)
+
+
+func _make_tag(label: Label) -> PanelContainer:
+	var tag := PanelContainer.new()
+	var tag_box: StyleBoxFlat = UiStyle.panel(UiStyle.GOLD, UiStyle.INK, 4)
+	tag_box.content_margin_top = 2
+	tag_box.content_margin_bottom = 2
+	tag_box.content_margin_left = 14
+	tag_box.content_margin_right = 14
+	tag.add_theme_stylebox_override(&"panel", tag_box)
+	tag.add_child(label)
+	tag.visible = false
+	return tag
 
 
 func _make_tail() -> Polygon2D:
@@ -271,3 +447,46 @@ func _make_tail() -> Polygon2D:
 		if p.size() == 3:
 			edge.points = PackedVector2Array([p[0] + Vector2(0, 2), p[2], p[1] + Vector2(0, 2)]))
 	return tail
+
+
+## Placeholder-portrait emote drawn in the corner (anger vein, "!", sweat
+## drop, blush, sparkles) so moods read before the real faces exist.
+## Drawn in portrait pixels (3 screen px each).
+class MoodBadge extends Control:
+	var mood: String = ""
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _px(x: float, y: float, w: float, h: float, c: Color) -> void:
+		draw_rect(Rect2(x * 3.0, y * 3.0, w * 3.0, h * 3.0), c)
+
+	func _draw() -> void:
+		var ink := Color("#181822")
+		match mood:
+			"angry":
+				var red := Color("#e5484d")
+				for r: Rect2 in [Rect2(50, 6, 2, 3), Rect2(56, 6, 2, 3), Rect2(50, 12, 2, 3), Rect2(56, 12, 2, 3), Rect2(52, 9, 4, 1), Rect2(52, 11, 4, 1)]:
+					_px(r.position.x - 1, r.position.y - 1, r.size.x + 2, r.size.y + 2, ink)
+				for r: Rect2 in [Rect2(50, 6, 2, 3), Rect2(56, 6, 2, 3), Rect2(50, 12, 2, 3), Rect2(56, 12, 2, 3), Rect2(52, 9, 4, 1), Rect2(52, 11, 4, 1)]:
+					_px(r.position.x, r.position.y, r.size.x, r.size.y, red)
+			"surprised":
+				_px(53, 3, 4, 10, ink)
+				_px(54, 4, 2, 8, Color("#ffd75e"))
+				_px(53, 14, 4, 4, ink)
+				_px(54, 15, 2, 2, Color("#ffd75e"))
+			"sad":
+				_px(53, 6, 3, 2, ink)
+				_px(52, 8, 5, 6, ink)
+				_px(53, 8, 3, 5, Color("#8fd3ff"))
+				_px(54, 6, 1, 2, Color("#8fd3ff"))
+			"embarrassed":
+				var pink := Color("#ff7aa8", 0.9)
+				for x: float in [20.0, 24.0, 38.0, 42.0]:
+					_px(x, 36, 2, 1, pink)
+					_px(x - 1, 37, 2, 1, pink)
+			"happy":
+				var gold := Color("#ffe38a")
+				for c: Vector2 in [Vector2(54, 8), Vector2(8, 14)]:
+					_px(c.x, c.y - 2, 1, 5, gold)
+					_px(c.x - 2, c.y, 5, 1, gold)
