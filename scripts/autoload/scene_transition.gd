@@ -103,5 +103,10 @@ func _place_player(spawn_id: StringName) -> void:
 			player.global_position = (node as Node2D).global_position
 			if player is CharacterBody2D:
 				(player as CharacterBody2D).velocity = Vector2.ZERO
+			if player.has_method(&"face"):
+				player.call(&"face", last_facing)
+			var camera: Camera2D = player.get_viewport().get_camera_2d()
+			if camera != null:
+				camera.reset_smoothing()
 			return
 	push_warning("SceneTransition: spawn point '%s' not found" % spawn_id)

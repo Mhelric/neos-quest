@@ -1,6 +1,7 @@
-extends Node2D
-## Developer test yard for the player controller (main scene until Arthur's
-## House exists). Paints a fenced grass yard and shows a debug readout.
+extends Level
+## Developer test yard for the player controller. Stands in for the
+## Blacksmith Yard until step 5: the doormat at the top leads back into
+## Arthur's House. Paints a fenced grass yard and shows a debug readout.
 
 @export var start_with_sword: bool = true
 @export var start_with_shield: bool = true
@@ -18,13 +19,17 @@ const BOULDER: Rect2 = Rect2(278, 266, 38, 38)
 
 
 func _ready() -> void:
-	GameState.new_game()
-	GameState.has_sword = start_with_sword
-	GameState.has_shield = start_with_shield
+	# Fresh state only when the sandbox is run directly (F6), not when Neo
+	# walks in from Arthur's House.
+	if SceneTransition.last_spawn_id == &"":
+		GameState.new_game()
+		GameState.has_sword = start_with_sword
+		GameState.has_shield = start_with_shield
 	_paint_ground()
 	_build_fence()
 	_add_boulder(Vector2(5.5 * TILE, 9 * TILE))
 	_add_boulder(Vector2(16.5 * TILE, 4 * TILE))
+	super._ready()
 
 
 func _process(_delta: float) -> void:

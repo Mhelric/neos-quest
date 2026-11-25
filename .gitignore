@@ -27,8 +27,9 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Claude Code local settings
+# Claude Code local settings and worktrees
 .claude/settings.local.json
+.claude/worktrees/
 
 # Art pipeline scratch (raw AI generations before cleanup)
 /art_raw/

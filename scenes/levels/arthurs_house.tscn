@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/arthurs_house.gd" id="1_level"]
+[ext_resource type="TileSet" path="res://resources/tilesets/arthurs_interior.tres" id="2_tiles"]
+[ext_resource type="Script" path="res://scripts/components/atlas_prop.gd" id="3_prop"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/arthurs_interior_props.png" id="4_props"]
+[ext_resource type="PackedScene" path="res://scenes/objects/equipment_chest.tscn" id="5_chest"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_player"]
+[ext_resource type="Script" path="res://scripts/components/door_trigger.gd" id="7_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(32, 12)
+
+[node name="ArthursHouse" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_level")
+room_rect = Rect2(-32, -32, 448, 320)
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.8, 0.76, 0.84, 1)
+
+[node name="Floor" type="TileMapLayer" parent="."]
+z_index = -10
+tile_set = ExtResource("2_tiles")
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = -9
+tile_set = ExtResource("2_tiles")
+
+[node name="ForgeLight" type="PointLight2D" parent="."]
+position = Vector2(48, 100)
+color = Color(1, 0.62, 0.3, 1)
+energy = 0.95
+texture_scale = 1.2
+
+[node name="Forge" type="StaticBody2D" parent="."]
+position = Vector2(48, 124)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(6, 6, 86, 90)
+base_size = Vector2(72, 26)
+
+[node name="Anvil" type="StaticBody2D" parent="."]
+position = Vector2(40, 204)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(100, 55, 39, 41)
+base_size = Vector2(30, 12)
+
+[node name="QuenchBarrel" type="StaticBody2D" parent="."]
+position = Vector2(90, 190)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(146, 60, 28, 36)
+base_size = Vector2(24, 12)
+
+[node name="WeaponRack" type="StaticBody2D" parent="."]
+position = Vector2(136, 96)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(182, 46, 58, 50)
+base_size = Vector2(54, 10)
+
+[node name="Bookshelf" type="StaticBody2D" parent="."]
+position = Vector2(192, 100)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(182, 120, 46, 64)
+base_size = Vector2(44, 14)
+
+[node name="Nightstand" type="StaticBody2D" parent="."]
+position = Vector2(262, 92)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(236, 148, 31, 36)
+base_size = Vector2(28, 12)
+
+[node name="Bed" type="StaticBody2D" parent="."]
+position = Vector2(340, 140)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(8, 114, 52, 70)
+base_size = Vector2(50, 64)
+
+[node name="BlueprintTable" type="StaticBody2D" parent="."]
+position = Vector2(320, 228)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(70, 125, 48, 59)
+base_size = Vector2(44, 20)
+
+[node name="StoolLeft" type="StaticBody2D" parent="."]
+position = Vector2(282, 222)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(126, 159, 20, 25)
+base_size = Vector2(16, 8)
+
+[node name="StoolRight" type="StaticBody2D" parent="."]
+position = Vector2(358, 222)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(152, 159, 20, 25)
+base_size = Vector2(16, 8)
+
+[node name="Rug" type="StaticBody2D" parent="."]
+position = Vector2(184, 216)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(8, 198, 92, 50)
+base_size = Vector2(0, 0)
+flat_on_floor = true
+
+[node name="Doormat" type="StaticBody2D" parent="."]
+position = Vector2(192, 256)
+script = ExtResource("3_prop")
+atlas = ExtResource("4_props")
+region = Rect2(278, 160, 42, 24)
+base_size = Vector2(0, 0)
+flat_on_floor = true
+
+[node name="EquipmentChest" parent="." instance=ExtResource("5_chest")]
+position = Vector2(262, 150)
+
+[node name="Player" parent="." instance=ExtResource("6_player")]
+position = Vector2(176, 176)
+
+[node name="start" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(176, 176)
+
+[node name="from_yard" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(192, 236)
+
+[node name="FrontDoor" type="Area2D" parent="."]
+position = Vector2(192, 280)
+script = ExtResource("7_door")
+target_scene = "res://scenes/levels/dev_sandbox.tscn"
+target_spawn = &"from_house"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FrontDoor"]
+shape = SubResource("RectangleShape2D_door")

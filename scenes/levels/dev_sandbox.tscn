@@ -4,6 +4,9 @@
 [ext_resource type="Texture2D" path="res://assets/tilesets/arthurs_yard_tileset_32x32.png" id="2_yard"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/objects/training_dummy.tscn" id="4_dummy"]
+[ext_resource type="Script" path="res://scripts/components/door_trigger.gd" id="5_door"]
+[ext_resource type="Script" path="res://scripts/components/atlas_prop.gd" id="6_prop"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/arthurs_interior_props.png" id="7_props"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_grass"]
 texture = ExtResource("2_yard")
@@ -22,9 +25,13 @@ texture_region_size = Vector2i(32, 32)
 tile_size = Vector2i(32, 32)
 sources/0 = SubResource("TileSetAtlasSource_grass")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(48, 12)
+
 [node name="DevSandbox" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_sandbox")
+room_rect = Rect2(0, 0, 704, 424)
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -10
@@ -34,10 +41,31 @@ tile_set = SubResource("TileSet_yard")
 position = Vector2(352, 224)
 
 [node name="TrainingDummy" parent="." instance=ExtResource("4_dummy")]
-position = Vector2(352, 150)
+position = Vector2(250, 170)
 
 [node name="TrainingDummy2" parent="." instance=ExtResource("4_dummy")]
 position = Vector2(460, 240)
+
+[node name="HouseDoormat" type="StaticBody2D" parent="."]
+position = Vector2(352, 48)
+script = ExtResource("6_prop")
+atlas = ExtResource("7_props")
+region = Rect2(278, 160, 42, 24)
+base_size = Vector2(0, 0)
+flat_on_floor = true
+
+[node name="HouseDoor" type="Area2D" parent="."]
+position = Vector2(352, 28)
+script = ExtResource("5_door")
+target_scene = "res://scenes/levels/arthurs_house.tscn"
+target_spawn = &"from_yard"
+arrive_facing = Vector2(0, -1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HouseDoor"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="from_house" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(352, 84)
 
 [node name="DebugLayer" type="CanvasLayer" parent="."]
 
