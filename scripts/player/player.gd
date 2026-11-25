@@ -470,10 +470,13 @@ func _apply_sockets() -> void:
 	var frame: int = body_sprite.frame
 
 	# Sheathed sword on the back.
-	var show_sheathed: bool = GameState.has_sword and weapon != null and state not in [State.SLASH, State.ROLL]
+	# Per-direction "visible" in the anchors JSON: the scabbard reads well on
+	# the cape (facing up) but pokes out as stray fragments from the front/side.
+	var back: Dictionary = _anchors["walk_back_socket"][dir]
+	var show_sheathed: bool = GameState.has_sword and weapon != null \
+		and state not in [State.SLASH, State.ROLL] and bool(back.get("visible", true))
 	sheathed_sprite.visible = show_sheathed
 	if show_sheathed:
-		var back: Dictionary = _anchors["walk_back_socket"][dir]
 		var dy: float = 0.0
 		if state == State.MOVE:
 			var bob: Array = back.get("body_dy", [])

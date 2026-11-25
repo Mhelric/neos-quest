@@ -30,7 +30,8 @@
         1,
         0,
         -1
-      ]
+      ],
+      "visible": false
     },
     "up": {
       "x": 32,
@@ -46,7 +47,8 @@
         1,
         0,
         -1
-      ]
+      ],
+      "visible": true
     },
     "right": {
       "x": 26,
@@ -62,7 +64,8 @@
         1,
         0,
         -1
-      ]
+      ],
+      "visible": false
     }
   },
   "swing_hand_socket": {
