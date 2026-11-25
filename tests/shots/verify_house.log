@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.217 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+PASS player in house
+PASS player on start marker
+PASS facing default down
+PASS starts with no sword/shield
+PASS floor painted
+PASS walls painted
+PASS wall collisions built
+PASS forge light texture
+camera limits -128 512 -52 308
+PASS camera centred on room
+PASS no slash without sword
+player y after walking into chest: 158.003173828125
+PASS chest base blocks Neo
+PASS [E] prompt shows near chest
+PASS chest opened
+PASS sword and shield granted
+PASS chest flag set
+PASS prompt hidden after opening
+north stop y = 104.004150390625
+PASS north wall stops Neo (rack/wall)
+west stop x = 9.0041561126709
+PASS west wall stops Neo
+south stop y = 255.995849609375
+PASS south wall stops Neo beside the door
+PASS still in house
+PASS door leads to the yard (sandbox)
+arrive (352.0, 84.0) now (352.0, 103.5)
+PASS placed on from_house
+PASS faces down after leaving
+PASS equipment kept in yard
+PASS yard doormat leads back into the house
+arrive (192.0, 236.0) now (192.0, 202.5001)
+PASS placed on from_yard
+PASS faces up after entering
+PASS chest stays open on return
+RESULT passed=28 failed=0
+ERROR: 15 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 30 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 315 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 25 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

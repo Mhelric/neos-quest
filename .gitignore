@@ -33,3 +33,6 @@ desktop.ini
 
 # Art pipeline scratch (raw AI generations before cleanup)
 /art_raw/
+
+# Test screenshots (tests/run_tests.sh)
+/tests/shots/*.png

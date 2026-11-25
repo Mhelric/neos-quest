@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.217 - Forward+ - Using Device #0: AMD - AMD Radeon(TM) Graphics
+
+  [hp] 8/8 t=3084
+PASS sandbox gives sword+shield
+PASS peapod full health
+PASS idle/wander when Neo is far
+PASS no spitting when far
+PASS aggro -> SCUTTLE
+distance after backing off: 74.9187927246094
+PASS backs off to mid-range
+PASS enters WINDUP
+PASS holds puffed-cheek frame (parry cue)
+PASS pea spawned
+PASS pea flies straight right (got (1.0, 0.0))
+  [hp] 7/8 t=7649
+PASS pea damages Neo (half heart)
+PASS damage is 1 half-heart
+PASS off-axis: eventually winds up
+line-up offset x=109.8 y=5.5
+PASS lined up on Neo's row/column before spitting
+PASS off-axis pea still straight (got (1.0, 0.0))
+  [hp] 6/8 t=11265
+  [hp] 8/8 t=13249
+  shield held t=13782
+PASS Neo holding shield
+block test: hp 8 -> 8 state 4 facing (-1.0, 0.0) pod (220.0291, 296.9002) neo (330.0, 300.0)
+PASS shield blocks the pea (no damage)
+PASS second pea spawned
+PASS parry reflects the pea
+PASS reflected pea is faster (1.8x)
+PASS reflected pea flies straight back (got (-1.0, 0.0))
+PASS Peapod stays planted while its pea returns
+PASS reflected pea stuns the Peapod
+PASS no damage on parry
+PASS sword hits Peapod
+health 3 -> 1
+PASS double damage while stunned
+PASS Peapod defeated
+PASS pixel dissolve shader on death
+PASS Peapod removed after death
+RESULT passed=29 failed=0

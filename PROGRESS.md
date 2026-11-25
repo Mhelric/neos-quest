@@ -128,6 +128,7 @@
     - Only stone and metal recoil Neo's sword (`State.RECOIL`, 0.14 s, pushes him back).
     - `HitSurface` (layer 8 Area2D) and `HitMaterials` are the pieces. `AtlasProp.hit_material` creates a surface automatically.
     - Materials are set on all house furniture, the walls (plaster north, wood on the other sides), the chest, the dummies, the sandbox boulders and the fences.
+- **Test suites are in the repo:** `tests/verify_*.gd`. Run them with `tests/run_tests.sh [suite] [headless]`; set `GODOT` to your console exe if needed. `tests/README.md` lists what each suite covers and how to write a new one. Screenshots and logs go to `tests/shots/` (git-ignored). Run the suites after each step.
 - **Living World Pack, step 4 (Breakables + drops) — PAUSED at the user's request, code written, NOT committed:**
   - Written:
     - `scripts/components/breakable.gd` (`Breakable` extends `AtlasProp`; `hits_to_break`, `broken_region`, `drop_table`, `break_apart()`, `broken` signal).
@@ -135,10 +136,13 @@
     - `data/drop_tables.json`.
     - `HitMaterials.play(..., amount_scale)`.
     - The sandbox now has 12 tall grass tufts (top right), 2 pots and 2 crates (top left; a crate takes 2 hits) and 2 bushes (bottom right).
-  - Test `verify_breakables.gd` (scratchpad), first run: breaking works.
+  - Test `tests/verify_breakables.gd`, first run: breaking works.
     - Passing: grass is cut in 1 hit and shows stubble, pots break and stop blocking, crates take 2 hits, bushes are cut, and nothing breaks twice.
-  - **Known bug to fix first:** drops never spawn. `Breakable.break_apart` calls `Pickup.drop_from_table.call_deferred(...)`, and a static function can't be reached as a Callable through the class name ("Invalid access to property 'drop_from_table' on GDScript").
-    - Fix: call it through an instance method, e.g. `_drop.call_deferred(scene, pos)` with `func _drop(...)` calling `Pickup.drop_from_table(...)`.
+  - **Known bug to fix first:** in the test run, drops never spawn ("Invalid access to property 'drop_from_table' on GDScript").
+    - Most likely cause: the test itself. `verify_breakables.gd` names `Pickup` and `Breakable` at compile time, so `pickup.gd` is compiled before the autoloads exist. That gives "Identifier not found: GameState" and leaves the `Pickup` class broken for the whole run. The same rule is in the notes below.
+    - Fix: in the test, use `load("res://scripts/components/pickup.gd")` / `breakable.gd` and check `c.get_script() == ...` instead of the class names.
+    - Then check in the real game (F6 the sandbox) that cutting grass drops Sols with no errors.
+    - If the game shows the same error, also change `Breakable.break_apart` to call an instance method through `call_deferred`, instead of the static `Pickup.drop_from_table.call_deferred(...)`.
     - Then rerun the test for the pickup, heal and expire checks, and rerun the regressions (run, hits, player, Peapod, Ari).
 - **Remaining Living World steps:**
   - **Step 5 — Tree sway, grass bending, footsteps:**
