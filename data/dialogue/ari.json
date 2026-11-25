@@ -186,6 +186,22 @@
       ]
     },
     {
+      "id": "house_sit_stool", "event_only": true, "once": true,
+      "lines": [
+        {"text": "Taking a break already? We barely walked across the room!", "mood": "angry"},
+        {"speaker": "neo", "text": "Just catching my breath.", "mood": "happy"},
+        {"text": "...Fine. Five seconds. I'll perch right here.", "mood": "embarrassed"}
+      ]
+    },
+    {
+      "id": "house_sit_bed", "event_only": true, "once": true,
+      "lines": [
+        {"text": "Don't tell me you're going back to sleep!", "mood": "surprised"},
+        {"speaker": "neo", "text": "Only if I need to patch up.", "mood": "neutral"},
+        {"text": "Well... okay. Hold E if you actually want to rest. I'll keep watch.", "mood": "embarrassed"}
+      ]
+    },
+    {
       "id": "chat_many_talks", "priority": 8, "once": true,
       "when": {"talks_min": 6},
       "lines": [
@@ -230,6 +246,10 @@
     ],
     "enter_blacksmith_yard": [
       {"text": "Fresh air! ...And Peapods.", "mood": "neutral"}
+    ],
+    "slept": [
+      {"text": "Finally awake! Come on, daylight's wasting!", "mood": "happy"},
+      {"text": "You talk in your sleep, by the way. ...Don't ask.", "mood": "embarrassed"}
     ]
   }
 }

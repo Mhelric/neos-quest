@@ -20,8 +20,11 @@ signal blocked(source_position: Vector2)
 signal parried(source_position: Vector2)
 signal hurt(damage: int)
 signal interacted(target: Node)
+signal sat_down(seat: Node)
+signal stood_up(seat: Node)
+signal slept(seat: Node)
 
-enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL }
+enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL, SIT, SLEEP }
 enum HitResult { IGNORED, HIT, BLOCKED, PARRIED }
 
 const ANIMATIONS_PATH: String = "res://data/neo_animations.json"
@@ -106,6 +109,16 @@ var _dash_left: float = 0.0
 var _dust_left: float = 0.0
 var _roll_boost: float = 1.0
 var _recoil_from: int = 0
+var _seat: Node = null
+var _pre_sit_pos: Vector2 = Vector2.ZERO
+var _sleep_hold: float = 0.0
+var _sleep_hold_armed: bool = false
+var _base_sprite_offset: Vector2 = Vector2.ZERO
+
+## Hold `interact` this long while seated on a bed to fall asleep.
+const SLEEP_HOLD_TIME: float = 0.6
+
+@onready var feet_collision: CollisionShape2D = $FeetCollision
 
 @onready var shadow_sprite: Sprite2D = $ShadowSprite
 @onready var back_socket: Node2D = $BackSocket
@@ -129,7 +142,8 @@ func _ready() -> void:
 
 	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(ANIMATIONS_PATH)
 	body_sprite.centered = true
-	body_sprite.offset = _cell_size / 2.0 - _pivot_foot
+	_base_sprite_offset = _cell_size / 2.0 - _pivot_foot
+	body_sprite.offset = _base_sprite_offset
 	body_sprite.frame_changed.connect(_apply_sockets)
 	body_sprite.animation_finished.connect(_on_body_animation_finished)
 
@@ -165,8 +179,13 @@ func _physics_process(delta: float) -> void:
 			_physics_hurt(delta)
 		State.RECOIL:
 			_physics_recoil(delta)
+		State.SIT:
+			_physics_sit(delta)
+		State.SLEEP:
+			velocity = Vector2.ZERO
 
-	move_and_slide()
+	if state != State.SIT and state != State.SLEEP:
+		move_and_slide()
 	_update_blink()
 
 
@@ -213,6 +232,47 @@ func apply_weapon(data: WeaponData) -> void:
 	sheathed_sprite.texture = weapon.sheathed_texture
 	slash_vfx.modulate = weapon.vfx_tint
 	_apply_sockets()
+
+
+## Sits Neo on a `Seat` (stool, chair, or bed). Any movement stands him up.
+func sit_on(seat: Node) -> void:
+	if seat == null or state == State.SIT or state == State.SLEEP:
+		return
+	_seat = seat
+	_pre_sit_pos = global_position
+	_sleep_hold = 0.0
+	_sleep_hold_armed = not Input.is_action_pressed(&"interact")
+	velocity = Vector2.ZERO
+	if feet_collision != null:
+		feet_collision.set_deferred(&"disabled", true)
+	if seat.has_method(&"sit_position"):
+		global_position = seat.call(&"sit_position")
+	var sf: Variant = seat.get(&"sit_facing")
+	if sf is Vector2 and (sf as Vector2) != Vector2.ZERO:
+		face(sf as Vector2)
+	if seat.has_method(&"set_occupant"):
+		seat.call(&"set_occupant", self)
+	_change_state(State.SIT)
+	sat_down.emit(seat)
+
+
+func stand_up() -> void:
+	if state != State.SIT and state != State.SLEEP:
+		return
+	var prev_seat: Node = _seat
+	_seat = null
+	_sleep_hold = 0.0
+	global_position = _pre_sit_pos
+	if feet_collision != null:
+		feet_collision.set_deferred(&"disabled", false)
+	if prev_seat != null and is_instance_valid(prev_seat) and prev_seat.has_method(&"set_occupant"):
+		prev_seat.call(&"set_occupant", null)
+	_change_state(State.IDLE)
+	stood_up.emit(prev_seat)
+
+
+func current_seat() -> Node:
+	return _seat
 
 
 ## Turns Neo to face a direction (cardinalised). Used by cutscenes and spawns.
@@ -262,6 +322,14 @@ func _enter_state(s: State) -> void:
 			velocity = -facing * recoil_push
 			_combo_step = 0
 			_combo_queued = false
+		State.SIT:
+			velocity = Vector2.ZERO
+			body_sprite.offset = _base_sprite_offset + Vector2(0, 4.0)
+			z_index = 1
+		State.SLEEP:
+			velocity = Vector2.ZERO
+			body_sprite.offset = _base_sprite_offset + Vector2(0, 6.0)
+			z_index = 1
 	_play_state_animation(true)
 	if s == State.RECOIL:
 		# The arm swings back the way it came.
@@ -276,6 +344,9 @@ func _exit_state(s: State) -> void:
 			_roll_cooldown_left = roll_cooldown
 		State.HURT:
 			body_sprite.self_modulate = Color.WHITE
+		State.SIT, State.SLEEP:
+			body_sprite.offset = _base_sprite_offset
+			z_index = 0
 
 
 func _physics_free_move(delta: float) -> void:
@@ -352,6 +423,52 @@ func _physics_hurt(delta: float) -> void:
 		_change_state(State.IDLE)
 
 
+func _physics_sit(delta: float) -> void:
+	velocity = Vector2.ZERO
+	if _dialogue_blocks():
+		_sleep_hold = 0.0
+		return
+	if _input_dir != Vector2.ZERO or _just_pressed(&"roll") or _just_pressed(&"attack"):
+		stand_up()
+		return
+	var is_bed: bool = _seat != null and is_instance_valid(_seat) and int(_seat.get(&"kind")) == Seat.Kind.BED
+	if not is_bed:
+		return
+	if not _sleep_hold_armed:
+		if not _pressed(&"interact"):
+			_sleep_hold_armed = true
+		return
+	if _pressed(&"interact"):
+		_sleep_hold += delta
+		if _sleep_hold >= SLEEP_HOLD_TIME:
+			_start_sleep()
+	else:
+		_sleep_hold = 0.0
+
+
+func _start_sleep() -> void:
+	var bed: Node = _seat
+	_sleep_hold = 0.0
+	input_enabled = false
+	_change_state(State.SLEEP)
+	_do_sleep(bed)
+
+
+func _do_sleep(bed: Node) -> void:
+	await SceneTransition.fade_out()
+	GameState.heal_full()
+	# Hook for future save & morning day/night clock advancement.
+	slept.emit(bed)
+	if bed != null and is_instance_valid(bed) and bed.has_signal(&"slept"):
+		bed.emit_signal(&"slept", self)
+	await get_tree().create_timer(0.18).timeout
+	await SceneTransition.fade_in()
+	await get_tree().create_timer(0.12).timeout
+	input_enabled = true
+	if state == State.SLEEP:
+		stand_up()
+
+
 func _try_start_action() -> bool:
 	if _just_pressed(&"roll") and _roll_cooldown_left <= 0.0:
 		_change_state(State.ROLL)
@@ -390,7 +507,7 @@ func _on_body_animation_finished() -> void:
 
 func _update_run(delta: float) -> void:
 	var was: bool = is_running
-	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL]
+	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL, State.SIT, State.SLEEP]
 	if blocked:
 		_run_toggled = false
 	elif Settings.run_mode == Settings.RunMode.TOGGLE and _just_pressed(&"run"):
@@ -502,14 +619,17 @@ func _try_interact() -> bool:
 	candidates.append_array(interact_area.get_overlapping_areas())
 	candidates.append_array(interact_area.get_overlapping_bodies())
 	var best: Node = null
+	var best_priority: int = -1
 	var best_dist: float = INF
 	for candidate: Node in candidates:
 		var target: Node = _hit_target(candidate, &"interact")
 		if target == null:
 			continue
+		var priority: int = 1 if target is Seat else 2
 		var dist: float = global_position.distance_squared_to((candidate as Node2D).global_position)
-		if dist < best_dist:
+		if priority > best_priority or (priority == best_priority and dist < best_dist):
 			best = target
+			best_priority = priority
 			best_dist = dist
 	if best == null:
 		best = _nearest_companion()
@@ -580,6 +700,11 @@ func _state_animation_base() -> StringName:
 			return &"block"
 		State.SHIELD_PARRY:
 			return &"parry"
+		State.SIT:
+			var sit_anim := StringName("sit_%s" % _dir_name())
+			return &"sit" if body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(sit_anim) else &"idle"
+		State.SLEEP:
+			return &"sleep" if body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sleep_down") else &"idle"
 		State.HURT:
 			return &"idle"
 	return &"idle"

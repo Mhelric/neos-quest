@@ -50,7 +50,9 @@ func _ready() -> void:
 	_setup_forge_light()
 	if Engine.is_editor_hint():
 		return
+	_setup_forge_fire()
 	_build_wall_collisions()
+	_setup_seats()
 	super._ready()
 
 
@@ -154,3 +156,29 @@ func _setup_forge_light() -> void:
 	tex.width = 256
 	tex.height = 256
 	_forge_light.texture = tex
+
+
+func _setup_forge_fire() -> void:
+	var forge: Node2D = get_node_or_null(^"Forge") as Node2D
+	if forge == null or forge.get_node_or_null(^"ForgeFire") != null:
+		return
+	# Center of the stone firebox opening relative to Forge's foot origin.
+	FireEffect.make(forge, "ForgeFire", Vector2(-11.0, -22.0), Vector2(26.0, 20.0), _forge_light, 0.95)
+
+
+func _setup_seats() -> void:
+	var stool_l: Node2D = get_node_or_null(^"StoolLeft") as Node2D
+	if stool_l != null:
+		Seat.make(stool_l, "StoolLeftSeat", Vector2.ZERO, Seat.Kind.CHAIR,
+			Vector2(0, -10), Vector2.RIGHT, Vector2(36, 32), Vector2(0, -10),
+			"house_sit_stool", Vector2(38, -22))
+	var stool_r: Node2D = get_node_or_null(^"StoolRight") as Node2D
+	if stool_r != null:
+		Seat.make(stool_r, "StoolRightSeat", Vector2.ZERO, Seat.Kind.CHAIR,
+			Vector2(0, -10), Vector2.LEFT, Vector2(36, 32), Vector2(0, -10),
+			"house_sit_stool", Vector2(-38, -22))
+	var bed: Node2D = get_node_or_null(^"Bed") as Node2D
+	if bed != null:
+		Seat.make(bed, "BedSeat", Vector2.ZERO, Seat.Kind.BED,
+			Vector2(-12, -26), Vector2.LEFT, Vector2(68, 80), Vector2(0, -34),
+			"house_sit_bed", Vector2(18, 4))

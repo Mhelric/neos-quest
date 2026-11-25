@@ -186,15 +186,17 @@ func _set_mood(mood: String) -> void:
 		_:
 			_mood_anim = ""
 	_play(_mood_anim if _mood_anim != "" else "idle", true)
-	var t: Tween = create_tween()
 	if mood == "happy":
+		var t: Tween = create_tween()
 		t.tween_property(self, "_hop", 6.0, 0.1)
 		t.tween_property(self, "_hop", 0.0, 0.18)
 	elif mood == "embarrassed":
+		var t: Tween = create_tween()
 		t.tween_property(sprite, "rotation", 0.12, 0.08)
 		t.tween_property(sprite, "rotation", -0.12, 0.12)
 		t.tween_property(sprite, "rotation", 0.0, 0.08)
 	elif mood == "sad":
+		var t: Tween = create_tween()
 		t.tween_property(self, "_hop", -3.0, 0.25)
 		t.tween_property(self, "_hop", 0.0, 0.4)
 
@@ -242,8 +244,13 @@ func _fly(delta: float) -> void:
 	global_position += to.normalized() * step
 
 
-## Over the shoulder away from Neo's facing, slightly behind him.
+## Over the shoulder away from Neo's facing, slightly behind him (or perched
+## on the table/bed while Neo is seated).
 func _follow_target() -> Vector2:
+	if is_instance_valid(_player) and (_player.state == Player.State.SIT or _player.state == Player.State.SLEEP):
+		var seat: Node = _player.current_seat()
+		if seat != null and is_instance_valid(seat) and seat.has_method(&"ari_perch_position"):
+			return seat.call(&"ari_perch_position")
 	var offset: Vector2
 	match _player.facing:
 		Vector2.UP:
@@ -311,6 +318,31 @@ func _bind_player() -> void:
 	_player.parried.connect(func(_s: Vector2) -> void:
 		_bark_left = 0.0
 		_try_bark(&"parry", 0.8))
+	_player.sat_down.connect(_on_player_sat)
+	_player.slept.connect(_on_player_slept)
+
+
+func _on_player_sat(seat: Node) -> void:
+	if mode != Mode.FOLLOW or Dialogue.is_talking() or seat == null:
+		return
+	var talk_name: String = String(seat.get(&"react_talk_id"))
+	if talk_name == "":
+		return
+	var flag := StringName("dlg_ari_%s" % talk_name)
+	if GameState.has_flag(flag):
+		return
+	var lines: Array = book.get_talk(talk_name)
+	if lines.is_empty():
+		return
+	GameState.set_flag(flag)
+	Dialogue.talk(self, lines, SPEAKER_ID)
+
+
+func _on_player_slept(_seat: Node) -> void:
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if is_inside_tree() and mode == Mode.FOLLOW:
+			_bark_left = 0.0
+			_try_bark(&"slept", 1.0))
 
 
 func _on_scene_ready(_spawn: StringName) -> void:
