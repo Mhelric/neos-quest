@@ -35,4 +35,5 @@ desktop.ini
 /art_raw/
 
 # Test screenshots (tests/run_tests.sh)
-/tests/shots/*.png
+/tests/shots/*
+!/tests/shots/.gdignore
