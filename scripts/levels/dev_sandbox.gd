@@ -9,6 +9,11 @@ extends Level
 
 const TILE: int = 32
 const PROPS: Texture2D = preload("res://assets/tilesets/arthurs_yard_props.png")
+const ANIM_OAK_TREE: Texture2D = preload("res://assets/tilesets/animated/oak_tree_sway_4f.png")
+const ANIM_PINE_SAPLING: Texture2D = preload("res://assets/tilesets/animated/pine_sapling_sway_4f.png")
+const ANIM_TALL_GRASS: Texture2D = preload("res://assets/tilesets/animated/tall_grass_sway_4f.png")
+const ANIM_BUSH: Texture2D = preload("res://assets/tilesets/animated/berry_bush_sway_4f.png")
+const ANIM_WILDFLOWERS: Texture2D = preload("res://assets/tilesets/animated/wildflowers_sway_4f.png")
 const FENCE_H: Rect2 = Rect2(8, 277, 56, 27)
 const FENCE_V: Rect2 = Rect2(156, 258, 15, 46)
 const BOULDER: Rect2 = Rect2(278, 266, 38, 38)
@@ -125,6 +130,9 @@ func _add_breakables() -> void:
 		for gx: int in 4:
 			var pos := Vector2(592 + gx * 24 + (gy % 2) * 12, 180 + gy * 20)
 			var g: Breakable = Breakable.make(self, "TallGrass", PROPS, TALL_GRASS, TALL_GRASS_CUT, &"grass", pos, Vector2.ZERO, 1, &"grass")
+			g.anim_sheet = ANIM_TALL_GRASS
+			g.anim_cols = 4
+			g.anim_fps = 4.4
 			g.sway = true
 			g.sway_amount = 1.1
 			g.bend_on_touch = true
@@ -134,28 +142,34 @@ func _add_breakables() -> void:
 		Breakable.make(self, "Crate", PROPS, CRATE, CRATE_BROKEN, &"wood", pos, Vector2(26, 12), 2, &"crate")
 	for pos: Vector2 in [Vector2(628, 380), Vector2(662, 362)]:
 		var b: Breakable = Breakable.make(self, "Bush", PROPS, BUSH, BUSH_CUT, &"foliage", pos, Vector2(30, 12), 1, &"bush")
+		b.anim_sheet = ANIM_BUSH
+		b.anim_cols = 4
+		b.anim_fps = 3.8
 		b.sway = true
 		b.sway_amount = 1.0
 
 
-## Swaying trees and bendable wildflowers to make the yard feel alive.
+## Frame-animated trees and bendable wildflowers to make the yard feel alive.
 func _add_foliage() -> void:
-	_make_sway_prop("OakTree", OAK_TREE, Vector2(164, 122), Vector2(30, 14), &"wood", 1.8, false)
-	_make_sway_prop("PineSapling", PINE_SAPLING, Vector2(486, 98), Vector2(18, 10), &"foliage", 1.5, false)
-	_make_sway_prop("PineSapling2", PINE_SAPLING, Vector2(54, 260), Vector2(18, 10), &"foliage", 1.5, false)
+	_make_sway_prop("OakTree", OAK_TREE, Vector2(164, 122), Vector2(30, 14), &"wood", 1.8, false, ANIM_OAK_TREE, 3.6)
+	_make_sway_prop("PineSapling", PINE_SAPLING, Vector2(486, 98), Vector2(18, 10), &"foliage", 1.5, false, ANIM_PINE_SAPLING, 4.0)
+	_make_sway_prop("PineSapling2", PINE_SAPLING, Vector2(54, 260), Vector2(18, 10), &"foliage", 1.5, false, ANIM_PINE_SAPLING, 4.0)
 	for i: int in 4:
 		var pos: Vector2 = [Vector2(296, 118), Vector2(414, 120), Vector2(308, 316), Vector2(448, 340)][i]
-		_make_sway_prop("Wildflowers%d" % (i + 1), WILDFLOWERS, pos, Vector2.ZERO, &"", 1.0, true)
+		_make_sway_prop("Wildflowers%d" % (i + 1), WILDFLOWERS, pos, Vector2.ZERO, &"", 1.0, true, ANIM_WILDFLOWERS, 4.6)
 
 
 func _make_sway_prop(node_name: String, region: Rect2, pos: Vector2, base: Vector2,
-		mat: StringName, amount: float, bendable: bool) -> AtlasProp:
+		mat: StringName, amount: float, bendable: bool, sheet: Texture2D = null, fps: float = 4.0) -> AtlasProp:
 	var p := AtlasProp.new()
 	p.name = node_name
 	p.atlas = PROPS
 	p.region = region
 	p.base_size = base
 	p.hit_material = mat
+	p.anim_sheet = sheet
+	p.anim_cols = 4
+	p.anim_fps = fps
 	p.sway = true
 	p.sway_amount = amount
 	p.bend_on_touch = bendable

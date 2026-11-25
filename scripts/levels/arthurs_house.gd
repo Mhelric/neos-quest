@@ -32,6 +32,7 @@ const VOID: Vector2i = Vector2i(10, 3)
 
 ## One entry per 64 px wall bay, west to east.
 const WALL_BAYS: Array[Vector2i] = [WALL_PLAIN, WALL_WINDOW, WALL_VARIANT, WALL_PLAIN, WALL_VARIANT, WALL_WINDOW]
+const FORGE_FIRE_SHEET: Texture2D = preload("res://assets/vfx/forge_fire_6f.png")
 
 @export var forge_flicker: bool = true
 
@@ -158,7 +159,7 @@ func _setup_forge_fire() -> void:
 	if forge == null or forge.get_node_or_null(^"ForgeFire") != null:
 		return
 	# Inside the stone firebox arch above the logs (covers the static painted flame).
-	FireEffect.make(forge, "ForgeFire", Vector2(-11.0, -25.0), Vector2(24.0, 17.0), _forge_light, 0.95, true)
+	FireEffect.make(forge, "ForgeFire", Vector2(-11.0, -25.0), Vector2(24.0, 17.0), _forge_light, 0.95, true, FORGE_FIRE_SHEET, 6)
 
 
 func _setup_seats() -> void:

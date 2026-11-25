@@ -38,7 +38,8 @@ func run() -> void:
 	var light = current_scene.get_node_or_null("ForgeLight")
 	var fire = forge.get_node_or_null("ForgeFire") if forge != null else null
 	check(fire != null, "ForgeFire FireEffect mounted on Forge")
-	check(fire.get_flame() != null and fire.get_flame().material is ShaderMaterial, "ForgeFire uses forge_fire shader material")
+	check(fire.get_flame() != null and (fire.get_flame() is AnimatedSprite2D or fire.get_flame().material is ShaderMaterial),
+		"ForgeFire renders animated pixel flame sprite or shader")
 	check(fire.get_embers() != null and fire.get_embers().emitting, "ForgeFire emits rising ember particles")
 	check(fire.sync_light == light, "ForgeFire synced to ForgeLight")
 

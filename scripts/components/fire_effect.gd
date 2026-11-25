@@ -22,7 +22,8 @@ var _intensity: float = 1.0
 
 
 static func make(parent: Node, node_name: String, pos: Vector2, size: Vector2 = Vector2(24, 17),
-		light: PointLight2D = null, base_energy: float = 0.95, backdrop: bool = false) -> FireEffect:
+		light: PointLight2D = null, base_energy: float = 0.95, backdrop: bool = false,
+		sheet: Texture2D = null, cols: int = 6) -> FireEffect:
 	var f := FireEffect.new()
 	f.name = node_name
 	f.position = pos
@@ -30,6 +31,8 @@ static func make(parent: Node, node_name: String, pos: Vector2, size: Vector2 = 
 	f.sync_light = light
 	f.base_light_energy = base_energy
 	f.firebox_backdrop = backdrop
+	f.custom_sheet = sheet
+	f.custom_cols = cols
 	parent.add_child(f, true)
 	return f
 
@@ -63,6 +66,12 @@ func get_embers() -> CPUParticles2D:
 
 func _build_flame() -> void:
 	if custom_sheet != null:
+		if firebox_backdrop:
+			var bg := Sprite2D.new()
+			bg.name = "FireboxBackdrop"
+			bg.texture = _firebox_arch_tex(Vector2i(int(flame_size.x), int(flame_size.y)))
+			bg.centered = true
+			add_child(bg)
 		var a := AnimatedSprite2D.new()
 		a.name = "FlameSprite"
 		var frames := SpriteFrames.new()
@@ -130,4 +139,21 @@ func _build_embers() -> void:
 static func _pixel_tex() -> Texture2D:
 	var img := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
 	img.set_pixel(0, 0, Color.WHITE)
+	return ImageTexture.create_from_image(img)
+
+
+static func _firebox_arch_tex(sz: Vector2i) -> Texture2D:
+	var w: int = maxi(4, sz.x)
+	var h: int = maxi(4, sz.y)
+	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	var dark := Color("#1c1414", 0.96)
+	var ember_base := Color("#3d1c16", 0.96)
+	for y: int in h:
+		var ny: float = float(y) / float(h - 1)
+		for x: int in w:
+			var nx: float = (float(x) / float(w - 1)) * 2.0 - 1.0
+			# Rounded arch top covering the static painted flame cleanly.
+			var arch_y: float = 0.0 if absf(nx) < 0.72 else pow((absf(nx) - 0.72) / 0.28, 2.0) * 0.45
+			if ny >= arch_y:
+				img.set_pixel(x, y, ember_base if ny > 0.78 else dark)
 	return ImageTexture.create_from_image(img)

@@ -50,10 +50,26 @@ extends StaticBody2D
 				_setup_touch_sensor()
 			set_process(false)  # wakes up when Neo touches it
 
+## Optional frame-by-frame animated sprite strip (replaces vertex-shear sway
+## on trees, bushes, tall grass, and wildflowers with natural pixel animation).
+@export var anim_sheet: Texture2D:
+	set(value):
+		anim_sheet = value
+		_rebuild()
+@export var anim_cols: int = 4:
+	set(value):
+		anim_cols = maxi(1, value)
+		_rebuild()
+@export var anim_fps: float = 4.5:
+	set(value):
+		anim_fps = maxf(0.1, value)
+		_rebuild()
+
 const SWAY_SHADER: Shader = preload("res://resources/shaders/wind_sway.gdshader")
 const RUSTLE_COLORS: Array = [Color("#74bd4b"), Color("#4b9436"), Color("#a6d964")]
 
 var _sprite: Sprite2D
+var _anim_sprite: AnimatedSprite2D
 var _shape: CollisionShape2D
 var hit_surface: HitSurface
 var _sway_mat: ShaderMaterial
@@ -73,7 +89,7 @@ func _ready() -> void:
 	if not Engine.is_editor_hint() and hit_material != &"" and not flat_on_floor:
 		var inset: float = 2.0
 		var r := Rect2(-region.size.x / 2.0 + inset, -region.size.y + inset, region.size.x - inset * 2.0, region.size.y - inset * 2.0)
-		hit_surface = HitSurface.make(self, r, hit_material, _sprite)
+		hit_surface = HitSurface.make(self, r, hit_material, get_sprite())
 	_apply_sway_shader()
 	if not Engine.is_editor_hint() and bend_on_touch:
 		_setup_touch_sensor()
@@ -141,6 +157,7 @@ func get_bend() -> float:
 func disable_foliage_motion() -> void:
 	sway = false
 	bend_on_touch = false
+	anim_sheet = null
 	_bend_current = 0.0
 	_bend_target = 0.0
 	set_process(false)
@@ -149,14 +166,20 @@ func disable_foliage_motion() -> void:
 		_touch_area = null
 	if _sprite != null:
 		_sprite.material = null
+		_sprite.visible = true
+	if _anim_sprite != null:
+		_anim_sprite.queue_free()
+		_anim_sprite = null
 	_sway_mat = null
 
 
 func _apply_sway_shader() -> void:
-	if _sprite == null:
+	var target: CanvasItem = _anim_sprite if _anim_sprite != null else _sprite
+	if target == null:
 		return
-	if not sway and not bend_on_touch:
-		_sprite.material = null
+	var use_shader: bool = (sway and _anim_sprite == null) or bend_on_touch
+	if not use_shader:
+		target.material = null
 		_sway_mat = null
 		return
 	if _sway_mat == null:
@@ -164,10 +187,10 @@ func _apply_sway_shader() -> void:
 		_sway_mat.shader = SWAY_SHADER
 		_sway_mat.set_shader_parameter(&"phase", randf() * TAU)
 	_sway_mat.set_shader_parameter(&"sprite_height", maxf(region.size.y, 1.0))
-	_sway_mat.set_shader_parameter(&"sway_amount", sway_amount if sway else 0.0)
+	_sway_mat.set_shader_parameter(&"sway_amount", sway_amount if (sway and _anim_sprite == null) else 0.0)
 	_sway_mat.set_shader_parameter(&"sway_speed", sway_speed)
 	_sway_mat.set_shader_parameter(&"bend", _bend_current)
-	_sprite.material = _sway_mat
+	target.material = _sway_mat
 
 
 func _setup_touch_sensor() -> void:
@@ -189,9 +212,9 @@ func _setup_touch_sensor() -> void:
 	add_child(_touch_area, false, Node.INTERNAL_MODE_BACK)
 
 
-## The prop's sprite (for effects that need to move or tint it).
-func get_sprite() -> Sprite2D:
-	return _sprite
+## The prop's visual sprite (AnimatedSprite2D when animated, Sprite2D otherwise).
+func get_sprite() -> CanvasItem:
+	return _anim_sprite if _anim_sprite != null else _sprite
 
 
 func _rebuild() -> void:
@@ -211,6 +234,31 @@ func _rebuild() -> void:
 	_sprite.texture = tex
 	_sprite.centered = false
 	_sprite.offset = Vector2(-region.size.x / 2.0, -region.size.y)
+	if anim_sheet != null and not Engine.is_editor_hint():
+		if _anim_sprite == null:
+			_anim_sprite = AnimatedSprite2D.new()
+			_anim_sprite.name = "AnimSprite"
+			add_child(_anim_sprite, false, Node.INTERNAL_MODE_FRONT)
+		var cw: int = int(anim_sheet.get_width() / maxi(1, anim_cols))
+		var ch: int = anim_sheet.get_height()
+		var sf := SpriteFrames.new()
+		sf.remove_animation(&"default")
+		SpriteSheetLoader.add_grid_animation(sf, &"sway", anim_sheet, Vector2i(cw, ch), anim_cols, 0, anim_fps, true)
+		_anim_sprite.sprite_frames = sf
+		_anim_sprite.centered = false
+		_anim_sprite.offset = Vector2(-cw / 2.0, -ch)
+		_anim_sprite.play(&"sway")
+		_anim_sprite.frame = randi() % maxi(1, anim_cols)
+		_anim_sprite.visible = true
+		_sprite.visible = false
+	else:
+		if _anim_sprite != null:
+			_anim_sprite.queue_free()
+			_anim_sprite = null
+		_sprite.visible = true
+	_apply_sway_shader()
+	if hit_surface != null:
+		hit_surface.visual = get_sprite()
 	z_index = -5 if flat_on_floor else 0
 	var solid: bool = base_size.x > 0.0 and base_size.y > 0.0 and not flat_on_floor
 	_shape.disabled = not solid

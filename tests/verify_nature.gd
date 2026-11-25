@@ -62,10 +62,20 @@ func run() -> void:
 	var pine2 = current_scene.get_node_or_null("PineSapling2")
 	var wf1 = current_scene.get_node_or_null("Wildflowers1")
 	check(oak != null and pine1 != null and pine2 != null and wf1 != null, "oak, pines and wildflowers added to sandbox")
-	var m_oak: ShaderMaterial = oak.get_sprite().material as ShaderMaterial
-	var m_pine: ShaderMaterial = pine1.get_sprite().material as ShaderMaterial
-	check(m_oak != null and m_pine != null, "trees use wind_sway shader material")
-	check(m_oak.get_shader_parameter(&"phase") != m_pine.get_shader_parameter(&"phase"), "trees have distinct random sway phases")
+	var s_oak: CanvasItem = oak.get_sprite()
+	var s_pine: CanvasItem = pine1.get_sprite()
+	var uses_anim: bool = s_oak is AnimatedSprite2D and s_pine is AnimatedSprite2D
+	var uses_shader: bool = s_oak.material is ShaderMaterial and s_pine.material is ShaderMaterial
+	check(uses_anim or uses_shader, "trees use frame-animated sway or wind_sway shader")
+	if uses_anim:
+		var a_oak := s_oak as AnimatedSprite2D
+		var a_pine := s_pine as AnimatedSprite2D
+		check(a_oak.is_playing() and a_pine.is_playing() and a_oak.sprite_frames.get_frame_count(&"sway") >= 4,
+			"trees play multi-frame pixel-art wind sway animations")
+	else:
+		var m_oak := s_oak.material as ShaderMaterial
+		var m_pine := s_pine.material as ShaderMaterial
+		check(m_oak.get_shader_parameter(&"phase") != m_pine.get_shader_parameter(&"phase"), "trees have distinct random sway phases")
 	check(not oak._shape.disabled and wf1._shape.disabled, "oak blocks movement while wildflowers are walk-through")
 
 	# 2. Walking through tall grass bends it away from Neo and spawns rustle particles.
