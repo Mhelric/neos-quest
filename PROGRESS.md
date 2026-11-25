@@ -41,16 +41,25 @@
     - Sockets follow `neo_socket_anchors.json` per frame. Left is mirrored.
     - The hit conventions are in `CLAUDE.md`.
   - `scenes/objects/training_dummy.tscn` (`TrainingDummy`) wobbles and flashes on hit. It can be reused in the yard.
-  - `scenes/levels/dev_sandbox.tscn` is the **temporary main scene** (F5). It is a fenced grass yard with 2 dummies, a debug readout, and F1 to simulate a hit from the front.
+  - `scenes/levels/dev_sandbox.tscn` is a fenced grass yard with 2 dummies, a debug readout, and F1 to simulate a hit from the front. Since step 3 it stands in for the Blacksmith Yard (see below).
   - All tuning values (`move_speed` 140, `roll_speed` 260, `parry_window` 0.18, etc.) are `@export`s on `Player`.
 
+- **Phase 1, step 3 (Arthur's House) — DONE** (28 headless checks pass; screenshots checked):
+  - `scenes/levels/arthurs_house.tscn` + `scripts/levels/arthurs_house.gd` is the **main scene** (F5). The room is 12×8 tiles, with rows 0–1 as the north wall. The layout follows `art_raw/previews/arthurs_interior_mockup_v2.png`.
+  - Floor and walls are two `TileMapLayer`s using `resources/tilesets/arthurs_interior.tres`. They're painted from code (`@tool`, so they show in the editor) **only while the layer is empty**. Hand-painted tiles saved in the editor win. Wall collisions are built at runtime, with a 32 px door gap in the south wall.
+  - The forge `PointLight2D` (radial gradient made in code, flickers) sits under a `CanvasModulate` dim.
+  - New reusable pieces:
+    - `AtlasProp` (`scripts/components/atlas_prop.gd`, `@tool`): a StaticBody2D whose origin is the prop's foot. Set `atlas` + `region` (from the manifest), `base_size` for collision, and `flat_on_floor` for rugs and mats.
+    - `DoorTrigger` (`scripts/components/door_trigger.gd`): an Area2D with `target_scene`, `target_spawn` and `arrive_facing`.
+    - `EquipmentChest` (`scenes/objects/equipment_chest.tscn`): shows an `[E]` prompt when Neo is near. `interact()` grants `has_sword` + `has_shield`, sets `&"arthurs_house_chest_opened"` and pops the reward icons. It stays open when Neo comes back.
+    - `Level` (`scripts/levels/level.gd`): the base for every level. It puts Neo on the `start` marker when the level is run directly and fits the camera to `room_rect`. Rooms smaller than the screen are centred with a still camera; bigger areas scroll and stop at their edges.
+  - `SceneTransition` now also applies `facing` and snaps the camera (no smoothing slide) when it places Neo.
+  - The front door leads to `dev_sandbox.tscn` (`from_house`). The sandbox has a doormat at the top that leads back (`from_yard`). The sandbox only resets `GameState` when it's run directly (F6), not when Neo walks in.
+- **Neo block & side-walk redraw (Antigravity) applied:** `block`/`parry` in `data/neo_animations.json` use `neo_block_64x64.png` again (col 0 = guard, col 1 = parry thrust). Checked in game in all 4 directions: no gaps around the shield, and the side-walk torso is locked with no hip sway.
+
 ## Current active file & exact next task
-- **Code track (Claude Code) — Phase 1, step 3 (Arthur's House):**
-  - `scenes/levels/arthurs_house.tscn` uses the interior `TileMapLayer`s (floor + walls/borders from `arthurs_interior_tileset_32x32.png`), the prop sprites with collisions, and a forge `PointLight2D`.
-  - The **Equipment Chest** (`scenes/objects/equipment_chest.tscn`, layer 8 `interact()`) grants `has_sword` + `has_shield` and sets the flag `&"arthurs_house_chest_opened"`.
-  - The front-door trigger calls `SceneTransition.change_scene("res://scenes/levels/blacksmith_yard.tscn", &"from_house")`.
-  - Then make `arthurs_house.tscn` the main scene instead of `dev_sandbox.tscn`.
-  - After that: `scenes/levels/blacksmith_yard.tscn` and `scenes/enemies/peapod.tscn`.
+- **Code track (Claude Code) — Phase 1, step 4 (Peapod enemy):** `scenes/enemies/peapod.tscn` + `scripts/enemies/peapod.gd`, using the Peapod sheets. It scuttles, spits peas (layer 7 → `receive_hit`; a parried pea reflects in Starlight blue) and is stunned and hurt via `take_hit`.
+- Then **step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`). Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
 
 - **Walk sheet gap repair:** the magenta-removal pass had left see-through holes and slits in Neo's torso and hips. Down row: lines through the arms. Right row: a gap between the cape and the body that changed every frame. They were filled with the darkest neighbouring colour. The tool is `art_raw/scripts/repair_neo_walk.py`; it only works on rows y 32–49, so hair notches and real gaps between the legs are kept. Up to 24 px per frame were filled.
 - **Art track (Antigravity) — Neo Block & Side-Walk Redraw — DONE:**
@@ -59,15 +68,14 @@
 - Added `art_raw/.gdignore`, so Godot no longer imports the raw art folder.
 
 ## Known bugs / pending tests
-- **Shield pose ready to re-enable in JSON.** `neo_block_64x64.png` has been redrawn (closed silhouette, shield arm aligned to `block_shield_socket`, head/torso locked to idle frame 0, feet at `y = 61`, `0` repair fills). `data/neo_animations.json` still points `block`/`parry` at `neo_idle_64x64.png` frame 0; code track can now point `block` (col 0) and `parry` (col 1) back at `neo_block_64x64.png` and verify in-game.
 - **Art track (optional): shield-walk animation.** Neo can't walk with the shield up (`shield_move_speed = 0`), because there is no shield-walk sheet and he looked like he was gliding. If one is made (`neo_shield_walk_64x64.png`, 3 rows, legs stepping and torso locked in the guard pose), add it to `data/neo_animations.json`, play it in SHIELD_HOLD while moving, and set `shield_move_speed` to about 55.
 - **Gap repair status:**
   - Walk: fixed (rows 32–49).
-  - Block / shield: fixed (rows 28–55). This was the cape-and-leg hole when the shield is raised.
+  - Block / shield: redrawn by Antigravity (0 repair fills) and back in use.
   - Swing: fixed (rows 28–49).
   - Left as is on purpose: idle and roll (only outline notches and real gaps behind the legs) and the Peapod sheets (the gaps are real spaces between its thin spider legs; filling them would merge the legs).
   - Run `art_raw/scripts/repair_neo_walk.py <in> <out> [y_start] [y_end]` on any new Neo sheet before committing.
-- Not yet play-tested by a human: check that movement and roll speeds, the combo timing and the parry window feel right. Tune them with the `Player` exports.
+- Not yet play-tested by a human: walk through Arthur's House (chest, door, yard and back). Also check that movement and roll speeds, the combo timing and the parry window feel right. Tune them with the `Player` exports.
 - Headless tests: inject input with `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`. Injected `action_press` calls don't register as `just_pressed` reliably. Test scripts must not reference `Player`/`GameState` by class name at compile time, because autoloads aren't registered yet when a `--script` compiles.
 - `neo_swing_64x64.png` cells (3,0) and (2,2) have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame. (`peapod_spit_64x64.png` edge-clipping was fixed in the v2.1 redesign.)
 - Left-facing uses `flip_h` on the Right row, so socket anchors from `neo_socket_anchors.json` must be mirrored in code (`x -> 64 - x`, `rot_deg -> -rot_deg`).

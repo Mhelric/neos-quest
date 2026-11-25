@@ -5,8 +5,8 @@
     {"name": "idle", "sheet": "res://assets/sprites/characters/neo_idle_64x64.png", "cols": 6, "fps": 6, "loop": true},
     {"name": "walk", "sheet": "res://assets/sprites/characters/neo_walk_64x64.png", "cols": 8, "fps": 10, "loop": true},
     {"name": "swing", "sheet": "res://assets/sprites/characters/neo_swing_64x64.png", "cols": 5, "fps": 15, "loop": false},
-    {"name": "block", "sheet": "res://assets/sprites/characters/neo_idle_64x64.png", "cols": 6, "frames": [0], "fps": 1, "loop": true},
-    {"name": "parry", "sheet": "res://assets/sprites/characters/neo_idle_64x64.png", "cols": 6, "frames": [0], "fps": 1, "loop": false},
+    {"name": "block", "sheet": "res://assets/sprites/characters/neo_block_64x64.png", "cols": 2, "frames": [0], "fps": 1, "loop": true},
+    {"name": "parry", "sheet": "res://assets/sprites/characters/neo_block_64x64.png", "cols": 2, "frames": [1], "fps": 1, "loop": false},
     {"name": "roll", "sheet": "res://assets/sprites/characters/neo_roll_64x64.png", "cols": 10, "fps": 20, "loop": false}
   ]
 }

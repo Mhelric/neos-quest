@@ -62,6 +62,7 @@ The real scene (`scenes/player/player.tscn`) also has `BackSocket/SheathedSprite
   - `IGNORED`: Neo is invulnerable.
 - **Neo → targets:** the sword hits areas or bodies on layer 6 (EnemyHurtbox) or 8 (Interactables). It calls `take_hit(damage: int, source_position: Vector2)` on the area, or on its parent if the area has no such method. Each target is hit at most once per swing.
 - **Interact:** pressing `interact` calls `interact(player: Player)` on the nearest layer-8 area or body (or its parent) in front of Neo.
+- **Levels** extend `Level` (`scripts/levels/level.gd`) and set `room_rect`. They need a `Marker2D` in group `spawn_point` named `start`, plus one per entrance. Doors are `DoorTrigger` areas (`target_scene`, `target_spawn`, `arrive_facing`). Static props are `AtlasProp` nodes, with their origin at the foot and the root `y_sort_enabled`. One-shot world state (opened chests and so on) goes in `GameState` flags.
 - Animation and anchor data live in `data/neo_animations.json` and `data/neo_socket_anchors.json`. `SpriteSheetLoader` builds `SpriteFrames` named `<anim>_<down|up|right>`. Left uses `flip_h`, with anchors mirrored in code.
 
 ## Folder structure
