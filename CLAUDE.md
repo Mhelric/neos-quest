@@ -43,15 +43,15 @@ Read these before you start a task:
 ```
 Player (CharacterBody2D)
 ├── ShadowSprite (Sprite2D)
-├── BackSocket (Node2D, z_index = -1)
+├── BackSocket (Node2D, drawn behind the body)
 ├── BodySprite (AnimatedSprite2D)
-├── HandSocket (Node2D, z_index = +1)
+├── HandSocket (Node2D, drawn in front of the body)
 │   ├── WeaponSprite (Sprite2D)
 │   ├── ShieldSprite (Sprite2D)
 │   └── SlashArcVFX (AnimatedSprite2D)
 └── HitboxPivot (Node2D)
 ```
-Weapons are never drawn into the body sheets. Swapping a weapon or tier only changes `WeaponSprite` through a `WeaponData` resource.
+Sockets keep `z_index` 0. The anchor `z_index` (+1 front, -1 behind) only changes their child order around `BodySprite` (`Player._layer_socket`), so the sword sorts with Neo behind props. Weapons are never drawn into the body sheets. Swapping a weapon or tier only changes `WeaponSprite` through a `WeaponData` resource.
 
 The real scene (`scenes/player/player.tscn`) also has `BackSocket/SheathedSprite`, `HitboxPivot/WeaponHitbox`, `HitboxPivot/InteractArea`, `Hurtbox`, `FeetCollision` and `Camera2D` (zoom 3).
 

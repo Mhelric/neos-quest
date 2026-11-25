@@ -52,7 +52,6 @@ func put(pos: Vector2) -> void:
 	await frames(2)
 
 
-## Average speed while holding a direction for `n` physics frames.
 ## Average speed Neo's controller asks for over `n` physics frames. Uses
 ## velocity, not distance, so a slow rendered frame or a stray collision
 ## nudge on a busy machine can't make the reading flaky.
@@ -107,11 +106,47 @@ func run() -> void:
 	await shot("run_right")
 	ev(&"move_right", false)
 
-	# Stops after standing still, stays on through a short pause.
+	# Toggle stays on through stops: only Shift turns it off.
 	await frames(10)
 	check(p._run_toggled, "toggle survives a short stop")
-	await frames(30)
-	check(not p._run_toggled, "toggle ends after standing still")
+	await frames(60)
+	check(p._run_toggled, "toggle stays on after standing still")
+	ev(&"move_right", true)
+	await frames(10)
+	check(p.is_running, "moving again runs straight away")
+	# Attacking pauses the run but keeps the toggle.
+	await tap(&"attack")
+	await frames(3)
+	check(not p.is_running and p._run_toggled, "attacking pauses the run, toggle kept")
+	await frames(40)
+	check(p.is_running, "runs again after the attack")
+	ev(&"move_right", false)
+	await frames(10)
+
+	# The toggle carries through a door into the next area.
+	change_scene_to_file("res://scenes/levels/dev_sandbox.tscn")
+	await scene_changed
+	await frames(5)
+	for n in ["Peapod", "Peapod2", "AriIntroEvent", "TrainingDummy", "TrainingDummy2"]:
+		current_scene.get_node(n).queue_free()
+	current_scene.get_node("DebugLayer").visible = false
+	p = current_scene.get_node("Player")
+	await put(Vector2(120, 300))
+	ev(&"move_right", true)
+	await frames(10)
+	check(p.is_running, "still running after changing area")
+	ev(&"move_right", false)
+	await frames(5)
+
+	# Shift turns it off (even while standing still).
+	await tap(&"run")
+	await frames(3)
+	check(not p._run_toggled, "Shift turns running off")
+	ev(&"move_right", true)
+	await frames(10)
+	check(not p.is_running, "walks after Shift")
+	ev(&"move_right", false)
+	await frames(10)
 
 	# Shift before moving still works.
 	await put(Vector2(120, 300))
@@ -120,12 +155,9 @@ func run() -> void:
 	ev(&"move_right", true)
 	await frames(10)
 	check(p.is_running, "Shift pressed before moving still runs")
-	# Attacking cancels the toggle.
-	await tap(&"attack")
-	await frames(3)
-	check(not p._run_toggled and not p.is_running, "attacking stops the run")
 	ev(&"move_right", false)
-	await frames(40)
+	await tap(&"run")
+	await frames(30)
 
 	# Toggle off with a second press.
 	await put(Vector2(120, 220))

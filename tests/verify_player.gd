@@ -98,6 +98,10 @@ func run() -> void:
 	check(p.body_sprite.animation == &"swing_up", "swing_up anim")
 	await frames(4)
 	check(p.weapon_sprite.visible and not p.sheathed_sprite.visible, "sword in hand, not on back")
+	# Sockets layer by draw order, never z_index (z_index lifted the sword
+	# above Y-sorted props like the forge chimney).
+	check(p.hand_socket.z_index == 0 and p.back_socket.z_index == 0, "sockets keep z_index 0")
+	check(p.hand_socket.get_index() < p.body_sprite.get_index(), "swing up: sword drawn behind Neo")
 	await tap(&"attack")  # queue combo 2
 	await wait_state(p.State.IDLE, 120)
 	check(dummy.total_hits == 2, "dummy hit once per swing over 2-hit combo (hits=%d)" % dummy.total_hits)
@@ -110,6 +114,8 @@ func run() -> void:
 	await frames(6)
 	var right_x: float = p.hand_socket.position.x
 	var right_rot: float = p.weapon_sprite.rotation_degrees
+	check(p.hand_socket.z_index == 0 and p.hand_socket.get_index() > p.body_sprite.get_index(),
+		"swing right: sword drawn in front of Neo, z_index 0")
 	await wait_state(p.State.IDLE, 120)
 	p.face(Vector2.LEFT)
 	await tap(&"attack")

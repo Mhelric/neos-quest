@@ -165,8 +165,18 @@
   - `Signpost` (`scripts/components/signpost.gd`, extends `AtlasProp`): shows the `[!]` icon nearby and `interact` reads its `lines` in a bubble (speaker `signpost`).
   - `AriIntroEvent.arrive_marker` (optional NodePath): Ari now flies in from `AriArrival`, beyond the east gate, once all 3 Peapods are beaten.
   - The house `FrontDoor` now leads to the Blacksmith Yard (it used to go to `dev_sandbox.tscn`). `dev_sandbox.tscn` stays as a developer test yard (F6) that most test suites use; it keeps its own `AriIntroEvent` and F2 shortcut.
+- **User bug list (yard and player) — code fixes DONE (Claude Code); art pending from Antigravity** (brief: `docs/art_requests_yard.md`):
+  - **House too small:** the cottage is drawn at `COTTAGE_SCALE` 1.6 in `blacksmith_yard.gd` (collision and door scale with it). When Antigravity's larger cottage lands (about 250×220), set `COTTAGE_SCALE` back to 1.0 and update `COTTAGE_FOOT` and the `CottageDoor` position from the door x and foot y they report.
+  - **Paths cut off:** the road is now 2 tiles wide (rows 7–8) from the clearing to the gate. Still to do once the path tiles land (a 3×3 block plus a 2×2 inner-corner block in tileset rows 4–7): set them up as a Godot terrain in `build_yard_tileset.gd` and paint the road and clearing with it.
+  - **Pine too small:** waiting for the full-size pine art (about 64×128, plus a variant). Then swap the regions in `_build_trees`.
+  - **Fences don't connect:** posts now sit at every corner and the rails are evenly spaced (`_post_column` is built up from the bottom corner post). The new fence pieces (end, corner, T and gate) will replace the code-placed posts.
+  - **Cut grass hides Neo's feet:** broken `Breakable` leftovers are `flat_on_floor` (z -5).
+  - **House hittable:** no building or wall has a hit surface any more (the cottage and the house walls). The sword passes them silently.
+  - **Run toggle:** in toggle mode only Shift switches running on or off. Stops, attacks, the shield, rolls, dialogue and doors only pause it, and it carries into the next area (`static var _run_toggled`). `verify_run` is 27/27.
+  - **Sword over the chimney:** `BackSocket` and `HandSocket` keep `z_index` 0 and are put in front of or behind `BodySprite` by child order (`Player._layer_socket`). The anchor `z_index` values in `neo_socket_anchors.json` still say front (+1) or behind (-1). Before, the +1 `z_index` drew the sword above every Y-sorted prop. `verify_player` checks it.
+  - The run and sword fixes are in `scripts/player/player.gd`, next to Antigravity's uncommitted sit/sleep edits, so whoever commits that file second takes both.
 - **Next up:**
-  - The user's bug list.
+  - The yard art swaps listed above, once Antigravity delivers.
   - Then Phase 2 (HUD done; next: ledge hopping, swimming, the Vine Shrine dungeon and so on; see the master plan).
   - Ideas for the yard, optional:
     - Open the east gate into the forest once Region 1 exists (add a `DoorTrigger` on the road at the east edge and remove the gate wall in `_build_bounds`).
