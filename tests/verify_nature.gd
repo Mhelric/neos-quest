@@ -98,6 +98,31 @@ func run() -> void:
 	p.global_position = Vector2(352, 224)
 	await frames(35)
 	check(absf(grass.get_bend()) < 0.5, "grass eases back upright after Neo leaves")
+	await frames(40)
+	var awake: int = 0
+	for c in current_scene.get_children():
+		if c.has_method("get_bend") and c.bend_on_touch and c.is_processing():
+			awake += 1
+	check(awake == 0, "untouched grass sleeps (no per-frame work), %d awake" % awake)
+
+	# 2b. Walking straight down through a tuft's centre still bends it.
+	var g2 = null
+	for c in current_scene.get_children():
+		if String(c.name).begins_with("TallGrass") and c != grass:
+			g2 = c
+			break
+	p.global_position = g2.global_position + Vector2(0, -30)
+	p.get_node("Camera2D").reset_smoothing()
+	await frames(6)
+	ev(&"move_down", true)
+	var max2: float = 0.0
+	for i in 24:
+		await physics_frame
+		max2 = maxf(max2, absf(g2.get_bend()))
+	ev(&"move_down", false)
+	check(max2 > 1.0, "walking straight down through grass bends it (%.2f px)" % max2)
+	p.global_position = Vector2(352, 224)
+	await frames(20)
 
 	# 3. Cut grass stops bending.
 	grass.break_apart(p.global_position)

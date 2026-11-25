@@ -48,7 +48,7 @@ extends StaticBody2D
 			_apply_sway_shader()
 			if bend_on_touch:
 				_setup_touch_sensor()
-			set_process(bend_on_touch)
+			set_process(false)  # wakes up when Neo touches it
 
 const SWAY_SHADER: Shader = preload("res://resources/shaders/wind_sway.gdshader")
 const RUSTLE_COLORS: Array = [Color("#74bd4b"), Color("#4b9436"), Color("#a6d964")]
@@ -61,6 +61,9 @@ var _touch_area: Area2D
 var _bend_current: float = 0.0
 var _bend_target: float = 0.0
 var _rustle_cd: float = 0.0
+## Neo while he's inside the touch sensor (grass only processes then).
+var _toucher: Node2D
+var _last_push: float = 1.0
 
 
 func _ready() -> void:
@@ -74,38 +77,60 @@ func _ready() -> void:
 	_apply_sway_shader()
 	if not Engine.is_editor_hint() and bend_on_touch:
 		_setup_touch_sensor()
-	set_process(not Engine.is_editor_hint() and bend_on_touch)
+	# Foliage sleeps until Neo touches it (cheap even with hundreds of tufts).
+	set_process(false)
 
 
 func _process(delta: float) -> void:
 	_rustle_cd = maxf(0.0, _rustle_cd - delta)
 	_bend_target = 0.0
-	if _touch_area != null:
-		for body: Node2D in _touch_area.get_overlapping_bodies():
-			if body.is_in_group(&"player"):
-				var dx: float = global_position.x - body.global_position.x
-				var push_dir: float = 1.0 if dx >= 0.0 else -1.0
-				var running: bool = bool(body.get(&"is_running"))
-				_bend_target = push_dir * (6.5 if running else 4.5)
-				var vel: Vector2 = body.get(&"velocity") if body.get(&"velocity") is Vector2 else Vector2.ZERO
-				if _rustle_cd <= 0.0 and vel.length() > 15.0:
-					_rustle_cd = 0.22 if running else 0.36
-					Fx.burst(get_parent(), global_position + Vector2(0, -region.size.y * 0.45), {
-						"colors": RUSTLE_COLORS,
-						"amount": 5 if running else 2,
-						"speed": Vector2(18, 42 if running else 28),
-						"direction": Vector2(push_dir * 0.5, -1.0),
-						"spread": 70.0,
-						"gravity": 40.0,
-						"lifetime": 0.38,
-						"size": Vector2(1, 2),
-					})
-				break
+	if _toucher != null and is_instance_valid(_toucher):
+		var body: Node2D = _toucher
+		var running: bool = bool(body.get(&"is_running"))
+		var vel: Vector2 = body.get(&"velocity") if body.get(&"velocity") is Vector2 else Vector2.ZERO
+		var dx: float = global_position.x - body.global_position.x
+		# Lean away from Neo's side; when he walks straight through the
+		# middle, follow his sideways drift or keep the last lean, and
+		# brush less hard (a step down onto it, not a shove from the side).
+		var push_dir: float = _last_push
+		if absf(dx) >= 3.0:
+			push_dir = signf(dx)
+		elif absf(vel.x) > 10.0:
+			push_dir = signf(vel.x)
+		_last_push = push_dir
+		var side: float = clampf(absf(dx) / (region.size.x * 0.4), 0.45, 1.0)
+		_bend_target = push_dir * (6.5 if running else 4.5) * side
+		if _rustle_cd <= 0.0 and vel.length() > 15.0:
+			_rustle_cd = 0.22 if running else 0.36
+			Fx.burst(get_parent(), global_position + Vector2(0, -region.size.y * 0.45), {
+				"colors": RUSTLE_COLORS,
+				"amount": 5 if running else 2,
+				"speed": Vector2(18, 42 if running else 28),
+				"direction": Vector2(push_dir * 0.5, -1.0),
+				"spread": 70.0,
+				"gravity": 40.0,
+				"lifetime": 0.38,
+				"size": Vector2(1, 2),
+			})
 	_bend_current = lerpf(_bend_current, _bend_target, 1.0 - exp(-12.0 * delta))
 	if absf(_bend_current) < 0.05 and _bend_target == 0.0:
 		_bend_current = 0.0
+		if _toucher == null:
+			set_process(false)  # settled: sleep until touched again
 	if _sway_mat != null:
 		_sway_mat.set_shader_parameter(&"bend", _bend_current)
+
+
+func _on_touch_entered(body: Node2D) -> void:
+	if body.is_in_group(&"player"):
+		_toucher = body
+		_last_push = 1.0 if (get_instance_id() % 2) == 0 else -1.0
+		set_process(true)
+
+
+func _on_touch_exited(body: Node2D) -> void:
+	if body == _toucher:
+		_toucher = null
 
 
 ## Current horizontal bend offset in px (used by tests and effects).
@@ -159,6 +184,8 @@ func _setup_touch_sensor() -> void:
 	cs.shape = rect
 	cs.position = Vector2(0, -rect.size.y * 0.5)
 	_touch_area.add_child(cs)
+	_touch_area.body_entered.connect(_on_touch_entered)
+	_touch_area.body_exited.connect(_on_touch_exited)
 	add_child(_touch_area, false, Node.INTERNAL_MODE_BACK)
 
 

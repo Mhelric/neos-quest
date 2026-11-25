@@ -24,7 +24,8 @@ enum Kind { CHAIR, BED }
 @export var interact_size: Vector2 = Vector2(36, 32)
 @export var interact_offset: Vector2 = Vector2(0, -12)
 
-var _prompt: Label
+var _prompt: SeatPrompt
+var _idle_prompt_pos: Vector2 = Vector2.ZERO
 var _occupant: Player
 
 
@@ -65,7 +66,10 @@ func _process(_delta: float) -> void:
 	if _occupant != null and is_instance_valid(_occupant):
 		if kind == Kind.BED and _occupant.state == Player.State.SIT:
 			_prompt.text = "Hold E: Sleep"
-			_prompt.visible = true
+			_prompt.sleep = true
+			_prompt.progress = _occupant.sleep_hold_progress()
+			_prompt.position = to_local(_occupant.global_position) + Vector2(0, -68)
+			_prompt.visible = not Dialogue.is_talking()
 		else:
 			_prompt.visible = false
 		return
@@ -74,11 +78,11 @@ func _process(_delta: float) -> void:
 		if body.is_in_group(&"player"):
 			near_player = true
 			break
-	if near_player and not Dialogue.is_talking():
-		_prompt.text = "[E] Sit"
-		_prompt.visible = true
-	else:
-		_prompt.visible = false
+	_prompt.text = "[E] Sit"
+	_prompt.sleep = false
+	_prompt.progress = 0.0
+	_prompt.position = _idle_prompt_pos
+	_prompt.visible = near_player and not Dialogue.is_talking()
 
 
 func interact(player: Player) -> void:
@@ -112,15 +116,63 @@ func get_prompt_text() -> String:
 
 
 func _setup_prompt() -> void:
-	_prompt = Label.new()
+	_idle_prompt_pos = Vector2(0, interact_offset.y - interact_size.y * 0.5 - 10.0)
+	_prompt = SeatPrompt.new()
 	_prompt.name = "SeatPrompt"
 	_prompt.visible = false
 	_prompt.z_index = 20
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.add_theme_font_size_override(&"font_size", 7)
-	_prompt.add_theme_color_override(&"font_color", Color("#fff6d6"))
-	_prompt.add_theme_color_override(&"font_outline_color", Color("#181822"))
-	_prompt.add_theme_constant_override(&"outline_size", 2)
-	_prompt.position = Vector2(-36, interact_offset.y - interact_size.y * 0.5 - 20.0)
-	_prompt.size = Vector2(72, 12)
+	_prompt.position = _idle_prompt_pos
 	add_child(_prompt)
+
+
+## The same 16x16 [E] key icon the chest uses (pixel-crisp at any zoom).
+## On a bed it adds a little moon and a bar that fills while E is held.
+class SeatPrompt extends Node2D:
+	const ICONS: Texture2D = preload("res://assets/ui/hud_prompt_icons_16x16.png")
+	## What the prompt means (for tests / accessibility); not drawn.
+	var text: String = ""
+	var sleep: bool = false:
+		set(value):
+			if sleep != value:
+				sleep = value
+				queue_redraw()
+	var progress: float = 0.0:
+		set(value):
+			value = clampf(value, 0.0, 1.0)
+			if not is_equal_approx(progress, value):
+				progress = value
+				queue_redraw()
+	var _icon: Sprite2D
+
+	func _ready() -> void:
+		_icon = Sprite2D.new()
+		var tex := AtlasTexture.new()
+		tex.atlas = ICONS
+		tex.region = Rect2(0, 0, 16, 16)
+		_icon.texture = tex
+		add_child(_icon)
+
+	func _process(_delta: float) -> void:
+		# Same gentle bob as the chest prompt.
+		if _icon != null:
+			_icon.position = Vector2(-6 if sleep else 0, round(sin(Time.get_ticks_msec() / 250.0)))
+
+	func _draw() -> void:
+		if not sleep:
+			return
+		var ink := Color("#181822")
+		var moon := Color("#ffe08a")
+		# Crescent moon right of the key: a 7x7 disc minus an offset disc.
+		var c := Vector2(8, -4)
+		for y: int in range(-3, 4):
+			for x: int in range(-3, 4):
+				var pt := Vector2(x, y)
+				if pt.length() <= 3.2 and (pt - Vector2(1.6, -1.2)).length() > 2.4:
+					draw_rect(Rect2(c + pt, Vector2(1, 1)), moon)
+		# Hold bar under the key.
+		var bar := Rect2(-14, 10, 22, 4)
+		draw_rect(bar, ink)
+		draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(20, 2)), Color("#3a3550"))
+		var w: int = int(round(20.0 * progress))
+		if w > 0:
+			draw_rect(Rect2(bar.position + Vector2(1, 1), Vector2(w, 2)), moon)

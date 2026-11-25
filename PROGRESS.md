@@ -145,12 +145,12 @@
     - Added reusable `FireEffect` (`scripts/components/fire_effect.gd`) + `resources/shaders/forge_fire.gdshader` (pixel-snapped dancing flames + rising ember `CPUParticles2D`, optional `custom_sheet` hook) synced to `ForgeLight` flicker, mounted inside the forge firebox opening in `arthurs_house.gd`.
   - **Wrap-up:** Updated `CLAUDE.md`, `tests/run_tests.sh`, and `tests/README.md`, and verified all 11 suites pass.
 - **Art brief for Antigravity** (placeholders in use): `neo_run`, `neo_sit`, `neo_sleep`, 64×64 portraits in 6 moods for Ari and Neo, and optional forge fire frames.
-- **Review notes (Claude Code) for follow-up:**
-  - **Art:** the oak tree in `arthurs_yard_props.png` (172,24,100,118) has a canopy that's half yellow and half teal; make it one colour.
-  - **Seat prompt:** "Hold E: Sleep" is a tiny 7 px Label and blurry at zoom 3. Use the `hud_prompt_icons` style the chest uses.
-  - **Grass bend:** grass always bends sideways, even when Neo walks straight up or down through it.
-  - **Grass performance:** each tuft polls `get_overlapping_bodies()` every frame. Gate it on `body_entered`/`body_exited` before big yards.
-  - **Run sheet:** `neo_run_64x64.png` (uncommitted) isn't wired into `data/neo_animations.json` yet.
+- **Review follow-ups — DONE (Claude Code):**
+  - **Oak tree:** the canopy in `arthurs_yard_props.png` was half yellow and half teal; it's recoloured into one green ramp, lit on the left and shaded on the right. The original is in `art_raw/backups/`.
+  - **Seat prompt:** now the chest's pixel `[E]` icon. On a bed it adds a moon and a hold bar that fills as E is held (`Player.sleep_hold_progress()`), shown above Neo's head.
+  - **Grass:** it sleeps (no `_process`) until Neo enters its touch sensor, and goes back to sleep once it's upright again. When Neo walks straight through the middle, the grass follows his sideways drift or keeps its last lean, with a softer bend.
+  - **Run:** Antigravity's `neo_run_64x64.png` is wired in (`data/neo_animations.json`, 14 fps). See-through slits between the cape and the body on the right-facing row were filled with `repair_neo_walk.py` / `repair_neo_legs.py`; both now report 0. The original is in `art_raw/backups/`.
+  - **Tests:** `verify_run` now measures speed from velocity and taps wait for a rendered frame, so it no longer flakes on a busy machine. `verify_nature` checks that grass sleeps and that walking straight down through a tuft bends it.
 - **Next up — Phase 1, step 5 (Blacksmith Yard) & user bug list:**
 - **Code track (Claude Code) — Phase 1, step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`), using the yard tileset, `arthurs_cottage.png` and the yard props (AtlasProp). It has cuttable grass tufts that drop Sols/hearts, and 2–3 Peapods. Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
 - The user has a list of bugs to report. Handle those first.

@@ -282,6 +282,11 @@ func current_seat() -> Node:
 	return _seat
 
 
+## 0..1 while E is held on a bed (drives the seat's hold bar).
+func sleep_hold_progress() -> float:
+	return clampf(_sleep_hold / SLEEP_HOLD_TIME, 0.0, 1.0) if state == State.SIT else 0.0
+
+
 ## Turns Neo to face a direction (cardinalised). Used by cutscenes and spawns.
 func face(direction: Vector2) -> void:
 	if direction == Vector2.ZERO:
