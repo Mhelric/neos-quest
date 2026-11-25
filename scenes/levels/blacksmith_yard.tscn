@@ -26,16 +26,16 @@ z_index = -9
 tile_set = ExtResource("2_tiles")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
-position = Vector2(226, 216)
+position = Vector2(232, 256)
 
 [node name="start" type="Marker2D" parent="." groups=["spawn_point"]]
-position = Vector2(226, 216)
+position = Vector2(232, 256)
 
 [node name="from_house" type="Marker2D" parent="." groups=["spawn_point"]]
-position = Vector2(226, 200)
+position = Vector2(232, 240)
 
 [node name="CottageDoor" type="Area2D" parent="."]
-position = Vector2(226, 172)
+position = Vector2(232, 210)
 script = ExtResource("5_door")
 target_scene = "res://scenes/levels/arthurs_house.tscn"
 target_spawn = &"from_yard"
@@ -45,10 +45,10 @@ arrive_facing = Vector2(0, -1)
 shape = SubResource("RectangleShape2D_door")
 
 [node name="TrainingDummy" parent="." instance=ExtResource("4_dummy")]
-position = Vector2(420, 300)
+position = Vector2(470, 336)
 
 [node name="TrainingDummy2" parent="." instance=ExtResource("4_dummy")]
-position = Vector2(484, 312)
+position = Vector2(534, 348)
 
 [node name="Peapod" parent="." instance=ExtResource("6_peapod")]
 position = Vector2(780, 330)
@@ -60,7 +60,7 @@ position = Vector2(960, 420)
 position = Vector2(1160, 360)
 
 [node name="AriArrival" type="Marker2D" parent="."]
-position = Vector2(1320, 208)
+position = Vector2(1320, 256)
 
 [node name="AriIntroEvent" type="Node" parent="."]
 script = ExtResource("7_ari_intro")

@@ -133,10 +133,13 @@ func run() -> void:
 	check(p.state == p.State.IDLE, "recoil returns to idle")
 	check(Engine.time_scale == 1.0, "hit-stop releases time scale")
 
-	# Wall.
-	await put(Vector2(230, 84), Vector2.UP)
-	var rw: Dictionary = await swing("hit_wall")
-	check(rw.particles > 0 and not rw.recoil, "plaster wall: dust, no recoil")
+	# Walls belong to the building: no hit surfaces on the house itself
+	# (furniture keeps its own, as children of each prop).
+	var wall_surfaces: int = 0
+	for c in current_scene.get_children():
+		if c is Area2D and c.has_method("get_hit_material"):
+			wall_surfaces += 1
+	check(wall_surfaces == 0, "house walls: no hit surfaces (buildings are not hittable)")
 
 	# Rug is walk-over: no hit surface.
 	check(current_scene.get_node("Rug").hit_surface == null, "rug has no hit surface")

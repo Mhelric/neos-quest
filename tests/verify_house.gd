@@ -145,7 +145,7 @@ func run() -> void:
 	await frames(5)
 	p = player()
 	print("arrive ", arrive_pos, " now ", p.global_position)
-	check(arrive_pos.distance_to(Vector2(226, 200)) < 1.0, "placed on from_house")
+	check(arrive_pos.distance_to(Vector2(232, 240)) < 1.0, "placed on from_house")
 	check(p.facing == Vector2.DOWN, "faces down after leaving")
 	check(gs.has_sword and gs.has_shield, "equipment kept in yard")
 	await frames(20)

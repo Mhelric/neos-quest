@@ -110,6 +110,7 @@ func run() -> void:
 	await swing("brk_grass_cut")
 	check(g.is_broken, "grass cut in 1 hit")
 	check(g.region != region0 and g.region.size.y < region0.size.y, "grass shows stubble")
+	check(g.flat_on_floor and g.z_index < 0, "cut stubble lies flat under Neo")
 	check(g.hit_surface == null, "cut grass no longer hittable")
 	await shot("brk_grass_after")
 

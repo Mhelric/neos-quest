@@ -89,13 +89,18 @@ func run() -> void:
 	var ground: TileMapLayer = current_scene.get_node("Ground")
 	var features: TileMapLayer = current_scene.get_node("Features")
 	check(ground.get_used_cells().size() == 40 * 24, "meadow covers 40x24 tiles")
-	check(features.get_cell_atlas_coords(Vector2i(20, 6)) == Vector2i(4, 3), "road runs east along row 6")
+	check(features.get_cell_atlas_coords(Vector2i(20, 7)) == Vector2i(4, 0) and features.get_cell_atlas_coords(Vector2i(20, 8)) == Vector2i(4, 2), "2-tile road runs east along rows 7-8")
 	check(features.get_cell_atlas_coords(Vector2i(23, 14)) == Vector2i(10, 1), "pond painted")
 	check(features.get_cell_atlas_coords(Vector2i(33, 16)) == Vector2i(7, 1), "cliff plateau painted")
 	check(current_scene.area_id == &"blacksmith_yard", "area_id is blacksmith_yard")
 	check(current_scene.get_node_or_null("Cottage") != null, "cottage built")
+	var cottage_hit: bool = false
+	for c in current_scene.get_node("Cottage").get_children():
+		if c.has_method("get_hit_material"):
+			cottage_hit = true
+	check(not cottage_hit, "cottage is not hittable")
 	check(gs.has_sword and gs.has_shield, "run directly: starts equipped")
-	check(p.global_position.distance_to(Vector2(226, 216)) < 1.0, "Neo starts by the cottage door")
+	check(p.global_position.distance_to(Vector2(232, 256)) < 1.0, "Neo starts by the cottage door")
 	var cam: Camera2D = p.get_node("Camera2D")
 	check(cam.limit_left == 0 and cam.limit_right == 1280 and cam.limit_top == 0 and cam.limit_bottom == 768, "camera scrolls within the yard")
 	var grass_n: int = count("TallGrass")
@@ -117,17 +122,17 @@ func run() -> void:
 			pods.append(c)
 
 	# --- Footsteps per ground ---
-	await put(Vector2(500, 208))
+	await put(Vector2(600, 256))
 	check(p.ground_material() == &"dirt", "road is dirt (%s)" % p.ground_material())
-	await put(Vector2(500, 330))
+	await put(Vector2(700, 380))
 	check(p.ground_material() == &"grass", "meadow is grass (%s)" % p.ground_material())
 
 	# --- Collisions ---
 	# Cottage wall: walking up beside the door stops at the wall.
-	await put(Vector2(290, 230), Vector2.UP)
+	await put(Vector2(330, 270), Vector2.UP)
 	await walk(&"move_up", 50)
 	print("  cottage stop y ", p.global_position.y)
-	check(p.global_position.y > 170.0, "cottage wall stops Neo (y %.0f)" % p.global_position.y)
+	check(p.global_position.y > 210.0, "cottage wall stops Neo (y %.0f)" % p.global_position.y)
 	# Pond.
 	await put(Vector2(680, 480), Vector2.RIGHT)
 	await walk(&"move_right", 60)
@@ -138,7 +143,7 @@ func run() -> void:
 	await walk(&"move_up", 60)
 	check(p.global_position.y > 560.0, "cliff face stops Neo (y %.0f)" % p.global_position.y)
 	# East gate is closed for now.
-	await put(Vector2(1200, 208), Vector2.RIGHT)
+	await put(Vector2(1200, 256), Vector2.RIGHT)
 	await walk(&"move_right", 90)
 	check(p.global_position.x < 1290.0 and p.global_position.x > 1220.0, "Neo reaches the gate but can't leave (x %.0f)" % p.global_position.x)
 	await shot("yard_gate")
@@ -153,7 +158,7 @@ func run() -> void:
 	await put(Vector2(150, 370), Vector2.DOWN)
 	await walk(&"move_down", 40)
 	check(p.global_position.y < 400.0, "garden fence blocks (y %.0f)" % p.global_position.y)
-	await put(Vector2(256, 370), Vector2.DOWN)
+	await put(Vector2(250, 370), Vector2.DOWN)
 	await walk(&"move_down", 40)
 	check(p.global_position.y > 410.0, "garden opening lets Neo in (y %.0f)" % p.global_position.y)
 	await shot("yard_garden")
@@ -201,7 +206,7 @@ func run() -> void:
 	await frames(20)
 
 	# --- Door into the house and back ---
-	await put(Vector2(226, 200), Vector2.UP)
+	await put(Vector2(232, 240), Vector2.UP)
 	ev(&"move_up", true)
 	var ok: bool = false
 	for i in 240:

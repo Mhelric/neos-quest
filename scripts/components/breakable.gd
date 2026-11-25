@@ -62,6 +62,9 @@ func break_apart(source_position: Vector2) -> void:
 	disable_foliage_motion()
 	if broken_region.size != Vector2.ZERO:
 		region = broken_region
+		# Stubble, shards and planks are low: they lie flat under Neo
+		# instead of Y-sorting over his feet when he stands just behind.
+		flat_on_floor = true
 	else:
 		visible = false
 	if drop_table != &"":
