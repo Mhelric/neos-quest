@@ -81,6 +81,11 @@
   - Redrew `assets/sprites/characters/neo_block_64x64.png` (`128 × 192`, `2 × 3`: col 0 = guard hold, col 1 = parry thrust; rows = down, up, right) as a complete, closed silhouette with zero transparent holes/notches, head and torso locked to `neo_idle_64x64.png` frame 0, feet grounded at `y = 61`, and shield arm positioned behind `block_shield_socket` (no shield drawn into the sheet). `repair_neo_walk.py` reports `0` filled pixels across all rows.
   - Redrew row 2 (facing right, 8 frames) of `assets/sprites/characters/neo_walk_64x64.png` with head and torso pixels locked identically across all 8 frames (shifted only vertically by `body_dy`), animating only legs, arms, and cape hem with zero hip sway and zero cape-to-body gaps. `repair_neo_walk.py` reports `0` filled pixels across all rows.
 - Added `art_raw/.gdignore`, so Godot no longer imports the raw art folder.
+- **Art track (Antigravity) — Phase 2 Ari (Whisp) Sprite Pack — DONE:**
+  - Built 5 spoiler-free pearlescent starlight-aqua & dawn-gold `48 × 48` 3-row directional sprite sheets in `assets/sprites/characters/` from `art_raw/sources/ari_whisp_concept.jpg`:
+    - `ari_whisp_idle_48x48.png` (6f hover/flutter/blink), `ari_whisp_fly_48x48.png` (6f companion flight), `ari_whisp_dash_48x48.png` (4f grate-squeeze comet zip + ribbon), `ari_whisp_glow_48x48.png` (6f lantern pulse golden aura ring), `ari_whisp_scold_48x48.png` (4f tsundere scold glare + anger spark).
+  - Added `SpriteSheetLoader`-compatible `data/ari_whisp_animations.json` and created `docs/phase2_assets_manifest.md`.
+  - Backed up Ari (Whisp), Princess Ira (Human), and Princess Ira (Hybrid) finalized anime concept sheets + Ari previews/GIFs in gitignored `art_raw/`.
 
 ## Known bugs / pending tests
 - **Art track (optional): shield-walk animation.** Neo can't walk with the shield up (`shield_move_speed = 0`), because there is no shield-walk sheet and he looked like he was gliding. If one is made (`neo_shield_walk_64x64.png`, 3 rows, legs stepping and torso locked in the guard pose), add it to `data/neo_animations.json`, play it in SHIELD_HOLD while moving, and set `shield_move_speed` to about 55.

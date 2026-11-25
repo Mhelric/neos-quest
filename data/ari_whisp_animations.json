@@ -1,0 +1,48 @@
+{
+  "cell_size": [
+    48,
+    48
+  ],
+  "directions": [
+    "down",
+    "up",
+    "right"
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "sheet": "res://assets/sprites/characters/ari_whisp_idle_48x48.png",
+      "cols": 6,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "name": "fly",
+      "sheet": "res://assets/sprites/characters/ari_whisp_fly_48x48.png",
+      "cols": 6,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "name": "dash",
+      "sheet": "res://assets/sprites/characters/ari_whisp_dash_48x48.png",
+      "cols": 4,
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "name": "glow",
+      "sheet": "res://assets/sprites/characters/ari_whisp_glow_48x48.png",
+      "cols": 6,
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "name": "scold",
+      "sheet": "res://assets/sprites/characters/ari_whisp_scold_48x48.png",
+      "cols": 4,
+      "fps": 8,
+      "loop": true
+    }
+  ]
+}
