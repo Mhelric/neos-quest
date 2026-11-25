@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/components/door_trigger.gd" id="5_door"]
 [ext_resource type="Script" path="res://scripts/components/atlas_prop.gd" id="6_prop"]
 [ext_resource type="Texture2D" path="res://assets/tilesets/arthurs_interior_props.png" id="7_props"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/peapod.tscn" id="8_peapod"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_grass"]
 texture = ExtResource("2_yard")
@@ -66,6 +67,12 @@ shape = SubResource("RectangleShape2D_door")
 
 [node name="from_house" type="Marker2D" parent="." groups=["spawn_point"]]
 position = Vector2(352, 84)
+
+[node name="Peapod" parent="." instance=ExtResource("8_peapod")]
+position = Vector2(130, 340)
+
+[node name="Peapod2" parent="." instance=ExtResource("8_peapod")]
+position = Vector2(600, 310)
 
 [node name="DebugLayer" type="CanvasLayer" parent="."]
 

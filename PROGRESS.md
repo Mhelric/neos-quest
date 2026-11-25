@@ -57,9 +57,21 @@
   - The front door leads to `dev_sandbox.tscn` (`from_house`). The sandbox has a doormat at the top that leads back (`from_yard`). The sandbox only resets `GameState` when it's run directly (F6), not when Neo walks in.
 - **Neo block & side-walk redraw (Antigravity) applied:** `block`/`parry` in `data/neo_animations.json` use `neo_block_64x64.png` again (col 0 = guard, col 1 = parry thrust). Checked in game in all 4 directions: no gaps around the shield, and the side-walk torso is locked with no hip sway.
 
+- **Phase 1, step 4 (Peapod enemy) — DONE** (22 headless checks pass; screenshots checked):
+  - `scenes/enemies/peapod.tscn` + `scripts/enemies/peapod.gd` (`Peapod`, group `enemy`):
+    - States: IDLE / WANDER (stays near its home spot) → SCUTTLE once Neo is within `aggro_range` 190. It keeps a 80–130 px mid-range, backing off, closing in, or circling sideways.
+    - WINDUP: the puffed-cheek spit frame is held for `windup_hold` 0.35 s as the parry cue. Then SPIT fires a pea on spit frame 2 and it goes back to SCUTTLE (`spit_cooldown` 1.9 s, first shot after 0.9 s).
+    - Damage: `take_hit` (sword) does 1 damage with knockback; while STUNNED it does ×2. `take_reflected_hit` (parried pea) does 1 damage and STUNNED for 2.6 s. Body contact deals ½ heart. `max_health` 4. On death it flashes, squashes and fades, then emits `defeated`.
+    - Animations and muzzle points are in `data/peapod_animations.json`. All tuning values are `@export`s.
+  - `scenes/enemies/pea_projectile.tscn` + `scripts/enemies/pea_projectile.gd` (`PeaProjectile`):
+    - Flies along the ground plane, drawn at muzzle height with a ground shadow.
+    - On Neo's hurtbox: PARRIED → `reflect()` (1.8× speed, Starlight-blue frames, now on layer 4 and hits EnemyHurtbox, homes back to the shooter). BLOCKED/HIT → pops. IGNORED (rolling) → flies on. It also pops on walls and props.
+  - `ShadowTexture.get_ellipse(size)` (`scripts/components/shadow_texture.gd`) is a shared ground-shadow helper.
+  - There are 2 Peapods in `dev_sandbox.tscn` for now. Run from the house: open the chest, go out the door, fight.
+
 ## Current active file & exact next task
-- **Code track (Claude Code) — Phase 1, step 4 (Peapod enemy):** `scenes/enemies/peapod.tscn` + `scripts/enemies/peapod.gd`, using the Peapod sheets. It scuttles, spits peas (layer 7 → `receive_hit`; a parried pea reflects in Starlight blue) and is stunned and hurt via `take_hit`.
-- Then **step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`). Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
+- **Code track (Claude Code) — Phase 1, step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`), using the yard tileset, `arthurs_cottage.png` and the yard props (AtlasProp). It has cuttable grass tufts that drop Sols/hearts, and 2–3 Peapods. Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
+- The user has a list of bugs to report after step 4. Handle those first.
 
 - **Walk sheet gap repair:** the magenta-removal pass had left see-through holes and slits in Neo's torso and hips. Down row: lines through the arms. Right row: a gap between the cape and the body that changed every frame. They were filled with the darkest neighbouring colour. The tool is `art_raw/scripts/repair_neo_walk.py`; it only works on rows y 32–49, so hair notches and real gaps between the legs are kept. Up to 24 px per frame were filled.
 - **Art track (Antigravity) — Neo Block & Side-Walk Redraw — DONE:**
@@ -76,6 +88,6 @@
   - Left as is on purpose: idle and roll (only outline notches and real gaps behind the legs) and the Peapod sheets (the gaps are real spaces between its thin spider legs; filling them would merge the legs).
   - Run `art_raw/scripts/repair_neo_walk.py <in> <out> [y_start] [y_end]` on any new Neo sheet before committing.
 - Not yet play-tested by a human: walk through Arthur's House (chest, door, yard and back). Also check that movement and roll speeds, the combo timing and the parry window feel right. Tune them with the `Player` exports.
-- Headless tests: inject input with `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`. Injected `action_press` calls don't register as `just_pressed` reliably. Test scripts must not reference `Player`/`GameState` by class name at compile time, because autoloads aren't registered yet when a `--script` compiles.
+- Headless tests: Peapods in `dev_sandbox.tscn` will shoot Neo during player-only tests, so free them first. Inject input with `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`. Injected `action_press` calls don't register as `just_pressed` reliably. Test scripts must not reference `Player`/`GameState` by class name at compile time, because autoloads aren't registered yet when a `--script` compiles.
 - `neo_swing_64x64.png` cells (3,0) and (2,2) have art touching the cell's left/right edge. Check in game for clipping at the swing's widest frame. (`peapod_spit_64x64.png` edge-clipping was fixed in the v2.1 redesign.)
 - Left-facing uses `flip_h` on the Right row, so socket anchors from `neo_socket_anchors.json` must be mirrored in code (`x -> 64 - x`, `rot_deg -> -rot_deg`).
