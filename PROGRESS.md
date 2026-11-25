@@ -109,11 +109,54 @@
     - Lines are spoiler-safe: nothing about Ira, Lazira or the princess.
   - **Levels:** `Level` has a new `area_id` (house: `arthurs_house`; sandbox: `blacksmith_yard`). The Peapod has `is_defeated()`.
 
-## Current active file & exact next task
-- **NEXT (user priority): Living World Pack.** The full plan is in `docs/living_world_plan.md`: run (Shift, toggle/hold), a bottom dialogue box with 64×64 portraits in 6 moods, hit effects by material with recoil, breakables, tree sway and grass bending, sitting and sleeping, and moving forge fire.
-  - Build order: run → dialogue box → hit materials → breakables → sway/grass → sitting → fire.
-  - Code comes first with placeholders. The art brief for Antigravity is in the plan.
-  - After this pack: the bug list, then step 5.
+- **Living World Pack, steps 1–3 — DONE** (plan: `docs/living_world_plan.md`):
+  - **Step 1, Run** (commit 3781bae; `verify_run` 22/22):
+    - `run` action: Shift, or L3 on a gamepad.
+    - Toggle is the default. The pause menu row "Run (Shift)" switches it to Hold (`Settings.run_mode`, saved as `controls/run_mode`).
+    - Running is free: `run_speed` 210. The toggle turns off after 0.4 s standing still.
+    - Dash hook: once `GameState.has_dash` is set, running starts with a dash (`dash_speed` 330 for 0.25 s, costs 15 Energy). A roll out of a run gets a 1.12× speed bonus.
+    - Run dust comes from `Player.footstep_colors()`.
+    - The `run` anim is a placeholder: the walk sheet at 16 fps.
+    - New `Fx` helper (`scripts/components/fx.gd`): `burst`, `impact`, `flash` and `shake`, all built in code.
+  - **Step 2, Bottom dialogue box + portraits** (commit 446f581; `verify_dbox` 24/24, `verify_ari` 42/42):
+    - Speakers marked important in `data/dialogue/speakers.json` (Ari, Neo) talk in a 1560×260 bottom box. It has a 192 px portrait (64×64 shown at 3×) on the speaker's side, and Neo's portrait goes on the other side.
+    - The six moods (neutral, happy, angry, surprised, sad, embarrassed) tint the backdrop and pop the portrait. Placeholder portraits are crops from the idle sheets with a mood badge (`Portraits` class).
+    - Lines can carry `"speaker": "neo"`.
+    - Barks and random NPCs still use bubbles over the head. The HUD hides while the box is open.
+  - **Step 3, Material hit effects + recoil** (commit dbe5ddd; `verify_hits` 30/30, player and Peapod suites pass):
+    - Per-material reactions live in `data/hit_materials.json`: wood, stone, metal, fabric, foliage, ceramic, grass, plaster and straw. Each has particles, an impact mark, wobble or squash, flash, camera shake and hit-stop.
+    - Only stone and metal recoil Neo's sword (`State.RECOIL`, 0.14 s, pushes him back).
+    - `HitSurface` (layer 8 Area2D) and `HitMaterials` are the pieces. `AtlasProp.hit_material` creates a surface automatically.
+    - Materials are set on all house furniture, the walls (plaster north, wood on the other sides), the chest, the dummies, the sandbox boulders and the fences.
+- **Living World Pack, step 4 (Breakables + drops) — PAUSED at the user's request, code written, NOT committed:**
+  - Written:
+    - `scripts/components/breakable.gd` (`Breakable` extends `AtlasProp`; `hits_to_break`, `broken_region`, `drop_table`, `break_apart()`, `broken` signal).
+    - `scripts/components/pickup.gd` (`Pickup`: Sol or heart pops out, bobs, is collected on touch, blinks, and expires after 12 s).
+    - `data/drop_tables.json`.
+    - `HitMaterials.play(..., amount_scale)`.
+    - The sandbox now has 12 tall grass tufts (top right), 2 pots and 2 crates (top left; a crate takes 2 hits) and 2 bushes (bottom right).
+  - Test `verify_breakables.gd` (scratchpad), first run: breaking works.
+    - Passing: grass is cut in 1 hit and shows stubble, pots break and stop blocking, crates take 2 hits, bushes are cut, and nothing breaks twice.
+  - **Known bug to fix first:** drops never spawn. `Breakable.break_apart` calls `Pickup.drop_from_table.call_deferred(...)`, and a static function can't be reached as a Callable through the class name ("Invalid access to property 'drop_from_table' on GDScript").
+    - Fix: call it through an instance method, e.g. `_drop.call_deferred(scene, pos)` with `func _drop(...)` calling `Pickup.drop_from_table(...)`.
+    - Then rerun the test for the pickup, heal and expire checks, and rerun the regressions (run, hits, player, Peapod, Ari).
+- **Remaining Living World steps:**
+  - **Step 5 — Tree sway, grass bending, footsteps:**
+    - A `wind_sway.gdshader`: canopy skew weighted by height, with a random phase, exposed as `AtlasProp.sway`.
+    - Tall grass and wildflowers bend away from Neo, with rustle particles.
+    - Footstep dust per ground material.
+    - Add an oak, pines, grass and wildflowers to the sandbox.
+  - **Step 6 — Sitting and sleeping:**
+    - A `Seat` component (layer 8 `interact`, `sit_offset`, `sit_facing`, kind chair or bed) on the stools and the bed. Any move input stands Neo up.
+    - On the bed, E sits and holding E sleeps: fade out, `heal_full`, a save/clock hook, fade in. Ari reacts.
+    - Note: AtlasProp hit surfaces are also on layer 8, so the interact logic must prefer the seat.
+    - The sit/sleep poses are placeholders: the idle frame lowered.
+  - **Step 7 — Moving forge fire:** a `FireEffect` node with a flame shader and ember particles synced to the ForgeLight flicker, over the forge opening (forge at (48,124)).
+  - **Wrap-up:**
+    - Update `CLAUDE.md` conventions: HitSurface/HitMaterials, Breakable, Pickup, Seat, Fx, the dialogue box, `speakers.json` and run.
+    - Run the full regression and commit.
+  - **Art brief for Antigravity** (placeholders in use): `neo_run`, `neo_sit`, `neo_sleep`, 64×64 portraits in 6 moods for Ari and Neo, and forge fire frames.
+  - After the pack: the user's bug list, then Phase 1 step 5 (Blacksmith Yard).
 - **Code track (Claude Code) — Phase 1, step 5 (Blacksmith Yard):** `scenes/levels/blacksmith_yard.tscn` (extends `Level`), using the yard tileset, `arthurs_cottage.png` and the yard props (AtlasProp). It has cuttable grass tufts that drop Sols/hearts, and 2–3 Peapods. Repoint the house `FrontDoor.target_scene` from `dev_sandbox.tscn` to it, and add a `from_house` marker by the cottage door plus a DoorTrigger back (`from_yard`).
 - The user has a list of bugs to report. Handle those first.
 - When the real Blacksmith Yard replaces the sandbox, move the `AriIntroEvent` node into it and set `area_id = &"blacksmith_yard"`.
