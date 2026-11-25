@@ -13,6 +13,8 @@ const FENCE_H: Rect2 = Rect2(8, 277, 56, 27)
 const FENCE_V: Rect2 = Rect2(156, 258, 15, 46)
 const BOULDER: Rect2 = Rect2(278, 266, 38, 38)
 
+var _fence_sprites: Array[Sprite2D] = []
+
 @onready var ground: TileMapLayer = $Ground
 @onready var player: Player = $Player
 @onready var debug_label: Label = $DebugLayer/DebugLabel
@@ -80,6 +82,10 @@ func _build_fence() -> void:
 	walls.collision_layer = 1
 	walls.collision_mask = 0
 	add_child(walls)
+	# Fence rails the sword can hit (the nearest fence piece wobbles).
+	for rect: Rect2 in [Rect2(0, -12, w, 30), Rect2(0, h - 27, w, 30), Rect2(0, 0, 16, h), Rect2(w - 16, 0, 16, h)]:
+		var surface: HitSurface = HitSurface.make(self, rect, &"wood")
+		surface.pick_visual = _nearest_fence
 	for rect: Rect2 in [Rect2(0, 0, w, 20), Rect2(0, h - 8, w, 16), Rect2(0, 0, 16, h), Rect2(w - 16, 0, 16, h)]:
 		var shape := CollisionShape2D.new()
 		var box := RectangleShape2D.new()
@@ -100,14 +106,25 @@ func _add_boulder(pos: Vector2) -> void:
 	shape.shape = box
 	shape.position = Vector2(0, -7)
 	body.add_child(shape)
-	body.add_child(_make_sprite(BOULDER))
+	var sprite: Sprite2D = _make_sprite(BOULDER)
+	body.add_child(sprite)
 	add_child(body)
+	HitSurface.make(body, Rect2(-15, -32, 30, 32), &"stone", sprite)
 
 
 func _add_prop(region: Rect2, foot_pos: Vector2) -> void:
 	var sprite: Sprite2D = _make_sprite(region)
 	sprite.position = foot_pos
 	add_child(sprite)
+	_fence_sprites.append(sprite)
+
+
+func _nearest_fence(point: Vector2) -> CanvasItem:
+	var best: Sprite2D = null
+	for f: Sprite2D in _fence_sprites:
+		if best == null or f.global_position.distance_squared_to(point) < best.global_position.distance_squared_to(point):
+			best = f
+	return best
 
 
 ## Sprite whose origin is the bottom-centre of the region (for Y-sorting).

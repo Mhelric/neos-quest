@@ -32,6 +32,7 @@ func _ready() -> void:
 	interact_area.body_entered.connect(_on_body_entered)
 	interact_area.body_exited.connect(_on_body_exited)
 	_set_open(GameState.has_flag(flag))
+	HitSurface.make(self, Rect2(-20, -36, 40, 34), &"wood", sprite)
 
 
 func interact(_player: Node) -> void:

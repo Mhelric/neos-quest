@@ -13,8 +13,14 @@ var total_hits: int = 0
 var _tween: Tween
 
 
+func get_hit_material() -> StringName:
+	return &"straw"
+
+
 func take_hit(damage: int, source_position: Vector2) -> void:
 	total_hits += 1
+	var scene: Node = get_tree().current_scene
+	HitMaterials.play(&"straw", scene if scene != null else get_parent(), global_position + Vector2(0, -22), source_position)
 	hit_taken.emit(damage, total_hits)
 	var side: float = signf(global_position.x - source_position.x)
 	if side == 0.0:

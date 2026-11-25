@@ -78,13 +78,43 @@ static func burst(parent: Node, global_pos: Vector2, cfg: Dictionary = {}) -> CP
 	return p
 
 
+## A tiny drawn impact mark at the point of contact: "star" (sparky
+## 4-point flash for stone/metal) or "ring" (a dust ring for softer stuff).
+## Runs on real time so it shows even during hit-stop.
+static func impact(parent: Node, global_pos: Vector2, kind: String = "star", color: Color = Color("#fff4c2")) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var mark := ImpactMark.new()
+	mark.kind = kind
+	mark.color = color
+	mark.z_index = 3
+	parent.add_child(mark)
+	mark.global_position = global_pos.round()
+
+
 ## A short white flash sprite over a prop (hit feedback).
-static func flash(item: CanvasItem, color: Color = Color(1.6, 1.6, 1.6), time: float = 0.08) -> void:
+static func flash(item: CanvasItem, color: Color = Color(2.2, 2.2, 2.2), time: float = 0.1) -> void:
 	if item == null or not item.is_inside_tree():
 		return
 	item.modulate = color
 	var t: Tween = item.create_tween()
 	t.tween_property(item, "modulate", Color.WHITE, time)
+
+
+## Shakes the player's camera a few pixels.
+static func shake(tree: SceneTree, px: float, time: float = 0.12) -> void:
+	if tree == null:
+		return
+	var player: Node = tree.get_first_node_in_group(&"player")
+	var cam: Camera2D = player.get_node_or_null(^"Camera2D") as Camera2D if player != null else null
+	if cam == null:
+		return
+	var t: Tween = cam.create_tween()
+	var steps: int = 4
+	for i: int in steps:
+		var k: float = 1.0 - float(i) / steps
+		t.tween_property(cam, "offset", Vector2(randf_range(-px, px), randf_range(-px, px)) * k, time / (steps + 1))
+	t.tween_property(cam, "offset", Vector2.ZERO, time / (steps + 1))
 
 
 static func _pixel_texture() -> Texture2D:
@@ -93,3 +123,42 @@ static func _pixel_texture() -> Texture2D:
 		img.set_pixel(0, 0, Color.WHITE)
 		_pixel = ImageTexture.create_from_image(img)
 	return _pixel
+
+
+class ImpactMark extends Node2D:
+	const LIFE_MS: float = 140.0
+	var kind: String = "star"
+	var color: Color = Color.WHITE
+	var _born: int = 0
+
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		_born = Time.get_ticks_msec()
+
+	func _process(_delta: float) -> void:
+		if Time.get_ticks_msec() - _born > LIFE_MS:
+			queue_free()
+		else:
+			queue_redraw()
+
+	func _draw() -> void:
+		var t: float = clampf((Time.get_ticks_msec() - _born) / LIFE_MS, 0.0, 1.0)
+		var ink := Color("#181822", 1.0 - t)
+		if kind == "star":
+			var r: int = 2 + int(round(t * 5.0))
+			for d: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				for i: int in range(1, r + 1):
+					draw_rect(Rect2(d * i - Vector2(1, 1), Vector2(3, 3)), ink)
+			for d: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				for i: int in range(1, r + 1):
+					draw_rect(Rect2(d * i, Vector2(1, 1)), color if i < r else Color(color, 0.6))
+			for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				draw_rect(Rect2(d * maxf(1.0, r - 3.0), Vector2(1, 1)), color)
+			draw_rect(Rect2(-1, -1, 3, 3), Color.WHITE)
+		else:
+			var radius: float = 2.0 + t * 5.0
+			var steps: int = 12
+			for i: int in steps:
+				var a: float = TAU * i / steps
+				var pt: Vector2 = (Vector2(cos(a), sin(a) * 0.7) * radius).round()
+				draw_rect(Rect2(pt, Vector2(1, 1)), Color(color, 1.0 - t))

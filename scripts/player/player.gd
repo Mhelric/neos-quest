@@ -21,7 +21,7 @@ signal parried(source_position: Vector2)
 signal hurt(damage: int)
 signal interacted(target: Node)
 
-enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT }
+enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL }
 enum HitResult { IGNORED, HIT, BLOCKED, PARRIED }
 
 const ANIMATIONS_PATH: String = "res://data/neo_animations.json"
@@ -60,6 +60,9 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export var weapon: WeaponData
 @export var max_combo: int = 3
 @export var slash_lunge_speed: float = 80.0
+## Hitting stone or metal (HitMaterials "recoil") bounces the sword back.
+@export var recoil_time: float = 0.14
+@export var recoil_push: float = 90.0
 
 @export_group("Shield")
 ## 0 = Neo plants his feet while shielding and the d-pad only turns him.
@@ -102,6 +105,7 @@ var _still_time: float = 0.0
 var _dash_left: float = 0.0
 var _dust_left: float = 0.0
 var _roll_boost: float = 1.0
+var _recoil_from: int = 0
 
 @onready var shadow_sprite: Sprite2D = $ShadowSprite
 @onready var back_socket: Node2D = $BackSocket
@@ -159,6 +163,8 @@ func _physics_process(delta: float) -> void:
 			_physics_shield_hold(delta)
 		State.HURT:
 			_physics_hurt(delta)
+		State.RECOIL:
+			_physics_recoil(delta)
 
 	move_and_slide()
 	_update_blink()
@@ -252,7 +258,16 @@ func _enter_state(s: State) -> void:
 		State.HURT:
 			velocity = _knockback_dir * hurt_knockback
 			_combo_step = 0
+		State.RECOIL:
+			velocity = -facing * recoil_push
+			_combo_step = 0
+			_combo_queued = false
 	_play_state_animation(true)
+	if s == State.RECOIL:
+		# The arm swings back the way it came.
+		body_sprite.play_backwards(body_sprite.animation)
+		body_sprite.set_frame_and_progress(_recoil_from, 0.0)
+		_apply_sockets()
 
 
 func _exit_state(s: State) -> void:
@@ -325,6 +340,12 @@ func _physics_shield_hold(delta: float) -> void:
 		velocity = velocity.move_toward(_input_dir * shield_move_speed, acceleration * delta)
 
 
+func _physics_recoil(delta: float) -> void:
+	velocity = velocity.move_toward(Vector2.ZERO, friction * 0.5 * delta)
+	if _state_time >= recoil_time:
+		_change_state(State.IDLE)
+
+
 func _physics_hurt(delta: float) -> void:
 	velocity = velocity.move_toward(Vector2.ZERO, friction * 0.6 * delta)
 	if _state_time >= hurt_time and not GameState.is_dead():
@@ -355,6 +376,8 @@ func _on_body_animation_finished() -> void:
 	match state:
 		State.ROLL:
 			_change_state(State.MOVE if _input_dir != Vector2.ZERO else State.IDLE)
+		State.RECOIL:
+			_change_state(State.IDLE)
 		State.SLASH:
 			if _combo_queued and _combo_step < max_combo:
 				_change_state(State.SLASH)
@@ -367,7 +390,7 @@ func _on_body_animation_finished() -> void:
 
 func _update_run(delta: float) -> void:
 	var was: bool = is_running
-	var blocked: bool = not input_enabled or _dialogue_blocks() 		or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT]
+	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL]
 	if blocked:
 		_run_toggled = false
 	elif Settings.run_mode == Settings.RunMode.TOGGLE and _just_pressed(&"run"):
@@ -435,6 +458,11 @@ func _process_weapon_hits() -> void:
 		_hit_this_swing.append(target)
 		target.call(&"take_hit", damage, global_position)
 		attack_landed.emit(target)
+		var material: StringName = target.call(&"get_hit_material") if target.has_method(&"get_hit_material") else &""
+		if HitMaterials.recoils(material):
+			_recoil_from = body_sprite.frame
+			_change_state(State.RECOIL)
+			return
 
 
 func _try_interact() -> bool:
@@ -514,7 +542,7 @@ func _state_animation_base() -> StringName:
 			return &"run" if is_running else &"walk"
 		State.ROLL:
 			return &"roll"
-		State.SLASH:
+		State.SLASH, State.RECOIL:
 			return &"swing"
 		State.SHIELD_HOLD:
 			return &"block"
@@ -571,7 +599,7 @@ func _apply_sockets() -> void:
 	# the cape (facing up) but pokes out as stray fragments from the front/side.
 	var back: Dictionary = _anchors["walk_back_socket"][dir]
 	var show_sheathed: bool = GameState.has_sword and weapon != null \
-		and state not in [State.SLASH, State.ROLL] and bool(back.get("visible", true))
+		and state not in [State.SLASH, State.ROLL, State.RECOIL] and bool(back.get("visible", true))
 	sheathed_sprite.visible = show_sheathed
 	if show_sheathed:
 		var dy: float = 0.0
@@ -589,7 +617,7 @@ func _apply_sockets() -> void:
 	if not _parry_vfx_playing:
 		slash_vfx.visible = false
 
-	if state == State.SLASH:
+	if state == State.SLASH or state == State.RECOIL:
 		var hand: Dictionary = _swing_anchor(frame)
 		if hand.is_empty():
 			return
@@ -599,7 +627,7 @@ func _apply_sockets() -> void:
 		weapon_sprite.flip_h = flip
 		weapon_sprite.rotation_degrees = float(hand["rot_deg"]) * mirror
 		var vfx_frame: int = int(hand.get("vfx_frame", -1))
-		if vfx_frame >= 0:
+		if vfx_frame >= 0 and state == State.SLASH:
 			var vfx_xy: Array = hand.get("vfx_xy", [32, 32])
 			slash_vfx.visible = true
 			slash_vfx.animation = &"slash"

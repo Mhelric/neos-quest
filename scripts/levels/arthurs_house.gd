@@ -131,6 +131,12 @@ func _build_wall_collisions() -> void:
 		shape.shape = box
 		shape.position = rect.get_center()
 		body.add_child(shape)
+	# The sword clacks off the plaster north wall and the oak side walls.
+	HitSurface.make(self, Rect2(0, 0, w, 76), &"plaster")
+	HitSurface.make(self, Rect2(-16, 0, 18, h), &"wood")
+	HitSurface.make(self, Rect2(w - 2, 0, 18, h), &"wood")
+	HitSurface.make(self, Rect2(0, h, door_left, 16), &"wood")
+	HitSurface.make(self, Rect2(door_right, h, w - door_right, 16), &"wood")
 
 
 func _setup_forge_light() -> void:

@@ -40,6 +40,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(6, 6, 86, 90)
 base_size = Vector2(72, 26)
+hit_material = &"stone"
 
 [node name="Anvil" type="StaticBody2D" parent="."]
 position = Vector2(40, 204)
@@ -47,6 +48,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(100, 55, 39, 41)
 base_size = Vector2(30, 12)
+hit_material = &"metal"
 
 [node name="QuenchBarrel" type="StaticBody2D" parent="."]
 position = Vector2(90, 190)
@@ -54,6 +56,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(146, 60, 28, 36)
 base_size = Vector2(24, 12)
+hit_material = &"wood"
 
 [node name="WeaponRack" type="StaticBody2D" parent="."]
 position = Vector2(136, 96)
@@ -61,6 +64,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(182, 46, 58, 50)
 base_size = Vector2(54, 10)
+hit_material = &"metal"
 
 [node name="Bookshelf" type="StaticBody2D" parent="."]
 position = Vector2(192, 100)
@@ -68,6 +72,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(182, 120, 46, 64)
 base_size = Vector2(44, 14)
+hit_material = &"wood"
 
 [node name="Nightstand" type="StaticBody2D" parent="."]
 position = Vector2(262, 92)
@@ -75,6 +80,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(236, 148, 31, 36)
 base_size = Vector2(28, 12)
+hit_material = &"wood"
 
 [node name="Bed" type="StaticBody2D" parent="."]
 position = Vector2(340, 140)
@@ -82,6 +88,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(8, 114, 52, 70)
 base_size = Vector2(50, 64)
+hit_material = &"fabric"
 
 [node name="BlueprintTable" type="StaticBody2D" parent="."]
 position = Vector2(320, 228)
@@ -89,6 +96,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(70, 125, 48, 59)
 base_size = Vector2(44, 20)
+hit_material = &"wood"
 
 [node name="StoolLeft" type="StaticBody2D" parent="."]
 position = Vector2(282, 222)
@@ -96,6 +104,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(126, 159, 20, 25)
 base_size = Vector2(16, 8)
+hit_material = &"wood"
 
 [node name="StoolRight" type="StaticBody2D" parent="."]
 position = Vector2(358, 222)
@@ -103,6 +112,7 @@ script = ExtResource("3_prop")
 atlas = ExtResource("4_props")
 region = Rect2(152, 159, 20, 25)
 base_size = Vector2(16, 8)
+hit_material = &"wood"
 
 [node name="Rug" type="StaticBody2D" parent="."]
 position = Vector2(184, 216)

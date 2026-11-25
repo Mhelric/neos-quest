@@ -30,14 +30,28 @@ extends StaticBody2D
 		flat_on_floor = value
 		_rebuild()
 
+## What the sword hits (data/hit_materials.json: wood, stone, metal, fabric,
+## foliage, ceramic, grass, plaster). Empty = the sword passes through.
+@export var hit_material: StringName = &""
+
 var _sprite: Sprite2D
 var _shape: CollisionShape2D
+var hit_surface: HitSurface
 
 
 func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 0
 	_rebuild()
+	if not Engine.is_editor_hint() and hit_material != &"" and not flat_on_floor:
+		var inset: float = 2.0
+		var r := Rect2(-region.size.x / 2.0 + inset, -region.size.y + inset, region.size.x - inset * 2.0, region.size.y - inset * 2.0)
+		hit_surface = HitSurface.make(self, r, hit_material, _sprite)
+
+
+## The prop's sprite (for effects that need to move or tint it).
+func get_sprite() -> Sprite2D:
+	return _sprite
 
 
 func _rebuild() -> void:
