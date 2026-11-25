@@ -1,14 +1,11 @@
 extends CanvasLayer
-## In-game HUD (registered as the `HUD` autoload). Three switchable layouts,
+## In-game HUD (registered as the `HUD` autoload). Two switchable layouts,
 ## picked in the pause menu (Settings.hud_style):
 ##
 ## - DAWN_HORIZON (default): bottom-left. The energy bar is the horizon, the
 ##   hearts rise above it in a sunrise arc (a second, wider arc past 6
 ##   hearts), Sols sit at the end of the horizon. Item slots hang bottom-right
 ##   like charms on a ribbon and sway when they change.
-## - FORGE_ANVIL: one anvil-shaped strip at bottom-centre. Hearts rest on the
-##   horn, item slots on the face, energy on the heel, Sols on the base.
-##   Throws sparks when it wakes up.
 ## - ARI_LANTERN: top-right lantern frame holding everything, with a small
 ##   Ari perched beside it who glows whenever a value changes.
 ##
@@ -218,8 +215,6 @@ func _relayout() -> void:
 	_art_size = get_viewport().get_visible_rect().size / ART_SCALE
 	_mini_ari.visible = Settings.hud_style == Settings.HudStyle.ARI_LANTERN
 	match Settings.hud_style:
-		Settings.HudStyle.FORGE_ANVIL:
-			_layout_anvil()
 		Settings.HudStyle.ARI_LANTERN:
 			_layout_lantern()
 		_:
@@ -266,27 +261,6 @@ func _place_arc(start: int, count: int, center: Vector2, radius: float, from_deg
 		_hearts[start + k].position = (center + Vector2(cos(ang), -sin(ang)) * radius).round()
 
 
-func _layout_anvil() -> void:
-	var cx: float = roundf(_art_size.x / 2.0)
-	var h: float = _art_size.y
-	var top: float = h - MARGIN - 54.0
-	_decor.anvil_center_x = cx
-	_decor.anvil_top = top
-	_decor.anvil_bottom = h - MARGIN
-	# Hearts rest on the horn (left), 5 per row, stacking upward.
-	for i: int in _hearts.size():
-		var row: int = i / 5
-		var col: int = i % 5
-		_hearts[i].position = Vector2(cx - 126.0 + col * 17.0, top - 9.0 - row * 16.0)
-	# Item slots on the face (middle).
-	for i: int in 2:
-		_slot_charms[i].position = Vector2(cx - 18.0 + i * 38.0, top - 33.0)
-	# Energy on the heel (right).
-	_energy_frame.position = Vector2(cx + 46.0, top - 17.0)
-	# Sols on the base.
-	_coin.position = Vector2(cx - 22.0, top + 36.0)
-
-
 func _layout_lantern() -> void:
 	var w: float = _art_size.x
 	var rows: int = ceili(_hearts.size() / 5.0)
@@ -311,7 +285,6 @@ func _place_labels() -> void:
 	for i: int in 2:
 		var base: Vector2 = _slot_charms[i].position + Vector2(-16, 33)
 		_slot_keys[i].position = base * s + Vector2(-4, -10)
-	# Lantern/anvil styles: key labels sit right under the slots too.
 
 
 # ------------------------------------------------------------------ events
@@ -320,8 +293,6 @@ func _wake() -> void:
 	_calm_time = 0.0
 	if Settings.hud_style == Settings.HudStyle.ARI_LANTERN and _mini_ari.animation != &"glow_down":
 		_mini_ari.play(&"glow_down")
-	if Settings.hud_style == Settings.HudStyle.FORGE_ANVIL and _art.modulate.a < 0.9:
-		_decor.burst_sparks()
 
 
 func _on_health_changed(current: int, _maximum: int) -> void:
@@ -374,7 +345,7 @@ func _enemy_near(player: Node2D) -> bool:
 	return false
 
 
-## Procedural frames for the three styles (sunrise glow + ribbon, anvil, lantern).
+## Procedural frames for the styles (sunrise glow + ribbon, lantern).
 class HudDecor extends Node2D:
 	var style: int = 0
 	var sun_center: Vector2
@@ -383,35 +354,16 @@ class HudDecor extends Node2D:
 	var ribbon_from: Vector2
 	var ribbon_to: Vector2
 	var charm_points: Array = []
-	var anvil_center_x: float
-	var anvil_top: float
-	var anvil_bottom: float
 	var lantern_rect: Rect2
-	var _sparks: Array[Dictionary] = []
 	var _t: float = 0.0
 
 	func tick(delta: float) -> void:
 		_t += delta
-		for s: Dictionary in _sparks:
-			s.v.y += 90.0 * delta
-			s.p += s.v * delta
-			s.life -= delta
-		_sparks = _sparks.filter(func(s: Dictionary) -> bool: return s.life > 0.0)
 		queue_redraw()
-
-	func burst_sparks() -> void:
-		for i: int in 14:
-			_sparks.append({
-				"p": Vector2(anvil_center_x + randf_range(-30, 30), anvil_top),
-				"v": Vector2(randf_range(-70, 70), randf_range(-110, -40)),
-				"life": randf_range(0.3, 0.7),
-			})
 
 	func _draw() -> void:
 		match style:
-			1:
-				_draw_anvil()
-			2:
+			Settings.HudStyle.ARI_LANTERN:
 				_draw_lantern()
 			_:
 				_draw_horizon()
@@ -451,27 +403,6 @@ class HudDecor extends Node2D:
 			var a: float = PI * i / 24.0
 			pts.append(c + Vector2(cos(a), -sin(a)) * r)
 		return pts
-
-	func _draw_anvil() -> void:
-		var cx: float = anvil_center_x
-		var t: float = anvil_top
-		var b: float = anvil_bottom
-		var body := PackedVector2Array([
-			Vector2(cx - 150, t + 8), Vector2(cx - 128, t), Vector2(cx + 146, t), Vector2(cx + 152, t + 4),
-			Vector2(cx + 152, t + 16), Vector2(cx + 44, t + 18), Vector2(cx + 30, t + 32),
-			Vector2(cx + 52, b), Vector2(cx - 52, b), Vector2(cx - 30, t + 32), Vector2(cx - 44, t + 18),
-			Vector2(cx - 132, t + 14),
-		])
-		var outline := body.duplicate()
-		outline.append(body[0])
-		draw_colored_polygon(body, Color(UiStyle.IRON, 0.92))
-		draw_rect(Rect2(cx - 128, t + 1, 274, 3), UiStyle.IRON_HIGHLIGHT)
-		draw_rect(Rect2(cx - 40, t + 34, 80, 2), UiStyle.IRON_LIGHT)
-		draw_polyline(outline, UiStyle.INK, 2.0)
-		draw_line(Vector2(cx - 128, t), Vector2(cx + 146, t), UiStyle.GOLD, 1.0)
-		for s: Dictionary in _sparks:
-			var a: float = clampf(s.life / 0.4, 0.0, 1.0)
-			draw_rect(Rect2((s.p as Vector2).round(), Vector2(1, 1)), Color(1.0, 0.75, 0.3, a))
 
 	func _draw_lantern() -> void:
 		var r: Rect2 = lantern_rect

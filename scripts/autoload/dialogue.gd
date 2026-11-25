@@ -14,6 +14,7 @@ signal line_started(speaker: Node2D, line: Dictionary)
 signal finished(speaker: Node2D)
 
 const CHARS_PER_SEC: float = 48.0
+const BUBBLE_MIN_W: float = 280.0
 const BUBBLE_MAX_W: float = 620.0
 const BARK_MAX_W: float = 460.0
 const ABOVE_SPEAKER: float = 62.0  # world px above the speaker's origin
@@ -79,13 +80,10 @@ func bark(speaker: Node2D, text: String, duration: float = 2.8) -> void:
 		return
 	_bark_speaker = speaker
 	_bark_text.text = text
-	var font: Font = _bark_text.get_theme_font(&"font")
-	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	_bark_text.custom_minimum_size = Vector2(minf(w + 4.0, BARK_MAX_W), 0)
+	_fit(_bark_bubble, _bark_text, 0.0, BARK_MAX_W)
 	_bark_left = duration
 	_bark_bubble.visible = true
 	_bark_tail.visible = true
-	_bark_bubble.reset_size()
 	_bark_bubble.modulate.a = 0.0
 	_bark_bubble.create_tween().tween_property(_bark_bubble, "modulate:a", 1.0, 0.12)
 
@@ -113,7 +111,9 @@ func _process(delta: float) -> void:
 				_text.visible_characters = -1
 				_next_marker.visible = true
 		_next_marker.modulate.a = 0.55 + 0.45 * sin(Time.get_ticks_msec() / 160.0)
+		_bubble.reset_size()
 		_follow(_bubble, _tail, _speaker)
+		_next_marker.position = _bubble.position + _bubble.size - Vector2(30, 34)
 		_name_tag.position = _bubble.position + Vector2(22, -_name_tag.size.y + 8)
 	if _bark_bubble.visible:
 		if not is_instance_valid(_bark_speaker) or get_tree().paused:
@@ -121,6 +121,7 @@ func _process(delta: float) -> void:
 				_hide_bark()
 			return
 		_bark_left -= delta
+		_bark_bubble.reset_size()
 		_follow(_bark_bubble, _bark_tail, _bark_speaker)
 		if _bark_left <= 0.0:
 			_hide_bark()
@@ -137,7 +138,7 @@ func _next_line() -> void:
 	_chars = 0.0
 	_typing = true
 	_next_marker.visible = false
-	_bubble.reset_size()
+	_fit(_bubble, _text, BUBBLE_MIN_W, BUBBLE_MAX_W)
 	line_started.emit(_speaker, line)
 
 
@@ -147,11 +148,27 @@ func _end() -> void:
 	_bubble.visible = false
 	_tail.visible = false
 	_name_tag.visible = false
+	_next_marker.visible = false
 	if is_instance_valid(speaker):
 		speaker.process_mode = _speaker_mode
 	get_tree().paused = false
 	_input_block_until = Time.get_ticks_msec() + 250
 	finished.emit(speaker)
+
+
+## Sizes a bubble to its text: as wide as the text up to `max_w`, wrapping
+## beyond that. The wrap width is set on the label before measuring so an
+## autowrap label never measures itself at a stale narrow width (which made
+## bubbles very tall).
+func _fit(bubble: PanelContainer, label: Label, min_w: float, max_w: float) -> void:
+	var font: Font = label.get_theme_font(&"font")
+	var font_size: int = label.get_theme_font_size(&"font_size")
+	var w: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 6.0
+	w = clampf(ceilf(w), min_w, max_w)
+	label.custom_minimum_size = Vector2(w, 0)
+	label.size = Vector2(w, label.size.y)
+	bubble.size = Vector2.ZERO
+	bubble.reset_size()
 
 
 func _hide_bark() -> void:
@@ -184,27 +201,26 @@ func _build() -> void:
 	# Conversation bubble.
 	_bubble = PanelContainer.new()
 	var box: StyleBoxFlat = UiStyle.panel(UiStyle.PARCHMENT, UiStyle.INK, 5)
-	box.content_margin_top = 26
-	box.content_margin_bottom = 20
+	box.content_margin_top = 24
+	box.content_margin_bottom = 18
+	box.content_margin_right = 34
 	box.shadow_size = 1
 	_bubble.add_theme_stylebox_override(&"panel", box)
-	_bubble.custom_minimum_size = Vector2(320, 0)
 	_bubble.visible = false
 
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override(&"separation", 6)
-	_bubble.add_child(col)
 	_text = UiStyle.label("", 30, UiStyle.INK)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size = Vector2(BUBBLE_MAX_W, 0)
-	col.add_child(_text)
-	_next_marker = UiStyle.label("v", 24, UiStyle.GOLD_DARK)
-	_next_marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	col.add_child(_next_marker)
+	_text.custom_minimum_size = Vector2(BUBBLE_MIN_W, 0)
+	_bubble.add_child(_text)
+	# The "next" arrow sits in the bubble's bottom-right corner, outside the
+	# layout, so it doesn't add a row of height.
+	_next_marker = UiStyle.label("v", 22, UiStyle.GOLD_DARK)
+	_next_marker.visible = false
 
 	_tail = _make_tail()
 	add_child(_tail)
 	add_child(_bubble)
+	add_child(_next_marker)
 
 	# Name tag sits on the bubble's top edge.
 	_name = UiStyle.label("Ari", 24, UiStyle.INK)

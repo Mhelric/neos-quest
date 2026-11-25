@@ -1,6 +1,6 @@
 # HUD concepts
 
-Neo's Quest has three HUD styles. The player switches between them in the pause menu (Esc / Start → *HUD style*). The choice is saved in `user://settings.cfg` (`Settings.hud_style`). All three are drawn by `scripts/ui/hud.gd` from the same pieces:
+Neo's Quest has two HUD styles. The player switches between them in the pause menu (Esc / Start → *HUD style*). The choice is saved in `user://settings.cfg` (`Settings.hud_style`). Both are drawn by `scripts/ui/hud.gd` from the same pieces:
 
 - Hearts (`hud_hearts_16x16.png`).
 - The energy bar (`hud_energy_bar.png`). It shows `GameState.energy`; the Low-Energy row is used when it drops below 25 %.
@@ -21,17 +21,7 @@ The game is about a dawn coming back to a sleeping world, so Neo's life is a sun
 - **Bottom-right:** the item charms hang from a gold ribbon pegged at both ends, like charms on a necklace. They sway a little when Neo moves.
 - **Why it works:** the bottom of the screen stays clear above the horizon line. The corners frame the play area without boxing it in.
 
-## 2. Forge Anvil
-
-Neo is a blacksmith's son, so the HUD is the anvil he grew up next to.
-
-- **Bottom-centre:** an iron anvil silhouette. The hearts sit on the face on the left, and the energy bar on the right like a cooling blade.
-- **Item charms:** they rest on the horn of the anvil, with their key hints stamped into the iron.
-- **Sol counter:** it sits in the anvil's waist.
-- **Sparks:** when the HUD wakes up from its faded state, a burst of forge sparks flies off the anvil.
-- **Why it works:** it's heavy, warm and grounded, and fits fights in tight rooms.
-
-## 3. Ari's Lantern
+## 2. Ari's Lantern
 
 Ari is the light Neo follows, so the HUD is a lantern she keeps lit for him.
 
@@ -40,7 +30,7 @@ Ari is the light Neo follows, so the HUD is a lantern she keeps lit for him.
 - **Mini Ari:** a small Ari perches next to the lantern and plays her `glow` animation whenever a value changes (taking damage, gaining Sols, getting a new item).
 - **Why it works:** the bottom of the screen is left completely clear for the world. It also ties the HUD to the story's companion.
 
-## Shared behaviour (all styles)
+## Shared behaviour (both styles)
 
 - **Calm fade:** after 4 s of calm, the HUD fades to 40 % (*HUD fades when calm*, on by default).
   - It wakes right away when a value changes, when an enemy is within 240 px, when Neo is at 1 heart or less, or while Neo is invulnerable.
@@ -51,5 +41,16 @@ Ari is the light Neo follows, so the HUD is a lantern she keeps lit for him.
 ## Ideas parked for later
 
 - A day/night tint on Dawn Horizon's sun that matches the area's time of day.
-- Anvil cracks that show the sword tier on Forge Anvil.
 - Ari's Lantern dimming when Ari is away (story beats where she leaves Neo).
+
+## Removed: Forge Anvil
+
+The user tried it and didn't like it, so it was cut. The idea is kept here only for reference:
+
+Neo is a blacksmith's son, so the HUD is the anvil he grew up next to.
+
+- **Bottom-centre:** an iron anvil silhouette. The hearts sit on the face on the left, and the energy bar on the right like a cooling blade.
+- **Item charms:** they rest on the horn of the anvil, with their key hints stamped into the iron.
+- **Sol counter:** it sits in the anvil's waist.
+- **Sparks:** when the HUD wakes up from its faded state, a burst of forge sparks flies off the anvil.
+- **Why it works:** it's heavy, warm and grounded, and fits fights in tight rooms.

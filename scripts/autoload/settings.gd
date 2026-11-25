@@ -5,10 +5,12 @@ extends Node
 
 signal changed(key: StringName)
 
-enum HudStyle { DAWN_HORIZON, FORGE_ANVIL, ARI_LANTERN }
+enum HudStyle { DAWN_HORIZON, ARI_LANTERN }
 
 const PATH: String = "user://settings.cfg"
-const HUD_STYLE_NAMES: PackedStringArray = ["Dawn Horizon", "Forge Anvil", "Ari's Lantern"]
+const HUD_STYLE_NAMES: PackedStringArray = ["Dawn Horizon", "Ari's Lantern"]
+## Saved by id so styles can be added or removed without breaking old files.
+const HUD_STYLE_IDS: PackedStringArray = ["dawn_horizon", "ari_lantern"]
 
 ## Which HUD layout to show (see `scripts/ui/hud.gd`).
 var hud_style: HudStyle = HudStyle.DAWN_HORIZON:
@@ -56,7 +58,11 @@ func load_settings() -> void:
 	if cfg.load(PATH) != OK:
 		return
 	_loading = true
-	hud_style = clampi(int(cfg.get_value("hud", "style", 0)), 0, HudStyle.size() - 1) as HudStyle
+	var id: String = String(cfg.get_value("hud", "style_id", ""))
+	if id == "":
+		# Older files saved an index into [dawn, anvil (removed), lantern].
+		id = "ari_lantern" if int(cfg.get_value("hud", "style", 0)) == 2 else "dawn_horizon"
+	hud_style = maxi(0, HUD_STYLE_IDS.find(id)) as HudStyle
 	hud_autofade = bool(cfg.get_value("hud", "autofade", true))
 	ari_chatter = bool(cfg.get_value("ari", "chatter", true))
 	_loading = false
@@ -64,7 +70,7 @@ func load_settings() -> void:
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
-	cfg.set_value("hud", "style", int(hud_style))
+	cfg.set_value("hud", "style_id", HUD_STYLE_IDS[int(hud_style)])
 	cfg.set_value("hud", "autofade", hud_autofade)
 	cfg.set_value("ari", "chatter", ari_chatter)
 	cfg.save(PATH)

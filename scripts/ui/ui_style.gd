@@ -11,9 +11,6 @@ const PARCHMENT_SHADE: Color = Color("#e2d2b0")
 const GOLD: Color = Color("#e8b04a")
 const GOLD_DARK: Color = Color("#9c6a22")
 const AQUA: Color = Color("#7fe3e8")
-const IRON: Color = Color("#2d3040")
-const IRON_LIGHT: Color = Color("#4a4f66")
-const IRON_HIGHLIGHT: Color = Color("#7d84a3")
 const RUBY: Color = Color("#e0404f")
 
 

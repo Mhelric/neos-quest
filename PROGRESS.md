@@ -72,13 +72,13 @@
   - `ShadowTexture.get_ellipse(size)` (`scripts/components/shadow_texture.gd`) is a shared ground-shadow helper.
   - There are 2 Peapods in `dev_sandbox.tscn` for now. Run from the house: open the chest, go out the door, fight.
 
-- **HUD + Ari (Whisp) companion — DONE** (35 checks in `verify_ari.gd`; player, Peapod and house suites still pass; screenshots checked):
+- **HUD + Ari (Whisp) companion — DONE** (42 checks in `verify_ari.gd`; player, Peapod and house suites still pass; screenshots checked):
   - **New autoloads** (registered in `project.godot` in this order, after `SceneTransition`):
     - `Settings` (`scripts/autoload/settings.gd`): `hud_style`, `hud_autofade` and `ari_chatter`, saved to `user://settings.cfg`. Emits `changed(key)`.
     - `Dialogue` (`scripts/autoload/dialogue.gd`): speech bubbles, described below.
     - `HUD` (`scripts/ui/hud.gd`).
     - `PauseMenu` (`scripts/ui/pause_menu.gd`).
-  - **HUD:** three switchable styles, Dawn Horizon (default), Forge Anvil and Ari's Lantern. The design write-up is in `docs/hud_concepts.md`.
+  - **HUD:** two switchable styles, Dawn Horizon (default) and Ari's Lantern. Forge Anvil was removed at the user's request. The setting is now saved by id (`style_id`), and old files are migrated. The design write-up is in `docs/hud_concepts.md`.
     - It shows hearts, energy, Sols, and the sword and shield charms with J/K hints.
     - It fades when things are calm, and shakes and flashes on damage.
   - **Energy:** `GameState` now has energy (`energy`, `max_energy`, `spend_energy()`, and regen after a 1 s delay). Nothing spends it yet; it's ready for tools in Phase 2.
@@ -86,6 +86,7 @@
   - **Dialogue system:**
     - `Dialogue.talk(speaker, lines)` pauses the world, shows a parchment bubble with a gold name tag that follows the speaker, and types the text out. E, A or J skips or advances.
     - `Dialogue.bark(speaker, text)` shows a short comment without pausing.
+    - Bubbles are sized to their text: as wide as the line (talk bubbles 280–620 px, barks up to 460 px), wrapping only past that. The wrap width is set before measuring, which fixes very tall bubbles. The "next" arrow sits in the corner instead of taking its own row.
     - After a talk ends, `Player._just_pressed` ignores input for 250 ms, so the closing press doesn't swing the sword or restart the talk.
   - **`DialogueBook`** (`scripts/components/dialogue_book.gd`):
     - Lines are data in JSON (`data/dialogue/ari.json`).
