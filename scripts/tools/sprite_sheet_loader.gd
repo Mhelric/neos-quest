@@ -37,8 +37,9 @@ static func build_directional(config_path: String) -> SpriteFrames:
 			push_error("SpriteSheetLoader: missing sheet %s" % anim["sheet"])
 			continue
 		var indices: Array = anim.get("frames", [])
-		for row: int in directions.size():
-			add_grid_animation(frames, StringName("%s_%s" % [anim["name"], directions[row]]), texture,
+		var anim_dirs: PackedStringArray = PackedStringArray(anim.get("directions", directions))
+		for row: int in anim_dirs.size():
+			add_grid_animation(frames, StringName("%s_%s" % [anim["name"], anim_dirs[row]]), texture,
 				cell, int(anim["cols"]), row, float(anim.get("fps", 10.0)), bool(anim.get("loop", true)), indices)
 	_cache[config_path] = frames
 	return frames

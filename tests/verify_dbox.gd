@@ -76,7 +76,7 @@ func run() -> void:
 	check(not P.is_important("villager"), "unknown speaker is not important")
 	var t1 = P.get_texture("ari", "neutral")
 	var t2 = P.get_texture("ari", "angry")
-	check(t1 != null and t2 != null and t1.atlas != t2.atlas, "Ari placeholder changes sprite per mood")
+	check(t1 != null and t2 != null and (t1.atlas != t2.atlas or t1.region != t2.region), "Ari portrait changes texture/region per mood")
 	check(P.normalize_mood("scold") == "angry" and P.normalize_mood("glow") == "surprised" and P.normalize_mood("idle") == "neutral", "old moods map to the 6 portrait moods")
 
 	var lines = [
@@ -106,7 +106,7 @@ func run() -> void:
 	await advance()
 	await frames(80)
 	check(dlg._box.size.y <= 270.0, "long line fits in the box (h=%d)" % dlg._box.size.y)
-	check(dlg._badge.mood == "embarrassed", "placeholder mood badge shows")
+	check((dlg._badge.mood == "embarrassed") if P.is_placeholder("ari") else (dlg._badge.mood == ""), "mood badge matches placeholder vs real portrait mode")
 	await shot("dbox_ari_long")
 	await advance()
 	await frames(5)

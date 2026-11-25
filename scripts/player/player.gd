@@ -43,8 +43,6 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export_group("Run")
 ## Shift / L3 (Settings.run_mode: toggle or hold). Running is free.
 @export var run_speed: float = 210.0
-## Toggle mode switches the run off after standing still this long.
-@export var run_stop_after_still: float = 0.4
 ## With the Dash unlocked (GameState.has_dash), a run starts with a burst.
 @export var dash_speed: float = 330.0
 @export var dash_time: float = 0.25
@@ -102,9 +100,9 @@ var _anchors: Dictionary = {}
 var _cell_size: Vector2 = Vector2(64, 64)
 var _pivot_foot: Vector2 = Vector2(32, 61)
 var _parry_vfx_playing: bool = false
-var _run_toggled: bool = false
-var _has_run: bool = false
-var _still_time: float = 0.0
+## Toggle-run state. Static, so it carries through doors into the next
+## area: once Shift turns running on, only Shift turns it off.
+static var _run_toggled: bool = false
 var _dash_left: float = 0.0
 var _dust_left: float = 0.0
 var _roll_boost: float = 1.0
@@ -117,6 +115,11 @@ var _base_sprite_offset: Vector2 = Vector2.ZERO
 
 ## Hold `interact` this long while seated on a bed to fall asleep.
 const SLEEP_HOLD_TIME: float = 0.6
+## Fun idle animations that play after Neo stands still for a few seconds.
+const IDLE_QUIRKS: Array[StringName] = [&"idle_stretch", &"idle_breeze", &"idle_fidget"]
+
+var _idle_quirk_left: float = 6.5
+var _idle_quirk_active: StringName = &""
 
 @onready var feet_collision: CollisionShape2D = $FeetCollision
 
@@ -145,6 +148,8 @@ func _ready() -> void:
 	_base_sprite_offset = _cell_size / 2.0 - _pivot_foot
 	body_sprite.offset = _base_sprite_offset
 	body_sprite.frame_changed.connect(_apply_sockets)
+	_layer_socket(back_socket, -1)
+	_layer_socket(hand_socket, 1)
 	body_sprite.animation_finished.connect(_on_body_animation_finished)
 
 	_setup_vfx()
@@ -297,6 +302,7 @@ func face(direction: Vector2) -> void:
 	facing = new_facing
 	hitbox_pivot.rotation = facing.angle()
 	facing_changed.emit(facing)
+	_cancel_idle_quirk()
 	_play_state_animation()
 
 
@@ -313,6 +319,7 @@ func _change_state(new_state: State) -> void:
 
 
 func _enter_state(s: State) -> void:
+	_cancel_idle_quirk()
 	match s:
 		State.ROLL:
 			_roll_boost = roll_run_bonus if is_running else 1.0
@@ -336,11 +343,13 @@ func _enter_state(s: State) -> void:
 			_combo_queued = false
 		State.SIT:
 			velocity = Vector2.ZERO
-			body_sprite.offset = _base_sprite_offset + Vector2(0, 4.0)
+			var has_sit: bool = body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sit_down")
+			body_sprite.offset = _base_sprite_offset + (Vector2.ZERO if has_sit else Vector2(0, 4.0))
 			z_index = 1
 		State.SLEEP:
 			velocity = Vector2.ZERO
-			body_sprite.offset = _base_sprite_offset + Vector2(0, 6.0)
+			var has_sleep: bool = body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sleep_down")
+			body_sprite.offset = _base_sprite_offset + (Vector2(0, -4.0) if has_sleep else Vector2(0, 6.0))
 			z_index = 1
 	_play_state_animation(true)
 	if s == State.RECOIL:
@@ -376,6 +385,10 @@ func _physics_free_move(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 		if state != State.IDLE:
 			_change_state(State.IDLE)
+		elif not _dialogue_blocks() and _idle_quirk_active == &"":
+			_idle_quirk_left -= delta
+			if _idle_quirk_left <= 0.0:
+				_try_play_idle_quirk()
 
 
 func _physics_roll() -> void:
@@ -503,6 +516,10 @@ func _try_start_action() -> bool:
 
 func _on_body_animation_finished() -> void:
 	match state:
+		State.IDLE:
+			if _idle_quirk_active != &"":
+				_cancel_idle_quirk()
+				_play_state_animation(true)
 		State.ROLL:
 			_change_state(State.MOVE if _input_dir != Vector2.ZERO else State.IDLE)
 		State.RECOIL:
@@ -520,23 +537,13 @@ func _on_body_animation_finished() -> void:
 func _update_run(delta: float) -> void:
 	var was: bool = is_running
 	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL, State.SIT, State.SLEEP]
-	if blocked:
-		_run_toggled = false
-	elif Settings.run_mode == Settings.RunMode.TOGGLE and _just_pressed(&"run"):
+	# Toggle mode: Shift is the only thing that switches running on or off.
+	# Stopping, attacking, blocking, rolling, talking and doors just pause it;
+	# Neo runs again as soon as he moves.
+	if Settings.run_mode == Settings.RunMode.TOGGLE and _just_pressed(&"run") and not _dialogue_blocks():
 		_run_toggled = not _run_toggled
-		_has_run = false
-	if _input_dir == Vector2.ZERO:
-		_still_time += delta
-		# Only a run that actually happened times out, so Shift can be
-		# pressed before starting to move.
-		if _still_time >= run_stop_after_still and _has_run:
-			_run_toggled = false
-	else:
-		_still_time = 0.0
 	var wants: bool = _pressed(&"run") if Settings.run_mode == Settings.RunMode.HOLD else _run_toggled
 	is_running = wants and not blocked and _input_dir != Vector2.ZERO
-	if is_running:
-		_has_run = true
 	if is_running and not was and GameState.has_dash and GameState.spend_energy(dash_energy_cost):
 		_dash_left = dash_time
 		_kick_dust(6, 40.0)
@@ -723,8 +730,10 @@ func _state_animation_base() -> StringName:
 
 
 func _play_state_animation(restart: bool = false) -> void:
-	var anim: StringName = StringName("%s_%s" % [_state_animation_base(), _dir_name()])
-	body_sprite.flip_h = facing.x < 0.0
+	var base: StringName = _state_animation_base()
+	var dir_key: String = "down" if base == &"sleep" else _dir_name()
+	var anim: StringName = StringName("%s_%s" % [base, dir_key])
+	body_sprite.flip_h = facing.x < 0.0 and base != &"sleep"
 	if restart or not body_sprite.is_playing() or not _same_base(body_sprite.animation, anim):
 		body_sprite.stop()
 		body_sprite.play(anim)
@@ -749,6 +758,26 @@ func _animation_length(base: StringName) -> float:
 	if frames == null or not frames.has_animation(anim):
 		return 0.0
 	return frames.get_frame_count(anim) / frames.get_animation_speed(anim)
+
+
+func _cancel_idle_quirk() -> void:
+	_idle_quirk_active = &""
+	_idle_quirk_left = randf_range(5.5, 8.5)
+
+
+func _try_play_idle_quirk() -> void:
+	if body_sprite.sprite_frames == null or IDLE_QUIRKS.is_empty():
+		_idle_quirk_left = 7.0
+		return
+	var quirk: StringName = IDLE_QUIRKS[randi() % IDLE_QUIRKS.size()]
+	var anim := StringName("%s_%s" % [quirk, _dir_name()])
+	if not body_sprite.sprite_frames.has_animation(anim):
+		_idle_quirk_left = 7.0
+		return
+	_idle_quirk_active = quirk
+	body_sprite.flip_h = facing.x < 0.0
+	body_sprite.play(anim)
+	_apply_sockets()
 
 
 # --------------------------------------------------------------- layered sockets
@@ -778,7 +807,7 @@ func _apply_sockets() -> void:
 				dy = float(bob[frame % bob.size()])
 		back_socket.position = _cell_to_local(float(back["x"]), float(back["y"]) + dy, flip)
 		back_socket.rotation_degrees = float(back.get("rot_deg", 0.0)) * mirror
-		back_socket.z_index = int(back.get("z_index", -1))
+		_layer_socket(back_socket, int(back.get("z_index", -1)))
 		sheathed_sprite.flip_h = flip
 
 	weapon_sprite.visible = false
@@ -791,7 +820,7 @@ func _apply_sockets() -> void:
 		if hand.is_empty():
 			return
 		hand_socket.position = _cell_to_local(float(hand["x"]), float(hand["y"]), flip)
-		hand_socket.z_index = int(hand.get("z_index", 1))
+		_layer_socket(hand_socket, int(hand.get("z_index", 1)))
 		weapon_sprite.visible = true
 		weapon_sprite.flip_h = flip
 		weapon_sprite.rotation_degrees = float(hand["rot_deg"]) * mirror
@@ -809,10 +838,21 @@ func _apply_sockets() -> void:
 		var idx: int = 1 if state == State.SHIELD_PARRY else 0
 		var shield: Dictionary = _anchors["block_shield_socket"][dir][idx]
 		hand_socket.position = _cell_to_local(float(shield["x"]), float(shield["y"]), flip)
-		hand_socket.z_index = int(shield.get("z_index", 1))
+		_layer_socket(hand_socket, int(shield.get("z_index", 1)))
 		shield_sprite.visible = true
 		shield_sprite.frame = int(shield.get("frame", 0))
 		shield_sprite.flip_h = flip
+
+
+## Puts a socket in front of (z > 0) or behind (z <= 0) Neo's body by
+## draw order inside the Player, never by z_index: a z_index lifts the sword
+## above every Y-sorted prop, so it showed through the forge and trees.
+func _layer_socket(socket: Node2D, z: int) -> void:
+	socket.z_index = 0
+	var body_idx: int = body_sprite.get_index()
+	var idx: int = socket.get_index()
+	if (z > 0 and idx < body_idx) or (z <= 0 and idx > body_idx):
+		move_child(socket, body_idx)
 
 
 func _swing_anchor(frame: int) -> Dictionary:
