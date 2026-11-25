@@ -2,8 +2,10 @@ class_name Peapod
 extends CharacterBody2D
 ## Corrupted seed-spitter (Phase 1, step 4). Scuttles on four vine legs to
 ## keep mid-range distance from Neo, plants its feet (WINDUP, the puffed
-## cheeks are the parry cue) and spits a PeaProjectile. A parried pea stuns
-## it; stunned Peapods take double sword damage.
+## cheeks are the parry cue) and spits a PeaProjectile. Peas only fly in
+## straight lines (up/down/left/right), so it first lines itself up with Neo's
+## row or column. A parried pea stuns it; stunned Peapods take double sword
+## damage. On death it breaks apart into pixels (PixelDissolve).
 ##
 ## Animations come from `data/peapod_animations.json`; tune behaviour with
 ## the exports below.
@@ -36,13 +38,20 @@ const PEA_SCENE: PackedScene = preload("res://scenes/enemies/pea_projectile.tscn
 @export var spit_cooldown: float = 1.9
 @export var first_spit_delay: float = 0.9
 ## How long the puffed-cheek frame is held before firing (parry cue).
-@export var windup_hold: float = 0.35
+@export var windup_hold: float = 0.5
 @export var pea_damage: int = 1
-@export var pea_speed: float = 130.0
+@export var pea_speed: float = 115.0
+## Max time it stays planted after spitting while its pea is still flying.
+@export var watch_pea_time: float = 2.2
+## How close (px) to Neo's row/column it must be before it spits.
+@export var align_tolerance: float = 5.0
+## Gives up lining up after this long and tries again a bit later.
+@export var align_give_up: float = 2.5
 
 @export_group("Stun & contact")
 @export var stun_time: float = 2.6
 @export var contact_damage: int = 1
+@export var death_time: float = 0.8
 
 var state: State = State.IDLE
 var health: int = 0
@@ -57,6 +66,10 @@ var _wander_dir: Vector2 = Vector2.ZERO
 var _strafe_sign: float = 1.0
 var _strafe_time: float = 0.0
 var _fired: bool = false
+var _align_time: float = 0.0
+var _shot_dir: Vector2 = Vector2.DOWN
+var _pea: PeaProjectile
+var _spit_done: bool = false
 var _muzzle: Dictionary = {}
 var _flash_tween: Tween
 
@@ -98,6 +111,9 @@ func _physics_process(delta: float) -> void:
 			_tick_windup(delta)
 		State.SPIT:
 			velocity = Vector2.ZERO
+			# Stays planted watching its pea, so a parried pea can come back.
+			if _spit_done and not _watching_pea():
+				_change_state(State.SCUTTLE)
 		State.STUNNED:
 			velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
 			if _state_time >= stun_time:
@@ -165,8 +181,35 @@ func _tick_scuttle(delta: float) -> void:
 	velocity = move.normalized() * scuttle_speed
 	body_sprite.speed_scale = 1.0
 
-	if _spit_timer <= 0.0 and dist <= preferred_max * 1.35:
+	if _spit_timer <= 0.0 and dist <= preferred_max * 1.4:
+		_line_up(to_target, delta)
+	else:
+		_align_time = 0.0
+
+
+## Moves sideways onto Neo's row or column, then spits straight along it.
+func _line_up(to_target: Vector2, delta: float) -> void:
+	var horizontal: bool = absf(to_target.x) >= absf(to_target.y)
+	var along: float = absf(to_target.x) if horizontal else absf(to_target.y)
+	var offset: float = to_target.y if horizontal else to_target.x
+	var axis: Vector2 = Vector2(signf(to_target.x), 0) if horizontal else Vector2(0, signf(to_target.y))
+	if absf(offset) <= align_tolerance and along >= preferred_min * 0.5:
+		_shot_dir = axis
+		_align_time = 0.0
 		_change_state(State.WINDUP)
+		return
+	_align_time += delta
+	if _align_time >= align_give_up:
+		_align_time = 0.0
+		_spit_timer = 0.6
+		return
+	var side: Vector2 = Vector2(0, signf(offset)) if horizontal else Vector2(signf(offset), 0)
+	var side_speed: float = minf(scuttle_speed, absf(offset) * 10.0)
+	var keep: Vector2 = Vector2.ZERO
+	if along < preferred_min * 0.8:
+		keep = -axis * scuttle_speed * 0.5
+	velocity = side * side_speed + keep
+	_set_facing(axis, false)
 
 
 func _tick_windup(delta: float) -> void:
@@ -196,12 +239,12 @@ func _change_state(next: State) -> void:
 				_spit_timer = maxf(_spit_timer, first_spit_delay)
 			_play(&"scuttle")
 		State.WINDUP:
-			if _target != null:
-				_set_facing(_target.global_position - global_position, false)
+			facing = _shot_dir
 			_hold_left = windup_hold
 			_fired = false
 			_play(&"spit", true)
 		State.SPIT:
+			_spit_done = false
 			body_sprite.play()
 		State.STUNNED:
 			_play(&"stunned", true)
@@ -272,17 +315,13 @@ func _spawn_pea() -> void:
 	if facing == Vector2.LEFT:
 		muzzle.x = -muzzle.x
 	var ground_start: Vector2 = global_position + Vector2(muzzle.x, 0.0)
-	var aim: Vector2 = facing
-	if _target != null:
-		aim = (_target.global_position - ground_start).normalized()
-		# Keep the shot inside the cone the Peapod is facing.
-		if aim.dot(facing) < 0.5:
-			aim = facing
+	var aim: Vector2 = facing  # always a straight line
 	var pea: PeaProjectile = PEA_SCENE.instantiate() as PeaProjectile
 	pea.speed = pea_speed
 	pea.damage = pea_damage
 	get_parent().add_child(pea)
 	pea.launch(ground_start, aim, -muzzle.y, self)
+	_pea = pea
 	_spit_timer = spit_cooldown
 
 
@@ -292,10 +331,11 @@ func _die() -> void:
 	contact_hitbox.set_deferred(&"monitoring", false)
 	body_sprite.pause()
 	defeated.emit()
-	var tween: Tween = create_tween()
-	tween.tween_property(body_sprite, "self_modulate", Color(3, 3, 3, 1), 0.08)
-	tween.tween_property(self, "scale", Vector2(1.25, 0.2), 0.18).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(self, "modulate:a", 0.0, 0.18)
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	body_sprite.self_modulate = Color.WHITE
+	var tween: Tween = PixelDissolve.play(body_sprite, death_time)
+	tween.parallel().tween_property(shadow_sprite, "modulate:a", 0.0, death_time)
 	tween.tween_callback(queue_free)
 
 
@@ -366,6 +406,17 @@ func _on_frame_changed() -> void:
 		_spawn_pea()
 
 
+## True while its pea is still on the way to Neo or coming back reflected.
+func _watching_pea() -> bool:
+	if _state_time >= watch_pea_time or not is_instance_valid(_pea) or _pea._done:
+		return false
+	if _pea.is_reflected or _target == null:
+		return true
+	var pea_dist: float = global_position.distance_to(_pea.global_position)
+	return pea_dist < global_position.distance_to(_target.global_position) + 24.0
+
+
 func _on_animation_finished() -> void:
 	if state == State.SPIT:
-		_change_state(State.SCUTTLE)
+		_spit_done = true
+		_play(&"idle")

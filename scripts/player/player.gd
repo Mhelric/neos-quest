@@ -53,7 +53,7 @@ const DIAGONAL_THRESHOLD: float = 0.3
 ## 0 = Neo plants his feet while shielding and the d-pad only turns him.
 ## Raise it once a shield-walk animation exists (otherwise he glides).
 @export var shield_move_speed: float = 0.0
-@export var parry_window: float = 0.18
+@export var parry_window: float = 0.3
 ## Minimum dot(facing, direction to attacker) for the shield to cover a hit.
 @export var shield_cover_dot: float = 0.35
 

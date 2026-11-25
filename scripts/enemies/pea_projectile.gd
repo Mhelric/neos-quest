@@ -2,13 +2,12 @@ class_name PeaProjectile
 extends Area2D
 ## Seed spat by a Peapod. Flies straight at mid-air `height` (the shadow
 ## stays on the ground). On Neo's hurtbox it follows the hit conventions:
-## PARRIED -> flies back at the shooter `reflect_speed_scale` times faster and
-## can hit enemies; BLOCKED/HIT -> pops; IGNORED (rolling) -> passes through.
+## PARRIED -> flies straight back along its line `reflect_speed_scale` times
+## faster and can hit enemies; BLOCKED/HIT -> pops; IGNORED (rolling) -> passes through.
 
 const SHEET: Texture2D = preload("res://assets/sprites/enemies/pea_projectile_16x16.png")
 const MASK_NORMAL: int = 1 | 4      # World + PlayerHurtbox
 const MASK_REFLECTED: int = 1 | 32  # World + EnemyHurtbox
-const REFLECT_HEIGHT: float = 22.0
 
 @export var speed: float = 130.0
 @export var damage: int = 1
@@ -17,7 +16,7 @@ const REFLECT_HEIGHT: float = 22.0
 
 var direction: Vector2 = Vector2.RIGHT
 var is_reflected: bool = false
-## Node that fired this pea; a parried pea homes back to it.
+## Node that fired this pea (it waits in place while the pea is in flight).
 var shooter: Node2D
 ## Pixels above the ground the pea flies at (sprite offset; shadow at 0).
 var height: float = 20.0
@@ -74,16 +73,6 @@ func _physics_process(delta: float) -> void:
 	if _life >= max_lifetime:
 		_pop()
 		return
-	if is_reflected and is_instance_valid(shooter):
-		# Home in on the shooter and drop to its body height so it can't miss.
-		height = move_toward(height, REFLECT_HEIGHT, 160.0 * delta)
-		sprite.position.y = -height
-		shape.position.y = -height
-		var to_target: Vector2 = shooter.global_position - global_position
-		if to_target.length() < 6.0:
-			_hit_reflect_target(shooter)
-			return
-		direction = direction.slerp(to_target.normalized(), minf(1.0, delta * 8.0)).normalized()
 	global_position += direction * speed * delta
 
 
@@ -93,10 +82,7 @@ func reflect() -> void:
 	collision_layer = 8  # layer 4: PlayerWeapon
 	collision_mask = MASK_REFLECTED
 	_life = 0.0
-	if is_instance_valid(shooter):
-		direction = global_position.direction_to(shooter.global_position)
-	else:
-		direction = -direction
+	direction = -direction  # straight back along the same line
 	sprite.play(&"reflected")
 
 

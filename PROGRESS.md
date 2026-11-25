@@ -42,7 +42,7 @@
     - The hit conventions are in `CLAUDE.md`.
   - `scenes/objects/training_dummy.tscn` (`TrainingDummy`) wobbles and flashes on hit. It can be reused in the yard.
   - `scenes/levels/dev_sandbox.tscn` is a fenced grass yard with 2 dummies, a debug readout, and F1 to simulate a hit from the front. Since step 3 it stands in for the Blacksmith Yard (see below).
-  - All tuning values (`move_speed` 140, `roll_speed` 260, `parry_window` 0.18, etc.) are `@export`s on `Player`.
+  - All tuning values (`move_speed` 140, `roll_speed` 260, `parry_window` 0.3, etc.) are `@export`s on `Player`.
 
 - **Phase 1, step 3 (Arthur's House) — DONE** (28 headless checks pass; screenshots checked):
   - `scenes/levels/arthurs_house.tscn` + `scripts/levels/arthurs_house.gd` is the **main scene** (F5). The room is 12×8 tiles, with rows 0–1 as the north wall. The layout follows `art_raw/previews/arthurs_interior_mockup_v2.png`.
@@ -60,12 +60,15 @@
 - **Phase 1, step 4 (Peapod enemy) — DONE** (22 headless checks pass; screenshots checked):
   - `scenes/enemies/peapod.tscn` + `scripts/enemies/peapod.gd` (`Peapod`, group `enemy`):
     - States: IDLE / WANDER (stays near its home spot) → SCUTTLE once Neo is within `aggro_range` 190. It keeps a 80–130 px mid-range, backing off, closing in, or circling sideways.
-    - WINDUP: the puffed-cheek spit frame is held for `windup_hold` 0.35 s as the parry cue. Then SPIT fires a pea on spit frame 2 and it goes back to SCUTTLE (`spit_cooldown` 1.9 s, first shot after 0.9 s).
-    - Damage: `take_hit` (sword) does 1 damage with knockback; while STUNNED it does ×2. `take_reflected_hit` (parried pea) does 1 damage and STUNNED for 2.6 s. Body contact deals ½ heart. `max_health` 4. On death it flashes, squashes and fades, then emits `defeated`.
+    - **Straight shots only:** when its spit is ready it moves sideways onto Neo's row or column (`align_tolerance` 5 px, gives up after `align_give_up` 2.5 s), then spits straight up, down, left or right.
+    - WINDUP: the puffed-cheek spit frame is held for `windup_hold` 0.5 s as the parry cue. Then SPIT fires a pea (115 px/s) on spit frame 2. It stays planted while its pea is on the way or coming back reflected (up to `watch_pea_time` 2.2 s), then goes back to SCUTTLE (`spit_cooldown` 1.9 s, first shot after 0.9 s).
+    - Damage: `take_hit` (sword) does 1 damage with knockback; while STUNNED it does ×2. `take_reflected_hit` (parried pea) does 1 damage and STUNNED for 2.6 s. Body contact deals ½ heart. `max_health` 4. On death it breaks apart into pixels (`PixelDissolve`, `death_time` 0.8 s), then emits `defeated`.
     - Animations and muzzle points are in `data/peapod_animations.json`. All tuning values are `@export`s.
   - `scenes/enemies/pea_projectile.tscn` + `scripts/enemies/pea_projectile.gd` (`PeaProjectile`):
     - Flies along the ground plane, drawn at muzzle height with a ground shadow.
-    - On Neo's hurtbox: PARRIED → `reflect()` (1.8× speed, Starlight-blue frames, now on layer 4 and hits EnemyHurtbox, homes back to the shooter). BLOCKED/HIT → pops. IGNORED (rolling) → flies on. It also pops on walls and props.
+    - On Neo's hurtbox: PARRIED → `reflect()` (flies straight back along its line at 1.8× speed with Starlight-blue frames, now on layer 4 and hits EnemyHurtbox). BLOCKED/HIT → pops. IGNORED (rolling) → flies on. It also pops on walls and props.
+  - `PixelDissolve.play(sprite, duration) -> Tween` (`scripts/components/pixel_dissolve.gd` + `resources/shaders/pixel_dissolve.gdshader`) is the reusable enemy death effect: a white flash, then the sprite gets chunkier (1→2→4→8 px blocks) and the blocks blink out.
+  - Parrying was made easier on request: `parry_window` went from 0.18 to 0.3 s, the wind-up from 0.35 to 0.5 s, and the pea from 130 to 115 px/s.
   - `ShadowTexture.get_ellipse(size)` (`scripts/components/shadow_texture.gd`) is a shared ground-shadow helper.
   - There are 2 Peapods in `dev_sandbox.tscn` for now. Run from the house: open the chest, go out the door, fight.
 
