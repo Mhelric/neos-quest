@@ -115,11 +115,6 @@ var _base_sprite_offset: Vector2 = Vector2.ZERO
 
 ## Hold `interact` this long while seated on a bed to fall asleep.
 const SLEEP_HOLD_TIME: float = 0.6
-## Fun idle animations that play after Neo stands still for a few seconds.
-const IDLE_QUIRKS: Array[StringName] = [&"idle_stretch", &"idle_breeze", &"idle_fidget"]
-
-var _idle_quirk_left: float = 6.5
-var _idle_quirk_active: StringName = &""
 
 @onready var feet_collision: CollisionShape2D = $FeetCollision
 
@@ -302,7 +297,6 @@ func face(direction: Vector2) -> void:
 	facing = new_facing
 	hitbox_pivot.rotation = facing.angle()
 	facing_changed.emit(facing)
-	_cancel_idle_quirk()
 	_play_state_animation()
 
 
@@ -319,7 +313,6 @@ func _change_state(new_state: State) -> void:
 
 
 func _enter_state(s: State) -> void:
-	_cancel_idle_quirk()
 	match s:
 		State.ROLL:
 			_roll_boost = roll_run_bonus if is_running else 1.0
@@ -385,10 +378,6 @@ func _physics_free_move(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 		if state != State.IDLE:
 			_change_state(State.IDLE)
-		elif not _dialogue_blocks() and _idle_quirk_active == &"":
-			_idle_quirk_left -= delta
-			if _idle_quirk_left <= 0.0:
-				_try_play_idle_quirk()
 
 
 func _physics_roll() -> void:
@@ -516,10 +505,6 @@ func _try_start_action() -> bool:
 
 func _on_body_animation_finished() -> void:
 	match state:
-		State.IDLE:
-			if _idle_quirk_active != &"":
-				_cancel_idle_quirk()
-				_play_state_animation(true)
 		State.ROLL:
 			_change_state(State.MOVE if _input_dir != Vector2.ZERO else State.IDLE)
 		State.RECOIL:
@@ -758,26 +743,6 @@ func _animation_length(base: StringName) -> float:
 	if frames == null or not frames.has_animation(anim):
 		return 0.0
 	return frames.get_frame_count(anim) / frames.get_animation_speed(anim)
-
-
-func _cancel_idle_quirk() -> void:
-	_idle_quirk_active = &""
-	_idle_quirk_left = randf_range(5.5, 8.5)
-
-
-func _try_play_idle_quirk() -> void:
-	if body_sprite.sprite_frames == null or IDLE_QUIRKS.is_empty():
-		_idle_quirk_left = 7.0
-		return
-	var quirk: StringName = IDLE_QUIRKS[randi() % IDLE_QUIRKS.size()]
-	var anim := StringName("%s_%s" % [quirk, _dir_name()])
-	if not body_sprite.sprite_frames.has_animation(anim):
-		_idle_quirk_left = 7.0
-		return
-	_idle_quirk_active = quirk
-	body_sprite.flip_h = facing.x < 0.0
-	body_sprite.play(anim)
-	_apply_sockets()
 
 
 # --------------------------------------------------------------- layered sockets

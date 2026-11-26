@@ -1,34 +1,8 @@
 {
-  "cell_size": [
-    64,
-    64
-  ],
-  "directions": [
-    "down",
-    "up",
-    "right"
-  ],
+  "cell_size": [64, 64],
+  "directions": ["down", "up", "right"],
   "animations": [
-    {
-      "name": "idle",
-      "sheet": "res://assets/sprites/characters/queen_lazira_idle_64x64.png",
-      "cols": 6,
-      "fps": 6,
-      "loop": true
-    },
-    {
-      "name": "walk",
-      "sheet": "res://assets/sprites/characters/queen_lazira_walk_64x64.png",
-      "cols": 8,
-      "fps": 10,
-      "loop": true
-    },
-    {
-      "name": "shadow_cast",
-      "sheet": "res://assets/sprites/characters/queen_lazira_shadow_cast_64x64.png",
-      "cols": 6,
-      "fps": 11,
-      "loop": false
-    }
+    {"name": "idle", "sheet": "res://assets/sprites/characters/queen_lazira_idle_64x64.png", "cols": 6, "fps": 6, "loop": true},
+    {"name": "walk", "sheet": "res://assets/sprites/characters/queen_lazira_walk_64x64.png", "cols": 8, "fps": 10, "loop": true}
   ]
 }

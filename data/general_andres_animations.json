@@ -1,34 +1,8 @@
 {
-  "cell_size": [
-    64,
-    64
-  ],
-  "directions": [
-    "down",
-    "up",
-    "right"
-  ],
+  "cell_size": [64, 64],
+  "directions": ["down", "up", "right"],
   "animations": [
-    {
-      "name": "idle",
-      "sheet": "res://assets/sprites/characters/general_andres_idle_64x64.png",
-      "cols": 6,
-      "fps": 6,
-      "loop": true
-    },
-    {
-      "name": "walk",
-      "sheet": "res://assets/sprites/characters/general_andres_walk_64x64.png",
-      "cols": 8,
-      "fps": 10,
-      "loop": true
-    },
-    {
-      "name": "sword_slash",
-      "sheet": "res://assets/sprites/characters/general_andres_sword_slash_64x64.png",
-      "cols": 6,
-      "fps": 11,
-      "loop": false
-    }
+    {"name": "idle", "sheet": "res://assets/sprites/characters/general_andres_idle_64x64.png", "cols": 6, "fps": 6, "loop": true},
+    {"name": "walk", "sheet": "res://assets/sprites/characters/general_andres_walk_64x64.png", "cols": 8, "fps": 10, "loop": true}
   ]
 }

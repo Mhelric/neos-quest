@@ -23,8 +23,7 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 | `assets/sprites/characters/neo_roll_64x64.png` | `640 × 192` | `10 × 3` | `64 × 64` | `18–20` | Grounded 360° dodge roll (zero floating) |
 | `assets/sprites/characters/neo_sit_64x64.png` | `128 × 192` | `2 × 3` | `64 × 64` | `3` | Bent-knee seated breathing idle (Down/Up/Right) |
 | `assets/sprites/characters/neo_sleep_64x64.png` | `128 × 64` | `2 × 1` | `64 × 64` | `2` | Peaceful closed-eye sleeping breathing idle |
-| `assets/sprites/characters/neo_idle_{stretch,breeze,fidget}_64x64.png` | `512 × 192` | `8 × 3` | `64 × 64` | `7` | 3 random fun idle quirks (stretch, cloak breeze, hilt fidget) |
-| `assets/sprites/portraits/{neo,ari}_portrait_64x64.png` | `384 × 64` | `6 × 1` | `64 × 64` | — | 6 dialogue moods: `neutral, happy, angry, surprised, sad, embarrassed` |
+| `assets/sprites/portraits/ari_portrait_64x64.png` | `384 × 64` | `6 × 1` | `64 × 64` | — | 6 dialogue moods: `neutral, happy, angry, surprised, sad, embarrassed` *(NPCs/companions only; Neo uses no mood portrait sheet)* |
 
 ### Socket Anchors & Standalone Weapons / VFX
 - **Anchors JSON:** `data/neo_socket_anchors.json` (`cell_size`, `pivot_foot`, `sword_pivot`, `shield_pivot`, `walk_back_socket`, `swing_hand_socket`, `block_shield_socket`)
@@ -116,13 +115,14 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 | `9` | `gate_closed` | W + E hinged closed wooden gate + iron latch | `(288, 0, 32, 32)` / `(288, 32, 32, 32)` |
 | `10` | `gate_open` | W + E gate swung open inward (walkable center) | `(320, 0, 32, 32)` / `(320, 32, 32, 32)` |
 
-### Animated Nature Sway Strips & Forge Fire (`assets/tilesets/animated/`, `assets/vfx/`)
+### Animated Nature Sway Strips (`assets/tilesets/animated/`)
 - `assets/tilesets/animated/oak_tree_sway_4f.png` (`416 × 118`, `4 × 1` of `104 × 118`, `3.6 FPS`)
+- `assets/tilesets/animated/pine_mature_sway_4f.png` (`268 × 128`, `4 × 1` of `67 × 128`, `3.8 FPS`)
+- `assets/tilesets/animated/spruce_mature_sway_4f.png` (`292 × 128`, `4 × 1` of `73 × 128`, `3.8 FPS`)
 - `assets/tilesets/animated/pine_sapling_sway_4f.png` (`168 × 58`, `4 × 1` of `42 × 58`, `4.0 FPS`)
 - `assets/tilesets/animated/tall_grass_sway_4f.png` (`168 × 41`, `4 × 1` of `42 × 41`, `4.4 FPS`)
 - `assets/tilesets/animated/berry_bush_sway_4f.png` (`176 × 39`, `4 × 1` of `44 × 39`, `3.8 FPS`)
 - `assets/tilesets/animated/wildflowers_sway_4f.png` (`128 × 29`, `4 × 1` of `32 × 29`, `4.6 FPS`)
-- `assets/vfx/forge_fire_6f.png` (`144 × 17`, `6 × 1` of `24 × 17`, `10 FPS`)
 
 ---
 
