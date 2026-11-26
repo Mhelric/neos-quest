@@ -72,7 +72,14 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 ## 4. Arthur's Cottage & Interactive Yard Props (`assets/tilesets/`)
 
 - **Standalone Cottage (Legacy Small):** `assets/tilesets/arthurs_cottage.png` (`156 × 138` RGBA)
-- **Standalone Large Cottage (Native 1:1 Scale — Claude Yard Brief #1):** `assets/tilesets/arthurs_cottage_large.png` (`254 × 211` RGBA, native pixel density — set `COTTAGE_SCALE = 1.0`, **door center `x = 79`**, **foot line `y = 194`** [bottom of stone foundation walls above the cobblestone doorstep])
+- **Standalone Large Cottage (Superseded Soft v1):** `assets/tilesets/arthurs_cottage_large.png` (`254 × 211` RGBA, replaced by crisp 1:1 `assets/tilesets/buildings/dawnhearth_arthurs_cottage.png` below)
+
+### Dawnhearth Village Buildings (`assets/tilesets/buildings/`)
+Native 1:1 pixel art at Neo's density (`<= 48` colors, crisp `1 px #181822` outlines, upper-left lighting, `<= 14 px` cobblestone doorstep, zero anti-aliasing or magenta fringe — brief: `docs/art_requests_houses.md`).
+
+| File | PNG Size | Door Centre X | Door Width | Foot Line Y | Wall Rect (`x, y, w, h`) | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `assets/tilesets/buildings/dawnhearth_arthurs_cottage.png` | `304 × 231` | `86` | `46` | `215` | `(15, 130, 281, 86)` | Replaces `arthurs_cottage_large.png`. `34` colors, 5/5 QA (`dark_border=100%`). Inner door `46 × 71`, doorstep `13 px` deep (`y=216..228`). Roof rect `(2, 2, 300, 128)`. Left porch wing `(15, 130, 146, 86)`; right recessed wing `(161, 130, 135, 78)` (bottom `y=207`). |
 - **Mature Pine & Spruce Trees Atlas (Claude Yard Brief #3):** `assets/tilesets/arthurs_yard_trees.png` (`140 × 136` RGBA, `2.5×` Neo's height, foot at bottom-center):
   - `pine_mature`: `(4, 4, 61, 128)` (4-frame animated sway strip: `assets/tilesets/animated/pine_mature_sway_4f.png`, `268 × 128`, `4 × 1` of `67 × 128`, `3.8 FPS`)
   - `spruce_mature`: `(69, 4, 67, 128)` (4-frame animated sway strip: `assets/tilesets/animated/spruce_mature_sway_4f.png`, `292 × 128`, `4 × 1` of `73 × 128`, `3.8 FPS`)
