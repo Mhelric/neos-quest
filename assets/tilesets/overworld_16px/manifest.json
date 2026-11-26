@@ -11,7 +11,7 @@
       8,
       11
     ],
-    "layout": "Row 0 grass variants; Rows 1-2 dirt 16-corner; Rows 3-4 lake 16-corner; Row 5 cols 0-3 open lake 4f anim; Rows 6-8 cliff top 3x3; Rows 9-10 cliff face 2x3"
+    "layout": "Row 0 grass variants; Rows 1-2 dirt 16-corner; Rows 3-4 lake 16-corner; Row 5 cols 0-3 open lake 4f anim; Rows 6-8 cliff top 3x3; Rows 9-10 smooth stony cliff face 2x3"
   },
   "fences_gates": {
     "file": "res://assets/tilesets/overworld_16px/fences_gates_16x16.png",
@@ -63,6 +63,19 @@
         5,
         16,
         13
+      ]
+    }
+  },
+  "static_props": {
+    "signpost": {
+      "file": "signpost_16x20.png",
+      "size": [
+        16,
+        20
+      ],
+      "pivot": [
+        8,
+        18
       ]
     }
   },
@@ -127,15 +140,20 @@
       "fps": 10,
       "loop": false
     },
-    "signpost_wobble": {
-      "file": "anim_signpost_wobble_4f.png",
+    "indicator_arrow_down": {
+      "file": "anim_indicator_arrow_down_4f.png",
+      "ui_copy": "res://assets/ui/indicator_arrow_down_16px_4f.png",
       "cell": [
         16,
-        20
+        16
       ],
       "frames": 4,
-      "fps": 12,
-      "loop": false
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        13
+      ]
     },
     "lamppost": {
       "file": "anim_lamppost_4f.png",
