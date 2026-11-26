@@ -207,18 +207,19 @@
     - Details are in `docs/reboot_plan.md` under "R0 as built".
     - The other legacy suites weren't run on this branch. They may break now that the view is 320×180.
     - Waiting on the user to play it and the blend preview, then choose the final Neo height and view size.
-  - **R1 Stage A — Draft Palette + Neo Model & Idle Sheets (Antigravity, branch `reboot/16px`, waiting for user height approval in game):**
-    - **Draft 44-colour palette** (`assets/palette/neos_quest_16px.hex` + `assets/palette/neos_quest_16px_swatch.png`, annotated preview `art_raw/previews/r1_palette_annotated.png`): Moonshire soft muted ramps + Minish Cap lushness, shared `#2a2433` plum outline. Treated as a draft until Neo is approved.
-    - **Neo model sheets (32×32 cells, Front / Back / Right Side, 96×32):** `assets/style_guide/neo_model_16x20_32x32.png` and `assets/style_guide/neo_model_16x22_32x32.png`.
-    - **Neo 4×3 idle sheets (128×96 @ 4 FPS, Down / Up / Right, body centred on x=16, bottom outline on y=29, pivot (16, 30), animated strictly by moving pixels from Frame 0):**
-      - Active in vibe test (F5): `assets/r0_placeholder/neo_idle_32x32.png` (**16×22** — recommended for Minish Cap eye whites + subtle mouth expressiveness; original R0 placeholder backed up in `art_raw/backups/r0_neo_idle_32x32_placeholder.png`).
-      - Alternate height next to it: `assets/r0_placeholder/neo_idle_32x32_alt.png` (**16×20** — compact Moonshire-leaning face).
-    - **4× comparison & silhouette preview:** `art_raw/previews/neo_stage_a_4x_compare.png` (side-by-side 16×20 vs 16×22 models, solid-black silhouettes, and full 4×3 idle sheets).
-    - **QA:** 100% palette-only colours (0 off-palette), 0 semi-transparent pixels, bottom outline locked on `y = 29` across all 24 idle frames and 6 model cells, solid-black silhouette verified.
-    - **Paused for now:** Ari/Peapod and Arthur/Door Gemini concepts saved in `art_raw/r1_concepts/` (no meadow tiles, size line-up, or mood board built yet). No code, scene, or `.tres` files touched.
+  - **R1 Neo `16×22` v2 (Official Concept + Minish Cap Craft) — Model, Idle & Walk Live in Vibe Test (Antigravity, branch `reboot/16px`, waiting for in-game approval):**
+    - **Draft 44-colour palette** (`assets/palette/neos_quest_16px.hex` + `assets/palette/neos_quest_16px_swatch.png`): Moonshire soft muted ramps + Minish Cap lushness, shared `#2a2433` plum outline. Still treated as a draft until Neo's full set is approved.
+    - **Neo `16×22` v2 model sheet** (`assets/style_guide/neo_model_16x22_32x32.png`, `96×32`): redrawn strictly from the official Neo concept sheet (`art_raw/sources/neo_concept.jpg`) in *Minish Cap* pixel craft (shaggy ice-blue hair with central bang & selective `#3f72ad` top outline, crisp 1 px internal `#2a2433` contours, draped dusty-navy cowl with antique-gold pin on right collar, rounded silver pauldrons, silver chestplate with diagonal brown baldric, dark charcoal sleeves + silver vambraces + dark brown gloves, brown belt with silver buckle, long tattered navy cape, silver knee-greaves over dark brown boots).
+    - **Live in Claude's vibe test (`scenes/levels/vibe_test.tscn`, press F5):**
+      - `assets/r0_placeholder/neo_idle_32x32.png` (`128×96`, `4×3` @ `4 FPS`): 2-up / 2-down exhale breathing bob + subtle tattered cape & cowlick breeze, animated strictly by moving pixels from Frame 0.
+      - `assets/r0_placeholder/neo_walk_32x32.png` (`128×96`, `4×3` @ `8 FPS` walk / `12 FPS` run): bouncy *Minish Cap* 4-frame stride (`step_a → pass (+1px bounce up) → step_b → pass`), opposite arm swing, billowing tattered cape, head locked across all frames. Original R0 walk placeholder backed up to `art_raw/backups/r0_neo_walk_32x32_placeholder.png`.
+      - Alternate `16×20` earlier draft remains in `assets/r0_placeholder/neo_idle_32x32_alt.png` / `assets/style_guide/neo_model_16x20_32x32.png`.
+    - **Previews:** live GIFs (`neo_16x22_overworld_4x.gif`, `neo_16x22_idle_6x.gif`, `neo_16x22_walk_6x.gif`, `neo_16x22_run_6x.gif`) and `4×` sheet/silhouette QA (`neo_16x22_sheets_4x.png`) saved in `art_raw/previews/`.
+    - **QA:** 100% palette-only (`0` off-palette), `0` semi-transparent pixels, `0` pinholes/slits, grounded bottom outline locked on `y = 29` (`pivot_foot = [16, 30]`), solid-black silhouettes verified across all 24 frames. No code, scene, or `.tres` files touched.
+    - **Paused until Neo's full set is approved:** Ari/Peapod and Arthur/Door concepts in `art_raw/r1_concepts/`, size line-up, meadow tile sample, and mood board.
 - **Next up (16 px reboot, branch `reboot/16px`):**
-  - **The user:** open the vibe test (F5) to review Neo's **16×22** idle in game (and compare with `neo_idle_32x32_alt.png` / `art_raw/previews/neo_stage_a_4x_compare.png`) and approve either **16×20** or **16×22** (plus any palette tweaks).
-  - **Antigravity (Neo Stage B — only after height approval):** build `neo_walk_32x32.png`, `neo_swing_32x32.png`, and `neo_roll_32x32.png` at the chosen height by moving pixels from the approved idle, replacing the placeholders in `assets/r0_placeholder/` (followed by `block`, `sit`, `sleep`).
+  - **The user:** press **F5** in Godot to test Neo `16×22` v2's idle, walk, and run in the vibe test and approve them (or request tweaks).
+  - **Antigravity (Neo Stage B — remaining sheets after idle/walk approval):** build `neo_swing_32x32.png` (5f) and `neo_roll_32x32.png` (6f) by moving pixels from the approved `16×22` v2 idle, replacing their placeholders in `assets/r0_placeholder/` (followed by `block`, `sit`, `sleep`).
   - **Antigravity (only after Neo's full set is approved):** finalise the palette, then build the 16 px size line-up (Ari, Peapod, Arthur, door), the meadow tile sample (`overworld_16.png` layout), and the mood board in `art_raw/`.
   - **Claude Code (if requested):** build the blend preview (320×180 / 240×135 view toggle, ambient life) and wire R2–R3 once assets are approved.
   - Then R2 (port Neo, the Peapod, Ari, `Fx`, the HUD and dialogue box) and R3 (rebuild Arthur's House and the Blacksmith Yard at 16 px). Phase 2 continues after that.
