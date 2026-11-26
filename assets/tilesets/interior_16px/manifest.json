@@ -1,0 +1,281 @@
+{
+  "pack": "interior_16px",
+  "tile_size": 16,
+  "palette": "assets/palette/neos_quest_16px.hex",
+  "tileset": {
+    "file": "assets/tilesets/interior_16px/interior_tileset_16px.png",
+    "size": [
+      192,
+      64
+    ],
+    "grid": [
+      12,
+      4
+    ],
+    "regions": {
+      "wood_floor_3x3": [
+        0,
+        0,
+        3,
+        3
+      ],
+      "wall_plain_2x2": [
+        3,
+        0,
+        2,
+        2
+      ],
+      "wall_variant_2x2": [
+        5,
+        0,
+        2,
+        2
+      ],
+      "wall_window_2x2": [
+        7,
+        0,
+        2,
+        2
+      ],
+      "hearth_cobble_3x3": [
+        9,
+        0,
+        3,
+        3
+      ],
+      "chimney_shaft_3x1": [
+        3,
+        2,
+        3,
+        1
+      ],
+      "chimney_roof_connector_3x1": [
+        6,
+        2,
+        3,
+        1
+      ],
+      "border_nw": [
+        0,
+        3
+      ],
+      "border_n": [
+        1,
+        3
+      ],
+      "border_ne": [
+        2,
+        3
+      ],
+      "border_w": [
+        3,
+        3
+      ],
+      "border_e": [
+        4,
+        3
+      ],
+      "border_sw": [
+        5,
+        3
+      ],
+      "border_s": [
+        6,
+        3
+      ],
+      "border_se": [
+        7,
+        3
+      ],
+      "door_left": [
+        8,
+        3
+      ],
+      "door_right": [
+        9,
+        3
+      ],
+      "void": [
+        10,
+        3
+      ],
+      "hearth_cobble_fill": [
+        11,
+        3
+      ]
+    }
+  },
+  "static_props": {
+    "file": "assets/tilesets/interior_16px/interior_props_static_16px.png",
+    "size": [
+      256,
+      96
+    ],
+    "rects": {
+      "bed": [
+        2,
+        2,
+        24,
+        34
+      ],
+      "work_table": [
+        30,
+        2,
+        32,
+        26
+      ],
+      "bookshelf": [
+        66,
+        2,
+        26,
+        32
+      ],
+      "weapon_rack": [
+        96,
+        2,
+        32,
+        28
+      ],
+      "anvil_stump": [
+        132,
+        2,
+        22,
+        22
+      ],
+      "chair": [
+        158,
+        2,
+        16,
+        22
+      ],
+      "nightstand": [
+        178,
+        2,
+        16,
+        20
+      ],
+      "barrel": [
+        198,
+        2,
+        16,
+        20
+      ],
+      "crate": [
+        218,
+        2,
+        16,
+        18
+      ],
+      "stool": [
+        238,
+        2,
+        14,
+        16
+      ],
+      "rug": [
+        2,
+        44,
+        48,
+        32
+      ],
+      "doormat": [
+        56,
+        44,
+        24,
+        12
+      ],
+      "wall_shelf": [
+        86,
+        44,
+        24,
+        14
+      ]
+    }
+  },
+  "animated_props": {
+    "forge_chimney_full": {
+      "file": "assets/tilesets/interior_16px/anim_forge_chimney_full_4f.png",
+      "cell_size": [
+        48,
+        64
+      ],
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "roof_connected": true,
+      "notes": "Full 4-tile-tall blacksmith forge whose chimney connects seamlessly into the north roof/ceiling cutaway beam."
+    },
+    "chimney_fireplace": {
+      "file": "assets/tilesets/interior_16px/anim_chimney_fireplace_4f.png",
+      "cell_size": [
+        32,
+        64
+      ],
+      "frames": 4,
+      "fps": 7,
+      "loop": true,
+      "roof_connected": true,
+      "notes": "Full 4-tile-tall cottage hearth fireplace with continuous chimney-to-roof connector."
+    },
+    "table_lantern": {
+      "file": "assets/tilesets/interior_16px/anim_table_lantern_4f.png",
+      "cell_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "wall_candle_sconce": {
+      "file": "assets/tilesets/interior_16px/anim_wall_candle_sconce_4f.png",
+      "cell_size": [
+        12,
+        16
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "quench_tub": {
+      "file": "assets/tilesets/interior_16px/anim_quench_tub_4f.png",
+      "cell_size": [
+        20,
+        20
+      ],
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "cauldron_stew": {
+      "file": "assets/tilesets/interior_16px/anim_cauldron_stew_4f.png",
+      "cell_size": [
+        20,
+        20
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "equipment_chest": {
+      "file": "assets/tilesets/interior_16px/anim_equipment_chest_4f.png",
+      "cell_size": [
+        20,
+        22
+      ],
+      "frames": 4,
+      "fps": 8,
+      "loop": false
+    },
+    "wall_clock": {
+      "file": "assets/tilesets/interior_16px/anim_wall_clock_4f.png",
+      "cell_size": [
+        12,
+        20
+      ],
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    }
+  }
+}
