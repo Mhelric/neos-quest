@@ -1,5 +1,8 @@
 # Art requests: Blacksmith Yard fixes (for Antigravity)
 
+> [!WARNING]
+> **PAUSED (2026-11-26): this is a 64 px brief** (32 px tiles, a 64×64 Neo). The game is moving to 16 px (`docs/reboot_plan.md`). Don't make new art from it. The Blacksmith Yard is rebuilt at 16 px in reboot step R3, and its art requests will be re-issued then.
+
 These come from the user's bug review of the Blacksmith Yard (step 5). The code already uses placeholders, so each piece can land on its own. Match the existing Arthur's Yard palette, the 1 px `#181822` outline, and the 3/4 top-down view. Every prop's **foot** is its bottom-centre (that's where `AtlasProp` puts its origin). Add every new rect to `docs/phase1_assets_manifest.md`.
 
 Scale reference: Neo is about 48 px tall inside his 64×64 cell, and tiles are 32×32.

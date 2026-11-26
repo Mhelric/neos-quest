@@ -1,6 +1,9 @@
-# Neo's Quest: Art Direction Reboot (16 px, Moonshire-inspired)
+# Neo's Quest: Art Direction Reboot (16 px, Moonshire × Minish Cap)
 
-Status: **proposal, 2026-11-26**, with the section 7 decisions made. No code or art has changed yet. Next step: the R0 vibe test.
+Status: **R0 vibe test built, 2026-11-26** (branch `reboot/16px`). The 64 px demo is saved as the git tag `legacy-64px-demo`. The art direction is a **Moonshire × Minish Cap blend** (section 9). Next step: you play R0 and the blend preview, then decide the final Neo height and view size.
+
+> [!IMPORTANT]
+> **Antigravity: read section 10 before any art or level task.** No new 64 px art. Every open 64 px order is paused.
 
 ## 1. Why
 
@@ -37,7 +40,7 @@ We use it as a **reference for scale, readability and mood only**. We don't trac
 ## 3. Target look (pillars)
 
 1. **One pixel grid.** The whole game renders at **320×180** and is scaled up by whole numbers: ×4 at 720p, ×6 at 1080p, ×8 at 1440p and ×12 at 4K. Sprites, VFX, UI and text all share one pixel size.
-2. **Chibi readability.** Neo is about **16 px wide × 20 px tall** (two heads tall) in a **32×32** animation cell. His face is eyes only. He reads by silhouette: hair, cape and the Starlight sword.
+2. **Chibi readability.** Neo is about **16 px wide × 20 px tall** (two heads tall) in a **32×32** animation cell. Big eyes carry the face (16×22 under test, see section 9). He reads by silhouette: hair, cape and the Starlight sword.
 3. **One shared palette.** Pick 32–48 colours once and draw everything from them. Characters and props get outlines; terrain doesn't.
 4. **Juice over detail.** Squash and stretch, hit-stop, knockback, particles, screen shake and light do the work that 64 px of detail used to do. Most of these already exist in `Fx` and `HitMaterials`.
 5. **Quiet HUD.** Show only what matters, as small badges at the screen edge.
@@ -104,6 +107,16 @@ Rough estimate: **about 75% of the code survives** (most of it untouched or with
 4. Build one 20×11-tile test screen. Neo walks, rolls and swings with retuned speeds. Check camera jitter.
 5. **You play it and decide:** go on, adjust the scale, or stay at 64 px.
 
+**R0 as built (2026-11-26):**
+
+- **Display:** `project.godot` is 320×180 with stretch mode `viewport`, `scale_mode = "integer"` and 2D pixel snapping. The main scene is `scenes/levels/vibe_test.tscn`.
+- **Test area:** a 32×22-tile meadow (`scripts/levels/vibe_test.gd`) with a dirt road and clearing, a pond, a cliff plateau, trees, cuttable bushes and tall grass, and rocks that bounce the sword. Dirt and water use 16-variant corner matching.
+- **Neo:** `scenes/player/player_r0.tscn` uses the same `Player` script with the 64 px numbers halved (walk 72, run 108, roll 135 px/s). `Player` now reads its art and anchor files from exports, so the 64 px scene is unchanged.
+- **Placeholder art:** in `assets/r0_placeholder/`, drawn from code by `art_raw/scripts/build_r0_placeholders.py`. The tileset is built by `scripts/tools/build_r0_tileset.gd`.
+- **Turned off:** the 64 px HUD and pause menu don't fit 320×180 yet, so the test area hides them. Esc does nothing there. Shield, enemies and drops are left out.
+- **Camera:** smoothing stays on. While walking, Neo moves smoothly on screen with no back-and-forth wobble, and the world scrolls 1–2 px per frame.
+- **Tests:** `tests/verify_vibe.gd` passes 19/19. `verify_player` and `verify_run` still pass for the 64 px Neo.
+
 **R1: Style guide** (Antigravity and you):
 
 - Choose the palette, outline rules and a Neo model sheet at the new size (front, back and side, plus a size line-up with Ari, a Peapod, Arthur and a door).
@@ -131,6 +144,7 @@ Rough estimate: **about 75% of the code survives** (most of it untouched or with
 2. **Game view: 320×180,** scaled by whole numbers.
 3. **UI: pixel UI inside the 320×180 view** with a pixel font.
 4. **Portraits: 48×48.**
+5. **Style: Moonshire × Minish Cap blend** (section 9). Neo's final height (16×20 or 16×22) and the view size (320×180 or 240×135) are chosen after the blend preview.
 
 ## 8. Making sprites with Gemini at this size
 
@@ -148,3 +162,46 @@ Gemini doesn't draw true pixel art. It paints a large picture that looks pixel-s
 4. **Animate from the cleaned idle frame** by moving pixels, not by asking Gemini for every frame. At this size that's a few pixels per frame, and every frame stays consistent.
 
 **Distinctness check:** fill each sprite solid black. If you can still tell who it is from the silhouette, plus one or two signature colours, it works.
+
+## 9. Style blend: Moonshire × Minish Cap (2026-11-26)
+
+Both games work at the same tile scale (16 px tiles), so they blend well. Moonshire gives restraint and readability. *The Legend of Zelda: The Minish Cap* gives a lush, lived-in world and characters with real expressions.
+
+**The rule: Minish Cap's detail on the world, Moonshire's restraint on colour and UI.**
+
+| Take from Moonshire | Take from Minish Cap |
+|---|---|
+| Soft, muted palette (sage, dusty blue, sand, soft pink) | Lush ground: patterned grass, flower clusters, tile variety so no field looks copy-pasted |
+| Clean silhouettes and chunky outlines on characters and props | Expressive faces: big eyes with whites, a small mouth that changes with mood |
+| Chunky white VFX, hit-stop, knockback, screen shake | Bouncy animation: squash and stretch on walk, roll and landing |
+| Quiet HUD: small badges at the screen edge | Ambient life: butterflies, birds, swaying grass, water sparkles, chimney smoke |
+| Warm light around Neo in dark places | Round, characterful trees and houses with layered cliffs and depth |
+
+**Still open (decided after the blend preview, in game):**
+
+- **Neo 16×20 vs 16×22.** The extra 2 rows go to the face (eye whites and a mouth), which is what Minish Cap characters use to emote. Same 32×32 cell either way.
+- **View 320×180 vs 240×135.** 240×135 is closer to the GBA feel: everything looks bigger, and it scales ×8 at 1080p and ×16 at 4K. At 720p it runs at ×5 and shows a little more world at the edges. 320×180 shows more of each room.
+- **World density.** The preview adds richer meadow tiles and ambient life to the vibe test, to see how much detail fits before it gets noisy.
+
+Both games are **references only**. We match their scale, readability and mood. We never trace or copy their sprites, tiles, characters or UI.
+
+## 10. Brief for Antigravity (read before any art or level task)
+
+**What changed.** The game is moving from 64 px to 16 px art (sections 1–3). The 64 px demo is frozen at the git tag `legacy-64px-demo`. New work happens on the branch `reboot/16px`.
+
+**Rules:**
+
+1. **Work on the branch `reboot/16px`.** Check with `git branch --show-current` before you start. Don't commit reboot work to `main` or `art/dawnhearth-houses`.
+2. **No new 64 px art.** Every open 64 px order is **paused**: Dawnhearth Houses Order #2 (`docs/art_requests_houses.md`), the Blacksmith Yard art (`docs/art_requests_yard.md`) and the rework queue (`art_raw/rework_queue/`). They will be re-issued at 16 px. The 64 px sheets stay in the repo as design references, not as assets to resize.
+3. **Sizes and pipeline:** use the master plan, section 7.B (16 px chibi pipeline) and section 5 (viewport, cells, terrain corner sets). The size table is in section 3 above.
+4. **Legacy docs:** `docs/phase1_assets_manifest.md`, `docs/phase2_assets_manifest.md` and `docs/hud_concepts.md` describe the 64 px demo. Use them for names, moods and designs, not for sizes.
+5. **Placeholders:** `assets/r0_placeholder/` holds code-drawn stand-ins (`neo_*_32x32.png`, `overworld_16.png`, `props_16.png` + `props.json`, `sword_starlight_r0.png`, `vfx_slash_arc_32x32.png`, `vfx_parry_ring_24x24.png`). Final art can replace a file with the same name, grid and frame count, so it drops straight in. A new layout needs a matching JSON (`data/neo_r0_animations.json`, `data/neo_r0_socket_anchors.json`) and a note in `PROGRESS.md`.
+6. **Code stays with Claude Code** (see the master plan's routing table). If an asset needs a code or scene change, write it in `PROGRESS.md` under "Next up".
+7. **Hand-off:** update `PROGRESS.md` at the end of every task. The user approves each asset in game.
+
+**R1 tasks for Antigravity** (start when the user gives the go after the blend preview):
+
+1. **Palette:** 32–48 colours in the blend style, delivered as a swatch PNG plus a `.hex` list in `assets/palette/`.
+2. **Neo model sheet:** front, back and side at **both** 16×20 and 16×22, in 32×32 cells, plus a size line-up with Ari, a Peapod, Arthur and a door on a 16 px grid.
+3. **Meadow tile sample:** grass with pattern variants, a dirt corner set, a water corner set and a cliff, in the same layout as `assets/r0_placeholder/overworld_16.png`, so it drops into the vibe test.
+4. **Mood board:** references only, kept in `art_raw/` (git-ignored).

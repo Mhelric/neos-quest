@@ -1,5 +1,8 @@
 # HUD concepts
 
+> [!NOTE]
+> **Legacy 64 px demo (1920×1080 HUD).** In the 16 px reboot, the HUD is redrawn as pixel UI inside the 320×180 view with a pixel font, in the quiet Moonshire style (small badges at the screen edge). See reboot step R2 in `docs/reboot_plan.md`. The behaviour below (hearts, energy, Sols, item charms, the two HUD styles) carries over; the layout and art sizes don't.
+
 Neo's Quest has two HUD styles. The player switches between them in the pause menu (Esc / Start → *HUD style*). The choice is saved in `user://settings.cfg` (`Settings.hud_style`). Both are drawn by `scripts/ui/hud.gd` from the same pieces:
 
 - Hearts (`hud_hearts_16x16.png`).

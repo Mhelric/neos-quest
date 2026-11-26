@@ -2,13 +2,22 @@
 
 This file is for Claude Code and Antigravity. It is a 2D top-down action-adventure game built in Godot 4.7, written in GDScript.
 
+> [!IMPORTANT]
+> **Art direction reboot in progress (2026-11-26).** The game is moving from 64 px art to 16 px tiles, a 32×32 chibi Neo and a 320×180 view, in a Moonshire × Minish Cap style. The work happens on the branch `reboot/16px`, and the 64 px demo is frozen at the tag `legacy-64px-demo`.
+> - **Antigravity:** read `docs/reboot_plan.md` (section 10 is your brief) and master plan section 7.B before any art or level task. Make **no new 64 px art**; every open 64 px order (Dawnhearth Houses Order #2, the yard art, the rework queue) is paused.
+> - The 64 px numbers further down this file (engine settings, cell sizes, camera zoom, socket anchors) describe the legacy demo until R2–R3 port the game. `docs/reboot_plan.md` and the master plan's section 5 have the new numbers.
+> - Placeholder 16 px art lives in `assets/r0_placeholder/`. Final art replaces it file for file (same name, grid and frame count).
+
 Read these before you start a task:
+- `docs/reboot_plan.md` is the 16 px reboot plan: why, sizes, the salvage audit, the R0–R3 roadmap and the Moonshire × Minish Cap style blend.
 - `docs/neos_quest_master_plan.md` is the design source of truth: scope, races, items, technical specs and roadmap.
 - `docs/neos_quest_full_story.md` is the narrative bible. `docs/neos_quest_story_short.md` is its summary.
-- `docs/phase1_assets_manifest.md` lists exact sprite sheet grids, FPS, socket anchors and tileset coordinates.
+- `docs/phase1_assets_manifest.md` lists exact sprite sheet grids, FPS, socket anchors and tileset coordinates for the legacy 64 px demo.
 - `PROGRESS.md` is the baton-pass file. Update it at the end of every task.
 
 ## Engine settings (already set in `project.godot`)
+> **Branch `reboot/16px` (R0 vibe test, `docs/reboot_plan.md`):** the viewport is 320×180 with stretch mode `viewport`, integer scaling and 2D pixel snapping, and the main scene is `scenes/levels/vibe_test.tscn`. That test uses 16 px tiles, a 32×32 placeholder Neo (`scenes/player/player_r0.tscn`) and camera zoom 1. The 64 px rules below still describe the legacy demo (tag `legacy-64px-demo`).
+
 - Viewport is 1920×1080. Stretch mode is `canvas_items` and aspect is `expand`. The default texture filter is `Nearest`.
 - World tiles are 32×32 on `TileMapLayer`. Character cells are 64×64, mini-bosses 96×96 and bosses 128×128.
 - `Camera2D` zoom is 2.5–3×, with `position_smoothing_enabled = true` at speed 8.0.

@@ -1,5 +1,8 @@
 # Art request: Dawnhearth houses (Antigravity)
 
+> [!WARNING]
+> **PAUSED (2026-11-26): this is a 64 px brief.** The game is moving to 16 px tiles and a 32×32 chibi Neo (`docs/reboot_plan.md`). Don't start Order #2. The building list, references and room ideas below still stand, but sizes, outlines and the `#181822` colour don't. The brief will be re-issued at 16 px in reboot step R3.
+
 Six buildings for Dawnhearth Village, starting with Arthur's cottage (it replaces
 `arthurs_cottage_large.png`, which is the right size but too soft).
 

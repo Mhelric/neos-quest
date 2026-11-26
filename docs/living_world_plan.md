@@ -1,5 +1,8 @@
 # Living World Pack — plan
 
+> [!NOTE]
+> **Legacy 64 px demo.** This pack was built for the 64 px game. Its systems (running, sitting and sleeping, the dialogue box, barks, ambient life) carry over to the 16 px reboot (`docs/reboot_plan.md`). The art sizes here don't: portraits are now 48×48, character sheets are 32×32 cells, and the `#181822` outline is replaced by the reboot palette.
+
 Status: **planned, next up.** It comes before the bug list and step 5 (the user chose "this pack first").
 Goal: the world gets small, subtle bits of life. Neo can run from the start. Important conversations move to a bottom-screen box with pixel portraits.
 

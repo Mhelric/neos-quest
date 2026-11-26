@@ -1,5 +1,8 @@
 # PROGRESS
 
+> [!IMPORTANT]
+> **Current focus (2026-11-26): the 16 px art direction reboot** on the branch `reboot/16px` (Moonshire × Minish Cap style; plan in `docs/reboot_plan.md`). The 64 px demo is frozen at the tag `legacy-64px-demo`. Make no new 64 px art; every open 64 px order is paused. The live task list is under "Next up" further down. Antigravity's brief is `docs/reboot_plan.md` section 10.
+
 ## Completed in last session
 - Initialized the Godot 4.7 project (`project.godot`, viewport, Nearest filter, 8 collision layers, input map, folder structure, `docs/`, `CLAUDE.md`).
 - Imported complete **Phase 1 Neo Sprite, Weapon & VFX Pack** into `assets/sprites/characters/`, `assets/sprites/weapons/`, `assets/vfx/`, and `data/neo_socket_anchors.json`:
@@ -191,14 +194,28 @@
   - Exact measurements documented in `docs/phase1_assets_manifest.md`: **door centre `x = 86`**, **door width `46`** (inner arch `46 × 71`), **foot line `y = 215`** (cobblestone doorstep `13 px` deep to `y = 228`), **wall rect `(15, 130, 281, 86)`** (left porch wing `(15, 130, 146, 86)`, right recessed wing `(161, 130, 135, 78)`), **roof rect `(2, 2, 300, 128)`**.
   - Previews saved in `art_raw/previews/dawnhearth_arthurs_cottage_2x_guides.png` and `art_raw/previews/dawnhearth_arthurs_cottage_yard_mockup_2x.png`; builder script in `art_raw/scripts/build_dawnhearth_houses.py`.
   - Delivered alone first per `docs/art_requests_houses.md` Order #1 so Claude Code can wire it into `blacksmith_yard.gd` and verify in-game before generating Order #2 (Villager Cottages A & B, Townhouse, General Store, Inn, Barn).
-- **Proposed: art direction reboot to 16 px tiles, a 32×32 Neo and a 320×180 view (Moonshire-inspired)** — plan in `docs/reboot_plan.md`. Decided: a ~16×20 chibi Neo, a 320×180 view, pixel UI and 48×48 portraits. Next: the R0 vibe test. If it goes ahead, it replaces the art items under "Next up".
-- **Next up:**
-  - Claude Code: wire `assets/tilesets/buildings/dawnhearth_arthurs_cottage.png` into `blacksmith_yard.gd` and check in game, plus wire remaining Blacksmith Yard art fixes (Dirt Path Terrain rows 4–6, `arthurs_yard_trees.png`, `arthurs_yard_fences_32x32.png`) and optional `neo_shield_walk_64x64.png`.
-  - Antigravity: once Arthur's cottage is checked in game, generate Dawnhearth Houses Order #2 (Villager Cottages A & B, Townhouse, General Store, Inn, Barn), plus rework items in `art_raw/rework_queue/` when resumed.
-  - Then Phase 2 (HUD done; next: ledge hopping, swimming, the Vine Shrine dungeon and so on; see the master plan).
-  - Ideas for the yard, optional:
-    - Open the east gate into the forest once Region 1 exists (add a `DoorTrigger` on the road at the east edge and remove the gate wall in `_build_bounds`).
-    - The road/clearing joint has slightly square corners; a dedicated T-junction tile would smooth it (art).
+- **Art direction reboot to 16 px tiles, a 32×32 Neo and a 320×180 view (Moonshire × Minish Cap blend)** — plan in `docs/reboot_plan.md`. Decided: a ~16×20 chibi Neo, a 320×180 view, pixel UI and 48×48 portraits. Still open until the blend preview: Neo 16×20 vs 16×22, and the view 320×180 vs 240×135 (`reboot_plan.md` section 9).
+  - **Docs updated for Antigravity (Claude Code, 2026-11-26):**
+    - `CLAUDE.md` has a reboot notice at the top.
+    - `docs/reboot_plan.md` adds section 9 (the style blend) and section 10 (Antigravity's rules and R1 tasks).
+    - The master plan is rewritten for 16 px: header, Visuals, section 5 (viewport, cells, sockets, terrain corner sets), Phase 1R (R0–R3), and section 7.B (the 16 px chibi pipeline and new prompt templates).
+    - The 64 px briefs and manifests (`art_requests_houses.md`, `art_requests_yard.md`, `phase1/phase2_assets_manifest.md`, `hud_concepts.md`) are marked legacy or paused.
+  - **R0 vibe test — BUILT (Claude Code, branch `reboot/16px`; the 64 px demo is tag `legacy-64px-demo`):**
+    - F5 opens `scenes/levels/vibe_test.tscn`: a 16 px meadow at 320×180 with placeholder art from `assets/r0_placeholder/`.
+    - The 32×32 placeholder Neo (`player_r0.tscn`) can walk, run, roll and swing; he cuts bushes and tall grass, and rocks bounce the sword.
+    - `verify_vibe` passes 19/19, and the 64 px `verify_player` / `verify_run` still pass.
+    - Details are in `docs/reboot_plan.md` under "R0 as built".
+    - The other legacy suites weren't run on this branch. They may break now that the view is 320×180.
+    - Waiting on the user to play it and the blend preview, then choose the final Neo height and view size.
+- **Next up (16 px reboot, branch `reboot/16px`):**
+  - The user: play the R0 vibe test (F5) and say go / adjust.
+  - Claude Code, if the user asks: build the blend preview (a 320×180 / 240×135 view toggle, a 16×22 Neo, richer meadow tiles and ambient life) in the vibe test.
+  - Antigravity, once the user gives the go: the R1 style guide in `docs/reboot_plan.md` section 10 (palette, Neo model sheet at 16×20 and 16×22 with a size line-up, a meadow tile sample, a mood board).
+  - Then R2 (port Neo, the Peapod, Ari, `Fx`, the HUD and dialogue box) and R3 (rebuild Arthur's House and the Blacksmith Yard at 16 px). Phase 2 continues after that.
+- **Paused (64 px, kept for reference; re-issued at 16 px in R3):**
+  - Wiring `dawnhearth_arthurs_cottage.png` and the remaining Blacksmith Yard art fixes into `blacksmith_yard.gd`, and the optional `neo_shield_walk_64x64.png`.
+  - Dawnhearth Houses Order #2 (Villager Cottages A & B, Townhouse, General Store, Inn, Barn) and the `art_raw/rework_queue/` items.
+  - Yard ideas: open the east gate into the forest once Region 1 exists; a T-junction tile for the road/clearing joint.
 
 - **Walk sheet gap repair:** the magenta-removal pass had left see-through holes and slits in Neo's torso and hips. Down row: lines through the arms. Right row: a gap between the cape and the body that changed every frame. They were filled with the darkest neighbouring colour. The tool is `art_raw/scripts/repair_neo_walk.py`; it only works on rows y 32–49, so hair notches and real gaps between the legs are kept. Up to 24 px per frame were filled.
 - **Art track (Antigravity) — Neo Block & Side-Walk Redraw — DONE:**

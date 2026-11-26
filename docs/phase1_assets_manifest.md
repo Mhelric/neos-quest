@@ -1,5 +1,8 @@
 # Phase 1 Assets Manifest
 
+> [!NOTE]
+> **Legacy 64 px demo (tag `legacy-64px-demo`).** These grids, cell sizes and anchors are for the 64 px assets. The 16 px reboot (`docs/reboot_plan.md`, master plan section 7.B) uses new sizes. A 16 px manifest replaces this one in reboot step R3. Until then, the 16 px placeholders are listed in `docs/reboot_plan.md` section 10.
+
 Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 production asset currently in the repository.
 
 > **Shared Directional Convention (All 3-Row Character & Enemy Sheets):**
