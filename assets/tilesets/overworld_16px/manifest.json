@@ -203,8 +203,8 @@
     "box_break": {
       "file": "anim_box_break_4f.png",
       "cell": [
-        16,
-        18
+        24,
+        24
       ],
       "frames": 4,
       "fps": 12,

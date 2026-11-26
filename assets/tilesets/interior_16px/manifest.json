@@ -257,15 +257,38 @@
       "fps": 6,
       "loop": true
     },
-    "equipment_chest": {
-      "file": "assets/tilesets/interior_16px/anim_equipment_chest_4f.png",
+    "chest_open_shared": {
+      "file": "assets/tilesets/overworld_16px/anim_chest_open_4f.png",
       "cell_size": [
         20,
-        22
+        20
       ],
       "frames": 4,
       "fps": 8,
-      "loop": false
+      "loop": false,
+      "notes": "Shared unified chest sprite from overworld_16px (no duplicate interior chest)."
+    },
+    "box_break_shared": {
+      "file": "assets/tilesets/overworld_16px/anim_box_break_4f.png",
+      "cell_size": [
+        24,
+        24
+      ],
+      "frames": 4,
+      "fps": 12,
+      "loop": false,
+      "notes": "New oak crate destroy animation replacing the old overworld box sprite."
+    },
+    "barrel_break": {
+      "file": "assets/tilesets/interior_16px/anim_barrel_break_4f.png",
+      "cell_size": [
+        24,
+        24
+      ],
+      "frames": 4,
+      "fps": 12,
+      "loop": false,
+      "notes": "4-frame iron-hooped oak barrel smash animation (f0 matches static barrel)."
     },
     "wall_clock": {
       "file": "assets/tilesets/interior_16px/anim_wall_clock_4f.png",
