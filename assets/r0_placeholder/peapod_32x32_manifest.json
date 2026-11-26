@@ -12,11 +12,40 @@
     "right"
   ],
   "left_flip_h": true,
+  "muzzle_offset_from_ground": {
+    "down": [
+      0,
+      -12
+    ],
+    "up": [
+      0,
+      -22
+    ],
+    "right": [
+      11,
+      -14
+    ]
+  },
   "model_sheets": {
     "classic": "assets/style_guide/peapod_model_32x32.png",
     "all_variants": "assets/r0_placeholder/peapod_variants_3view_32x32.png"
   },
   "animations": {
+    "idle": {
+      "frames": 6,
+      "fps": 6,
+      "loop": true,
+      "sheet_size": [
+        192,
+        96
+      ],
+      "variants": {
+        "classic": "assets/r0_placeholder/peapod_idle_32x32.png",
+        "acorn": "assets/r0_placeholder/peapod_acorn_idle_32x32.png",
+        "blossom": "assets/r0_placeholder/peapod_blossom_idle_32x32.png",
+        "sunband": "assets/r0_placeholder/peapod_sunband_idle_32x32.png"
+      }
+    },
     "walk": {
       "frames": 6,
       "fps": 10,
@@ -31,6 +60,54 @@
         "blossom": "assets/r0_placeholder/peapod_blossom_walk_32x32.png",
         "sunband": "assets/r0_placeholder/peapod_sunband_walk_32x32.png"
       }
+    },
+    "spit": {
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "sheet_size": [
+        160,
+        96
+      ],
+      "fire_frame": 2,
+      "variants": {
+        "classic": "assets/r0_placeholder/peapod_spit_32x32.png",
+        "acorn": "assets/r0_placeholder/peapod_acorn_spit_32x32.png",
+        "blossom": "assets/r0_placeholder/peapod_blossom_spit_32x32.png",
+        "sunband": "assets/r0_placeholder/peapod_sunband_spit_32x32.png"
+      }
+    },
+    "stunned": {
+      "frames": 6,
+      "fps": 9,
+      "loop": true,
+      "sheet_size": [
+        192,
+        96
+      ],
+      "variants": {
+        "classic": "assets/r0_placeholder/peapod_stunned_32x32.png",
+        "acorn": "assets/r0_placeholder/peapod_acorn_stunned_32x32.png",
+        "blossom": "assets/r0_placeholder/peapod_blossom_stunned_32x32.png",
+        "sunband": "assets/r0_placeholder/peapod_sunband_stunned_32x32.png"
+      }
     }
+  },
+  "projectile": {
+    "cell_size": [
+      16,
+      16
+    ],
+    "frames": 4,
+    "fps": 12,
+    "loop": true,
+    "classic": "assets/r0_placeholder/peapod_pea_projectile_16x16.png",
+    "all_variants": "assets/r0_placeholder/peapod_pea_variants_16x16.png",
+    "variant_row_order": [
+      "classic",
+      "acorn",
+      "blossom",
+      "sunband"
+    ]
   }
 }
