@@ -77,6 +77,41 @@
         8,
         18
       ]
+    },
+    "bench": {
+      "file": "bench_16px.png",
+      "size": [
+        96,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "cols": [
+        "front_down",
+        "back_up",
+        "right_side"
+      ],
+      "pivot": [
+        16,
+        29
+      ],
+      "seat_offsets": {
+        "down": [
+          0,
+          -1
+        ],
+        "up": [
+          0,
+          -2
+        ],
+        "right": [
+          1,
+          -1
+        ]
+      },
+      "notes": "For back_up view, draw bench in front of seated Neo so his head & shoulders peek cleanly above the backrest."
     }
   },
   "animated_strips": {
