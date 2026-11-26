@@ -1,0 +1,36 @@
+{
+  "entity": "peapod",
+  "cell_size": [
+    32,
+    32
+  ],
+  "ground_y": 29,
+  "palette": "assets/palette/neos_quest_16px.hex",
+  "row_order": [
+    "down",
+    "up",
+    "right"
+  ],
+  "left_flip_h": true,
+  "model_sheets": {
+    "classic": "assets/style_guide/peapod_model_32x32.png",
+    "all_variants": "assets/r0_placeholder/peapod_variants_3view_32x32.png"
+  },
+  "animations": {
+    "walk": {
+      "frames": 6,
+      "fps": 10,
+      "loop": true,
+      "sheet_size": [
+        192,
+        96
+      ],
+      "variants": {
+        "classic": "assets/r0_placeholder/peapod_walk_32x32.png",
+        "acorn": "assets/r0_placeholder/peapod_acorn_walk_32x32.png",
+        "blossom": "assets/r0_placeholder/peapod_blossom_walk_32x32.png",
+        "sunband": "assets/r0_placeholder/peapod_sunband_walk_32x32.png"
+      }
+    }
+  }
+}
