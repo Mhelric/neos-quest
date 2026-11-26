@@ -207,10 +207,20 @@
     - Details are in `docs/reboot_plan.md` under "R0 as built".
     - The other legacy suites weren't run on this branch. They may break now that the view is 320×180.
     - Waiting on the user to play it and the blend preview, then choose the final Neo height and view size.
+  - **R1 Stage A — Draft Palette + Neo Model & Idle Sheets (Antigravity, branch `reboot/16px`, waiting for user height approval in game):**
+    - **Draft 44-colour palette** (`assets/palette/neos_quest_16px.hex` + `assets/palette/neos_quest_16px_swatch.png`, annotated preview `art_raw/previews/r1_palette_annotated.png`): Moonshire soft muted ramps + Minish Cap lushness, shared `#2a2433` plum outline. Treated as a draft until Neo is approved.
+    - **Neo model sheets (32×32 cells, Front / Back / Right Side, 96×32):** `assets/style_guide/neo_model_16x20_32x32.png` and `assets/style_guide/neo_model_16x22_32x32.png`.
+    - **Neo 4×3 idle sheets (128×96 @ 4 FPS, Down / Up / Right, body centred on x=16, bottom outline on y=29, pivot (16, 30), animated strictly by moving pixels from Frame 0):**
+      - Active in vibe test (F5): `assets/r0_placeholder/neo_idle_32x32.png` (**16×22** — recommended for Minish Cap eye whites + subtle mouth expressiveness; original R0 placeholder backed up in `art_raw/backups/r0_neo_idle_32x32_placeholder.png`).
+      - Alternate height next to it: `assets/r0_placeholder/neo_idle_32x32_alt.png` (**16×20** — compact Moonshire-leaning face).
+    - **4× comparison & silhouette preview:** `art_raw/previews/neo_stage_a_4x_compare.png` (side-by-side 16×20 vs 16×22 models, solid-black silhouettes, and full 4×3 idle sheets).
+    - **QA:** 100% palette-only colours (0 off-palette), 0 semi-transparent pixels, bottom outline locked on `y = 29` across all 24 idle frames and 6 model cells, solid-black silhouette verified.
+    - **Paused for now:** Ari/Peapod and Arthur/Door Gemini concepts saved in `art_raw/r1_concepts/` (no meadow tiles, size line-up, or mood board built yet). No code, scene, or `.tres` files touched.
 - **Next up (16 px reboot, branch `reboot/16px`):**
-  - The user: play the R0 vibe test (F5) and say go / adjust.
-  - Claude Code, if the user asks: build the blend preview (a 320×180 / 240×135 view toggle, a 16×22 Neo, richer meadow tiles and ambient life) in the vibe test.
-  - Antigravity, once the user gives the go: the R1 style guide in `docs/reboot_plan.md` section 10 (palette, Neo model sheet at 16×20 and 16×22 with a size line-up, a meadow tile sample, a mood board).
+  - **The user:** open the vibe test (F5) to review Neo's **16×22** idle in game (and compare with `neo_idle_32x32_alt.png` / `art_raw/previews/neo_stage_a_4x_compare.png`) and approve either **16×20** or **16×22** (plus any palette tweaks).
+  - **Antigravity (Neo Stage B — only after height approval):** build `neo_walk_32x32.png`, `neo_swing_32x32.png`, and `neo_roll_32x32.png` at the chosen height by moving pixels from the approved idle, replacing the placeholders in `assets/r0_placeholder/` (followed by `block`, `sit`, `sleep`).
+  - **Antigravity (only after Neo's full set is approved):** finalise the palette, then build the 16 px size line-up (Ari, Peapod, Arthur, door), the meadow tile sample (`overworld_16.png` layout), and the mood board in `art_raw/`.
+  - **Claude Code (if requested):** build the blend preview (320×180 / 240×135 view toggle, ambient life) and wire R2–R3 once assets are approved.
   - Then R2 (port Neo, the Peapod, Ari, `Fx`, the HUD and dialogue box) and R3 (rebuild Arthur's House and the Blacksmith Yard at 16 px). Phase 2 continues after that.
 - **Paused (64 px, kept for reference; re-issued at 16 px in R3):**
   - Wiring `dawnhearth_arthurs_cottage.png` and the remaining Blacksmith Yard art fixes into `blacksmith_yard.gd`, and the optional `neo_shield_walk_64x64.png`.
