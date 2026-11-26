@@ -1,0 +1,69 @@
+{
+  "_notes": "R0 vibe-test placeholder Neo (docs/reboot_plan.md). Built by art_raw/scripts/build_r0_placeholders.py.",
+  "cell_size": [
+    32,
+    32
+  ],
+  "directions": [
+    "down",
+    "up",
+    "right"
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "sheet": "res://assets/r0_placeholder/neo_idle_32x32.png",
+      "cols": 4,
+      "fps": 4,
+      "loop": true
+    },
+    {
+      "name": "walk",
+      "sheet": "res://assets/r0_placeholder/neo_walk_32x32.png",
+      "cols": 4,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "name": "run",
+      "sheet": "res://assets/r0_placeholder/neo_walk_32x32.png",
+      "cols": 4,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "name": "swing",
+      "sheet": "res://assets/r0_placeholder/neo_swing_32x32.png",
+      "cols": 5,
+      "fps": 15,
+      "loop": false
+    },
+    {
+      "name": "roll",
+      "sheet": "res://assets/r0_placeholder/neo_roll_32x32.png",
+      "cols": 6,
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "name": "block",
+      "sheet": "res://assets/r0_placeholder/neo_idle_32x32.png",
+      "cols": 4,
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "loop": true
+    },
+    {
+      "name": "parry",
+      "sheet": "res://assets/r0_placeholder/neo_idle_32x32.png",
+      "cols": 4,
+      "frames": [
+        0
+      ],
+      "fps": 1,
+      "loop": false
+    }
+  ]
+}

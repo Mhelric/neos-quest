@@ -27,13 +27,20 @@ signal slept(seat: Node)
 enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL, SIT, SLEEP }
 enum HitResult { IGNORED, HIT, BLOCKED, PARRIED }
 
-const ANIMATIONS_PATH: String = "res://data/neo_animations.json"
-const ANCHORS_PATH: String = "res://data/neo_socket_anchors.json"
-const SLASH_VFX_SHEET: String = "res://assets/vfx/vfx_slash_arc.png"
-const PARRY_VFX_SHEET: String = "res://assets/vfx/vfx_parry_ring.png"
 ## Swing frames where the blade can hit (anchors with a visible slash arc).
 const ACTIVE_SWING_VFX_FRAMES: Array[int] = [0, 1, 2]
 const DIAGONAL_THRESHOLD: float = 0.3
+
+## Art and anchor data. The defaults are the 64 px Neo; the 16 px reboot
+## test (scenes/player/player_r0.tscn) points these at its own files.
+@export_group("Art Data")
+@export_file("*.json") var animations_path: String = "res://data/neo_animations.json"
+@export_file("*.json") var anchors_path: String = "res://data/neo_socket_anchors.json"
+@export var slash_vfx_sheet: Texture2D = preload("res://assets/vfx/vfx_slash_arc.png")
+@export var slash_vfx_cell: Vector2i = Vector2i(64, 64)
+@export var parry_vfx_sheet: Texture2D = preload("res://assets/vfx/vfx_parry_ring.png")
+@export var parry_vfx_cell: Vector2i = Vector2i(48, 48)
+@export var shadow_size: Vector2i = Vector2i(20, 7)
 
 @export_group("Movement")
 @export var move_speed: float = 140.0
@@ -134,11 +141,11 @@ const SLEEP_HOLD_TIME: float = 0.6
 
 func _ready() -> void:
 	add_to_group(&"player")
-	_anchors = SpriteSheetLoader.load_json(ANCHORS_PATH)
+	_anchors = SpriteSheetLoader.load_json(anchors_path)
 	_cell_size = _vec2(_anchors.get("cell_size", [64, 64]))
 	_pivot_foot = _vec2(_anchors.get("pivot_foot", [32, 61]))
 
-	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(ANIMATIONS_PATH)
+	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(animations_path)
 	body_sprite.centered = true
 	_base_sprite_offset = _cell_size / 2.0 - _pivot_foot
 	body_sprite.offset = _base_sprite_offset
@@ -838,8 +845,8 @@ func _cell_to_local(x: float, y: float, flip: bool) -> Vector2:
 func _setup_vfx() -> void:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
-	SpriteSheetLoader.add_grid_animation(frames, &"slash", load(SLASH_VFX_SHEET), Vector2i(64, 64), 4, 0, 15.0, false)
-	SpriteSheetLoader.add_grid_animation(frames, &"parry", load(PARRY_VFX_SHEET), Vector2i(48, 48), 4, 0, 16.0, false)
+	SpriteSheetLoader.add_grid_animation(frames, &"slash", slash_vfx_sheet, slash_vfx_cell, 4, 0, 15.0, false)
+	SpriteSheetLoader.add_grid_animation(frames, &"parry", parry_vfx_sheet, parry_vfx_cell, 4, 0, 16.0, false)
 	slash_vfx.sprite_frames = frames
 	slash_vfx.animation = &"slash"
 	slash_vfx.visible = false
@@ -865,8 +872,8 @@ func _on_vfx_finished() -> void:
 
 
 func _setup_shadow() -> void:
-	var w: int = 20
-	var h: int = 7
+	var w: int = shadow_size.x
+	var h: int = shadow_size.y
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var shadow_color := Color("#181822", 0.35)
 	for y: int in h:

@@ -34,6 +34,7 @@ Suites that take screenshots need a rendered run, so don't pass `--headless`. `v
 | `verify_yard` | Blacksmith Yard layout, collisions, door, footsteps, garden grass, signpost, Peapods, Ari's arrival from the gate |
 | `verify_peapod` | Peapod AI, spit, parry and reflect, stun, death |
 | `verify_player` | Movement, roll, combo, shield, parry, hurt, sockets |
+| `verify_vibe` | R0 16 px reboot test (branch `reboot/16px`): 320×180 view, meadow layout, placeholder Neo walk/roll/swing, cutting, rock recoil, water and cliff collision, on-screen wobble while walking. Saves `vibe_*.png` at 4× |
 
 ## Writing a new suite
 
