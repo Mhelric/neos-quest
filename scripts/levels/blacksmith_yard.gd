@@ -15,7 +15,7 @@ const W_TILES: int = 40
 const H_TILES: int = 24
 const SRC: int = 0
 const PROPS: Texture2D = preload("res://assets/tilesets/arthurs_yard_props.png")
-const COTTAGE_TEX: Texture2D = preload("res://assets/tilesets/arthurs_cottage.png")
+const COTTAGE_TEX: Texture2D = preload("res://assets/tilesets/arthurs_cottage_large.png")
 
 # --- Tile atlas coords (arthurs_yard_tileset_32x32.png, manifest section 3) ---
 const DIRT_ISLAND: Vector2i = Vector2i(3, 0)    # top-left of the 3x3 dirt island
@@ -34,12 +34,17 @@ const POND_RECT: Rect2i = Rect2i(22, 13, 3, 3)  # the pond art is a fixed 3x3
 const CLIFF_RECT: Rect2i = Rect2i(32, 15, 3, 3)
 const GATE_ROWS: Vector2i = Vector2i(6, 9)       # east forest gate opening (rows)
 
-# --- Cottage (arthurs_cottage.png 156x138; foot = bottom of the walls) ---
-## Placeholder scale until Antigravity's larger cottage lands (then set 1.0).
-const COTTAGE_SCALE: float = 1.6
+# --- Cottage (arthurs_cottage_large.png 254x211, drawn at 1:1) ---
+## Foot = bottom of the stone walls, just above the cobblestone doorstep.
+const COTTAGE_SCALE: float = 1.0
 const COTTAGE_FOOT: Vector2 = Vector2(280, 216)
-const COTTAGE_FOOT_Y_IN_SPRITE: float = 124.0
-const COTTAGE_DOOR_X_IN_SPRITE: float = 48.0
+const COTTAGE_FOOT_Y_IN_SPRITE: float = 194.0
+const COTTAGE_DOOR_X_IN_SPRITE: float = 79.0
+## Collision, in sprite pixels (measured from the art): the walls stop 3 px
+## above the foot line so Neo can stand on the doorstep; the roof box keeps
+## him from slipping round the sides to hide behind the house.
+const COTTAGE_WALLS_IN_SPRITE: Rect2 = Rect2(20, 146, 224, 45)
+const COTTAGE_ROOF_IN_SPRITE: Rect2 = Rect2(4, 6, 246, 142)
 
 # --- Prop atlas rects (arthurs_yard_props.png, manifest section 4) ---
 const OAK: Rect2 = Rect2(172, 24, 100, 118)
@@ -151,13 +156,17 @@ func _build_cottage() -> void:
 	sprite.offset = Vector2(-COTTAGE_TEX.get_width() / 2.0, -COTTAGE_FOOT_Y_IN_SPRITE)
 	sprite.scale = Vector2.ONE * COTTAGE_SCALE
 	body.add_child(sprite)
-	var k: float = COTTAGE_SCALE
 	# Walls: the whole front of the house (the door is a DoorTrigger just
 	# in front of it, see the scene), deep enough that Neo can't walk behind.
-	_add_box(body, Rect2(-70 * k, -32 * k, 140 * k, 30 * k))
-	# Roof: keeps Neo from slipping round the sides to hide behind the house.
-	_add_box(body, Rect2(-78 * k, -124 * k, 156 * k, 94 * k))
+	_add_box(body, _cottage_rect(COTTAGE_WALLS_IN_SPRITE))
+	_add_box(body, _cottage_rect(COTTAGE_ROOF_IN_SPRITE))
 	# Buildings have no hit surface: the sword passes the cottage silently.
+
+
+## A rect in cottage sprite pixels -> local to the cottage foot.
+func _cottage_rect(r: Rect2) -> Rect2:
+	var origin := Vector2(COTTAGE_TEX.get_width() / 2.0, COTTAGE_FOOT_Y_IN_SPRITE)
+	return Rect2((r.position - origin) * COTTAGE_SCALE, r.size * COTTAGE_SCALE)
 
 
 func door_position() -> Vector2:

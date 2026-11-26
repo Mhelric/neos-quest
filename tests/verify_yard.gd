@@ -99,6 +99,15 @@ func run() -> void:
 		if c.has_method("get_hit_material"):
 			cottage_hit = true
 	check(not cottage_hit, "cottage is not hittable")
+	var cottage_sprite: Sprite2D = null
+	for c in current_scene.get_node("Cottage").get_children():
+		if c is Sprite2D:
+			cottage_sprite = c
+	check(cottage_sprite != null and cottage_sprite.texture.resource_path.ends_with("arthurs_cottage_large.png")
+		and cottage_sprite.scale == Vector2.ONE, "large cottage drawn at 1:1")
+	var door_x: float = current_scene.get_node("CottageDoor").global_position.x
+	check(absf(current_scene.door_position().x - door_x) < 2.0,
+		"CottageDoor lines up with the drawn door (%.0f / %.0f)" % [current_scene.door_position().x, door_x])
 	check(gs.has_sword and gs.has_shield, "run directly: starts equipped")
 	check(p.global_position.distance_to(Vector2(232, 256)) < 1.0, "Neo starts by the cottage door")
 	var cam: Camera2D = p.get_node("Camera2D")

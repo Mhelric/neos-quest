@@ -166,7 +166,7 @@
   - `AriIntroEvent.arrive_marker` (optional NodePath): Ari now flies in from `AriArrival`, beyond the east gate, once all 3 Peapods are beaten.
   - The house `FrontDoor` now leads to the Blacksmith Yard (it used to go to `dev_sandbox.tscn`). `dev_sandbox.tscn` stays as a developer test yard (F6) that most test suites use; it keeps its own `AriIntroEvent` and F2 shortcut.
 - **User bug list (yard and player) — code fixes DONE (Claude Code); art pending from Antigravity** (brief: `docs/art_requests_yard.md`):
-  - **House too small:** the cottage is drawn at `COTTAGE_SCALE` 1.6 in `blacksmith_yard.gd` (collision and door scale with it). When Antigravity's larger cottage lands (about 250×220), set `COTTAGE_SCALE` back to 1.0 and update `COTTAGE_FOOT` and the `CottageDoor` position from the door x and foot y they report.
+  - **House too small — DONE:** `arthurs_cottage_large.png` (254×211) is drawn at 1:1 (`COTTAGE_SCALE` 1.0, door x 79, foot y 194 in the sprite). The wall and roof collision boxes are measured from the art (`COTTAGE_WALLS_IN_SPRITE`, `COTTAGE_ROOF_IN_SPRITE`). The drawn door lands on the same spot as before (x 232), so `CottageDoor` and the spawn markers didn't move. `verify_yard` is 38/38.
   - **Paths cut off:** the road is now 2 tiles wide (rows 7–8) from the clearing to the gate. Still to do once the path tiles land (a 3×3 block plus a 2×2 inner-corner block in tileset rows 4–7): set them up as a Godot terrain in `build_yard_tileset.gd` and paint the road and clearing with it.
   - **Pine too small:** waiting for the full-size pine art (about 64×128, plus a variant). Then swap the regions in `_build_trees`.
   - **Fences don't connect:** posts now sit at every corner and the rails are evenly spaced (`_post_column` is built up from the bottom corner post). The new fence pieces (end, corner, T and gate) will replace the code-placed posts.
@@ -186,7 +186,7 @@
     - Arthur (`idle`, `walk`, `forge_hammer`), General Andres (`idle`, `walk`, `sword_slash`), Princess Ira (`idle`, `walk`, `cast_prism`), Princess Ira Hybrid (`idle`, `float`, `prism_attack`), and Queen Lazira (`idle`, `walk`, `shadow_cast`) in `assets/sprites/characters/` + `data/<id>_animations.json`.
     - Added universal `tests/verify_cast_sprites.gd` verifying every `data/*_animations.json` loads cleanly via `SpriteSheetLoader.build_directional()`.
 - **Next up:**
-  - Claude Code: wire the delivered Blacksmith Yard art fixes (`arthurs_cottage_large.png`, Dirt Path Terrain rows 4–6, `arthurs_yard_trees.png`, `arthurs_yard_fences_32x32.png`) and optional `neo_shield_walk_64x64.png`.
+  - Claude Code: wire the rest of the delivered Blacksmith Yard art fixes (cottage done; still to do: Dirt Path Terrain rows 4–6, `arthurs_yard_trees.png`, `arthurs_yard_fences_32x32.png`) and optional `neo_shield_walk_64x64.png`.
   - Antigravity (auto-resumes ~12:22 PM +08:00 after image-gen cooldown): check `PROGRESS.md` & Claude briefs first, then finish Cast Batches 3–4 (2 `128×128` Bosses + 2 `128×128` Gods) and the Dawnhearth village buildings & props kit on `art/living-world-and-cast-sprites`.
   - Then Phase 2 (HUD done; next: ledge hopping, swimming, the Vine Shrine dungeon and so on; see the master plan).
   - Ideas for the yard, optional:
