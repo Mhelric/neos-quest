@@ -45,6 +45,32 @@ var run_mode: RunMode = RunMode.TOGGLE:
 		run_mode = value
 		_save_and_emit(&"run_mode")
 
+## Master volume, 0..10 (10 = full).
+var volume: int = 8:
+	set(value):
+		value = clampi(value, 0, 10)
+		if volume == value:
+			return
+		volume = value
+		_apply_volume()
+		_save_and_emit(&"volume")
+
+## Camera shake on hits and breaks.
+var screen_shake: bool = true:
+	set(value):
+		if screen_shake == value:
+			return
+		screen_shake = value
+		_save_and_emit(&"screen_shake")
+
+var fullscreen: bool = false:
+	set(value):
+		if fullscreen == value:
+			return
+		fullscreen = value
+		_apply_window()
+		_save_and_emit(&"fullscreen")
+
 var _loading: bool = false
 
 
@@ -75,7 +101,11 @@ func load_settings() -> void:
 	hud_autofade = bool(cfg.get_value("hud", "autofade", true))
 	ari_chatter = bool(cfg.get_value("ari", "chatter", true))
 	run_mode = (RunMode.HOLD if String(cfg.get_value("controls", "run_mode", "toggle")) == "hold" else RunMode.TOGGLE)
+	volume = int(cfg.get_value("audio", "volume", 8))
+	screen_shake = bool(cfg.get_value("video", "screen_shake", true))
+	fullscreen = bool(cfg.get_value("video", "fullscreen", false))
 	_loading = false
+	_apply_volume()
 
 
 func save_settings() -> void:
@@ -84,7 +114,22 @@ func save_settings() -> void:
 	cfg.set_value("hud", "autofade", hud_autofade)
 	cfg.set_value("ari", "chatter", ari_chatter)
 	cfg.set_value("controls", "run_mode", "hold" if run_mode == RunMode.HOLD else "toggle")
+	cfg.set_value("audio", "volume", volume)
+	cfg.set_value("video", "screen_shake", screen_shake)
+	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.save(PATH)
+
+
+func _apply_volume() -> void:
+	var bus: int = AudioServer.get_bus_index(&"Master")
+	AudioServer.set_bus_mute(bus, volume == 0)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 1) / 10.0))
+
+
+func _apply_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 func _save_and_emit(key: StringName) -> void:

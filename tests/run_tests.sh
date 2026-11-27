@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs the game's verify_* test scripts with Godot.
 #
-#   tests/run_tests.sh                 # every suite
+#   tests/run_tests.sh                 # every 16 px suite
+#   tests/run_tests.sh legacy          # the legacy 64 px suites
 #   tests/run_tests.sh verify_hits     # one suite
 #   tests/run_tests.sh verify_player headless
 #
@@ -21,7 +22,12 @@ grep -E "SCRIPT ERROR|Parse Error" "$OUT/import.log" | sort -u | head -10
 CFG="$APPDATA/Godot/app_userdata/Neo's Quest/settings.cfg"
 [ -f "$CFG" ] && cp "$CFG" "$OUT/settings_backup.cfg"
 
-if [ -n "$1" ]; then SUITES="$1"; else SUITES="verify_run verify_dbox verify_ari verify_hits verify_breakables verify_house verify_peapod verify_player"; fi
+# Default: the 16 px game only (the reboot). The legacy 64 px suites
+# (verify_run, verify_dbox, verify_ari, verify_hits, verify_breakables,
+# verify_nature, verify_seat, verify_fire, verify_house, verify_yard,
+# verify_peapod, verify_player) still run when named, or with "legacy".
+LEGACY="verify_run verify_dbox verify_ari verify_hits verify_breakables verify_nature verify_seat verify_fire verify_house verify_yard verify_peapod verify_player"
+if [ "$1" = "legacy" ]; then SUITES="$LEGACY"; elif [ -n "$1" ]; then SUITES="$1"; else SUITES="verify_field verify_ui16 verify_house16 verify_vibe verify_water"; fi
 H=""
 [ "$2" = "headless" ] && H="--headless"
 

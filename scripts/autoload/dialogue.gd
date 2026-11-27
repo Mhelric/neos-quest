@@ -18,16 +18,20 @@ signal line_started(speaker: Node2D, line: Dictionary)
 signal finished(speaker: Node2D)
 
 const CHARS_PER_SEC: float = 48.0
-const BUBBLE_MIN_W: float = 280.0
-const BUBBLE_MAX_W: float = 620.0
-const BARK_MAX_W: float = 460.0
-const ABOVE_SPEAKER: float = 62.0  # world px above the speaker's origin
 
-const BOX_W: float = 1560.0
-const BOX_H: float = 260.0
-const BOX_BOTTOM: float = 36.0
-const PORTRAIT_SCALE: float = 3.0
-const PORTRAIT_PX: float = 64.0 * PORTRAIT_SCALE
+# Layout metrics. The 1080p values are the legacy 64 px demo's; the 16 px
+# reboot's 320x180 view swaps in the small set (`_px`) with the NeoPixel font.
+var _px: bool = false
+var BUBBLE_MIN_W: float = 280.0
+var BUBBLE_MAX_W: float = 620.0
+var BARK_MAX_W: float = 460.0
+var ABOVE_SPEAKER: float = 62.0  # world px above the speaker's origin
+var BOX_W: float = 1560.0
+var BOX_H: float = 260.0
+var BOX_BOTTOM: float = 36.0
+var PORTRAIT_SCALE: float = 3.0
+var PORTRAIT_PX: float = 192.0
+var EDGE: float = 24.0  # screen margin bubbles keep
 const MOOD_COLORS: Dictionary = {
 	"neutral": Color("#3b3f58"),
 	"happy": Color("#c98a2e"),
@@ -63,6 +67,9 @@ var _tail: Polygon2D
 var _box: PanelContainer
 var _box_row: HBoxContainer
 var _portrait_frame: PanelContainer
+## Where the portrait sits in the box row: the frame itself (1080p) or a
+## spacer the free-floating bust frame lines up with (16 px view).
+var _portrait_slot: Control
 var _portrait_holder: Control
 var _portrait_bg: ColorRect
 var _portrait: TextureRect
@@ -83,7 +90,36 @@ var _bark_left: float = 0.0
 func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_px = PixelUi.is_pixel_view(self)
+	if _px:
+		BUBBLE_MIN_W = 30.0
+		BUBBLE_MAX_W = 150.0
+		BARK_MAX_W = 130.0
+		ABOVE_SPEAKER = 28.0
+		BOX_W = 304.0
+		BOX_H = 44.0
+		BOX_BOTTOM = 4.0
+		PORTRAIT_SCALE = 1.0
+		PORTRAIT_PX = 64.0
+		EDGE = 3.0
 	_build()
+
+
+## Text label in the current UI scale (`big` = 1080p font size).
+func _lbl(text: String, big: int, color: Color) -> Label:
+	return PixelUi.label(text, color) if _px else UiStyle.label(text, big, color)
+
+
+## Panel style in the current UI scale.
+func _panel(fill: Color, border: Color, big_border: int, big_margins: Vector4, px_margins: Vector4) -> StyleBoxFlat:
+	var box: StyleBoxFlat = PixelUi.panel(fill, border) if _px else UiStyle.panel(fill, border, big_border)
+	var m: Vector4 = px_margins if _px else big_margins
+	box.content_margin_left = m.x
+	box.content_margin_top = m.y
+	box.content_margin_right = m.z
+	box.content_margin_bottom = m.w
+	box.shadow_size = 1
+	return box
 
 
 func is_talking() -> bool:
@@ -122,8 +158,10 @@ func talk(talker: Node2D, lines: Array, speaker_id: String = "") -> void:
 		_portrait_right = player != null and talker.global_position.x >= player.global_position.x
 		_box.visible = true
 		_box_name_tag.visible = true
-		_box.modulate.a = 0.0
-		_box.create_tween().tween_property(_box, "modulate:a", 1.0, 0.12)
+		_portrait_frame.visible = true
+		for fade: CanvasItem in [_box, _portrait_frame, _box_name_tag]:
+			fade.modulate.a = 0.0
+			fade.create_tween().tween_property(fade, "modulate:a", 1.0, 0.12)
 	_next_line()
 
 
@@ -153,6 +191,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _talking and not is_instance_valid(_owner):
+		_end()  # the speaker left the scene (area change, retry)
 	if _talking:
 		var label: Label = _active_label()
 		if _typing:
@@ -169,8 +209,12 @@ func _process(delta: float) -> void:
 		else:
 			_bubble.reset_size()
 			_follow(_bubble, _tail, _line_node)
-			_name_tag.position = _bubble.position + Vector2(22, -_name_tag.size.y + 8)
-			_next_marker.position = _bubble.position + _bubble.size - Vector2(30, 34)
+			if _px:
+				_name_tag.position = _bubble.position + Vector2(4, -_name_tag.size.y + 3)
+				_next_marker.position = _bubble.position + _bubble.size - Vector2(8, 9)
+			else:
+				_name_tag.position = _bubble.position + Vector2(22, -_name_tag.size.y + 8)
+				_next_marker.position = _bubble.position + _bubble.size - Vector2(30, 34)
 	if _bark_bubble.visible:
 		if not is_instance_valid(_bark_speaker) or get_tree().paused:
 			if not is_instance_valid(_bark_speaker):
@@ -221,6 +265,8 @@ func _end() -> void:
 	_talking = false
 	for item: CanvasItem in [_bubble, _tail, _name_tag, _next_marker, _box, _box_name_tag, _box_next]:
 		item.visible = false
+	if _px:
+		_portrait_frame.visible = false
 	if is_instance_valid(talker):
 		talker.process_mode = _owner_mode
 	get_tree().paused = false
@@ -244,7 +290,7 @@ func _player() -> Node2D:
 ## sits on the side they're on relative to Neo, Neo on the other.
 func _show_portrait(id: String, mood: String) -> void:
 	var right: bool = _portrait_right if id != "neo" or _owner_id == "neo" else not _portrait_right
-	_box_row.move_child(_portrait_frame, 1 if right else 0)
+	_box_row.move_child(_portrait_slot, 1 if right else 0)
 	_box_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_box_name.text = Portraits.display_name(id)
 	_portrait.texture = Portraits.get_texture(id, mood)
@@ -264,10 +310,20 @@ func _show_portrait(id: String, mood: String) -> void:
 
 func _layout_box() -> void:
 	var view: Vector2 = get_viewport().get_visible_rect().size
-	var w: float = minf(BOX_W, view.x - 48.0)
+	var w: float = minf(BOX_W, view.x - (16.0 if _px else 48.0))
 	_box.size = Vector2(w, BOX_H)
 	_box.position = Vector2(roundf((view.x - w) / 2.0), view.y - BOX_H - BOX_BOTTOM)
-	var right: bool = _portrait_frame.get_index() == 1
+	var right: bool = _portrait_slot.get_index() == 1
+	if _px:
+		# The bust stands in the box's corner and rises above its top edge.
+		var fw: float = _portrait_frame.size.x
+		var fx: float = _box.position.x + (w - fw - 3.0 if right else 3.0)
+		_portrait_frame.position = Vector2(fx, _box.position.y + BOX_H - _portrait_frame.size.y - 3.0)
+		var text_x: float = _box.position.x + (8.0 if right else fw + 10.0)
+		_box_name_tag.position = Vector2(text_x, _box.position.y - _box_name_tag.size.y + 3.0)
+		var mx: float = _box.position.x + w - 10.0 - (fw + 6.0 if right else 0.0)
+		_box_next.position = Vector2(mx, _box.position.y + BOX_H - 10.0 + roundf(sin(Time.get_ticks_msec() / 160.0)))
+		return
 	var tag_x: float = _box.position.x + (w - _box_name_tag.size.x - 30.0 if right else 30.0)
 	_box_name_tag.position = Vector2(tag_x, _box.position.y - _box_name_tag.size.y + 10.0)
 	var marker_x: float = _box.position.x + w - 52.0 - (PORTRAIT_PX + 40.0 if right else 0.0)
@@ -283,7 +339,7 @@ func _layout_box() -> void:
 func _fit(bubble: PanelContainer, label: Label, min_w: float, max_w: float) -> void:
 	var font: Font = label.get_theme_font(&"font")
 	var font_size: int = label.get_theme_font_size(&"font_size")
-	var w: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 6.0
+	var w: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + (1.0 if _px else 6.0)
 	w = clampf(ceilf(w), min_w, max_w)
 	label.custom_minimum_size = Vector2(w, 0)
 	label.size = Vector2(w, label.size.y)
@@ -293,22 +349,27 @@ func _fit(bubble: PanelContainer, label: Label, min_w: float, max_w: float) -> v
 
 ## Keeps a bubble above its speaker on screen, clamped inside the view; the
 ## tail always points at the speaker.
-func _follow(bubble: Control, tail: Polygon2D, speaker: Node2D) -> void:
-	if not is_instance_valid(speaker):
+func _follow(bubble: Control, tail: Polygon2D, speaker_ref: Variant) -> void:
+	if not is_instance_valid(speaker_ref) or not (speaker_ref as Node2D).is_inside_tree():
 		return
+	var speaker: Node2D = speaker_ref as Node2D
 	var xf: Transform2D = speaker.get_viewport().get_canvas_transform()
 	var head: Vector2 = xf * (speaker.global_position + Vector2(0, -ABOVE_SPEAKER))
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var size: Vector2 = bubble.size
-	var pos := Vector2(head.x - size.x / 2.0, head.y - size.y - 26.0)
-	pos.x = clampf(pos.x, 24.0, view.x - size.x - 24.0)
-	pos.y = clampf(pos.y, 24.0, view.y - size.y - 24.0)
+	var k: float = 0.25 if _px else 1.0  # tail and gap scale
+	var pos := Vector2(head.x - size.x / 2.0, head.y - size.y - roundf(26.0 * k))
+	pos.x = clampf(pos.x, EDGE, view.x - size.x - EDGE)
+	pos.y = clampf(pos.y, EDGE + (8.0 if _px else 0.0), view.y - size.y - EDGE)
 	bubble.position = pos.round()
-	var tip_x: float = clampf(head.x, pos.x + 30.0, pos.x + size.x - 30.0)
-	var base_y: float = pos.y + size.y - 4.0
-	tail.polygon = PackedVector2Array([
-		Vector2(tip_x - 16, base_y), Vector2(tip_x + 16, base_y), Vector2(tip_x + 2, base_y + 24),
-	])
+	var tip_x: float = roundf(clampf(head.x, pos.x + 30.0 * k + 2.0, pos.x + size.x - 30.0 * k - 2.0))
+	var base_y: float = pos.y + size.y - (1.0 if _px else 4.0)
+	if _px:
+		tail.polygon = PackedVector2Array([Vector2(tip_x - 3, base_y), Vector2(tip_x + 3, base_y), Vector2(tip_x, base_y + 5)])
+	else:
+		tail.polygon = PackedVector2Array([
+			Vector2(tip_x - 16, base_y), Vector2(tip_x + 16, base_y), Vector2(tip_x + 2, base_y + 24),
+		])
 
 
 # --------------------------------------------------------------- build
@@ -316,25 +377,20 @@ func _follow(bubble: Control, tail: Polygon2D, speaker: Node2D) -> void:
 func _build() -> void:
 	# Conversation bubble.
 	_bubble = PanelContainer.new()
-	var box: StyleBoxFlat = UiStyle.panel(UiStyle.PARCHMENT, UiStyle.INK, 5)
-	box.content_margin_top = 24
-	box.content_margin_bottom = 18
-	box.content_margin_right = 34
-	box.shadow_size = 1
-	_bubble.add_theme_stylebox_override(&"panel", box)
+	_bubble.add_theme_stylebox_override(&"panel", _panel(UiStyle.PARCHMENT, UiStyle.INK, 5, Vector4(22, 24, 34, 18), Vector4(5, 5, 6, 3)))
 	_bubble.visible = false
-	_text = UiStyle.label("", 30, UiStyle.INK)
+	_text = _lbl("", 30, UiStyle.INK)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size = Vector2(BUBBLE_MIN_W, 0)
 	_bubble.add_child(_text)
 	_tail = _make_tail()
 	add_child(_tail)
 	add_child(_bubble)
-	_name = UiStyle.label("", 24, UiStyle.INK)
+	_name = _lbl("", 24, UiStyle.INK)
 	_name_tag = _make_tag(_name)
 	add_child(_name_tag)
 	# The "next" arrow sits in the corner, outside the layout.
-	_next_marker = UiStyle.label("v", 22, UiStyle.GOLD_DARK)
+	_next_marker = _lbl("▼" if _px else "v", 22, UiStyle.GOLD_DARK)
 	_next_marker.visible = false
 	add_child(_next_marker)
 
@@ -342,14 +398,10 @@ func _build() -> void:
 
 	# Bark bubble (smaller, no name tag).
 	_bark_bubble = PanelContainer.new()
-	var bark_box: StyleBoxFlat = UiStyle.panel(UiStyle.PARCHMENT, UiStyle.INK, 4)
-	bark_box.content_margin_top = 10
-	bark_box.content_margin_bottom = 10
-	bark_box.content_margin_left = 16
-	bark_box.content_margin_right = 16
-	_bark_bubble.add_theme_stylebox_override(&"panel", bark_box)
+	_bark_bubble.add_theme_stylebox_override(&"panel", _panel(UiStyle.PARCHMENT, UiStyle.INK, 4, Vector4(16, 10, 16, 10), Vector4(4, 3, 4, 2)))
+	(_bark_bubble.get_theme_stylebox(&"panel") as StyleBoxFlat).shadow_size = 0
 	_bark_bubble.visible = false
-	_bark_text = UiStyle.label("", 24, UiStyle.INK)
+	_bark_text = _lbl("", 24, UiStyle.INK)
 	_bark_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bark_bubble.add_child(_bark_text)
 	_bark_tail = _make_tail()
@@ -359,30 +411,35 @@ func _build() -> void:
 
 func _build_box() -> void:
 	_box = PanelContainer.new()
-	var style: StyleBoxFlat = UiStyle.panel(UiStyle.PARCHMENT, UiStyle.INK, 6)
-	style.content_margin_left = 28
-	style.content_margin_right = 28
-	style.content_margin_top = 28
-	style.content_margin_bottom = 24
-	style.shadow_size = 1
-	_box.add_theme_stylebox_override(&"panel", style)
+	_box.add_theme_stylebox_override(&"panel", _panel(UiStyle.PARCHMENT, UiStyle.INK, 6, Vector4(28, 28, 28, 24), Vector4(6, 7, 6, 4)))
 	_box.visible = false
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
 
 	_box_row = HBoxContainer.new()
-	_box_row.add_theme_constant_override(&"separation", 30)
+	_box_row.add_theme_constant_override(&"separation", 4 if _px else 30)
 	_box.add_child(_box_row)
 
 	_portrait_frame = PanelContainer.new()
-	var frame_style: StyleBoxFlat = UiStyle.panel(UiStyle.INK, UiStyle.GOLD_DARK, 4)
-	frame_style.set_content_margin_all(4)
+	var frame_style: StyleBoxFlat = PixelUi.panel(UiStyle.INK, UiStyle.INK, 1) if _px else UiStyle.panel(UiStyle.INK, UiStyle.GOLD_DARK, 4)
+	if not _px:
+		frame_style.set_content_margin_all(4)
 	_portrait_frame.add_theme_stylebox_override(&"panel", frame_style)
 	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_box_row.add_child(_portrait_frame)
+	if _px:
+		# The bust floats over the box's corner; a spacer keeps the text clear of it.
+		_portrait_slot = Control.new()
+		_portrait_slot.custom_minimum_size = Vector2(PORTRAIT_PX - 2.0, 0)
+		_box_row.add_child(_portrait_slot)
+		_portrait_frame.visible = false
+		_portrait_frame.z_index = 1
+	else:
+		_portrait_slot = _portrait_frame
+		_box_row.add_child(_portrait_frame)
 
 	_portrait_holder = Control.new()
 	_portrait_holder.custom_minimum_size = Vector2(PORTRAIT_PX, PORTRAIT_PX)
+	_portrait_holder.clip_contents = _px
 	_portrait_frame.add_child(_portrait_holder)
 	_portrait_bg = ColorRect.new()
 	_portrait_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -400,33 +457,33 @@ func _build_box() -> void:
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_portrait_holder.add_child(_portrait)
 	_badge = MoodBadge.new()
+	_badge.unit = PORTRAIT_SCALE
 	_badge.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_portrait_holder.add_child(_badge)
+	if _px:
+		add_child(_portrait_frame)
 
-	_box_text = UiStyle.label("", 36, UiStyle.INK)
+	_box_text = _lbl("", 36, UiStyle.INK)
 	_box_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_box_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_box_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_box_text.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_box_text.add_theme_constant_override(&"line_spacing", 6)
-	_box_text.custom_minimum_size = Vector2(400, 0)
+	_box_text.add_theme_constant_override(&"line_spacing", 1 if _px else 6)
+	_box_text.custom_minimum_size = Vector2(120 if _px else 400, 0)
 	_box_row.add_child(_box_text)
 
-	_box_name = UiStyle.label("", 30, UiStyle.INK)
+	_box_name = _lbl("", 30, UiStyle.INK)
 	_box_name_tag = _make_tag(_box_name)
 	add_child(_box_name_tag)
-	_box_next = UiStyle.label("v", 28, UiStyle.GOLD_DARK)
+	_box_next = _lbl("▼" if _px else "v", 28, UiStyle.GOLD_DARK)
 	_box_next.visible = false
 	add_child(_box_next)
 
 
 func _make_tag(label: Label) -> PanelContainer:
 	var tag := PanelContainer.new()
-	var tag_box: StyleBoxFlat = UiStyle.panel(UiStyle.GOLD, UiStyle.INK, 4)
-	tag_box.content_margin_top = 2
-	tag_box.content_margin_bottom = 2
-	tag_box.content_margin_left = 14
-	tag_box.content_margin_right = 14
+	var tag_box: StyleBoxFlat = _panel(UiStyle.GOLD, UiStyle.INK, 4, Vector4(14, 2, 14, 2), Vector4(3, 1, 3, 0))
+	tag_box.shadow_size = 0
 	tag.add_theme_stylebox_override(&"panel", tag_box)
 	tag.add_child(label)
 	tag.visible = false
@@ -437,29 +494,34 @@ func _make_tail() -> Polygon2D:
 	var tail := Polygon2D.new()
 	tail.color = UiStyle.PARCHMENT
 	tail.visible = false
+	tail.antialiased = false
 	var edge := Line2D.new()
-	edge.width = 4.0
+	edge.width = 1.0 if _px else 4.0
 	edge.default_color = UiStyle.INK
 	edge.joint_mode = Line2D.LINE_JOINT_SHARP
+	edge.antialiased = false
 	tail.add_child(edge)
+	var px: bool = _px
 	tail.draw.connect(func() -> void:
 		var p: PackedVector2Array = tail.polygon
 		if p.size() == 3:
-			edge.points = PackedVector2Array([p[0] + Vector2(0, 2), p[2], p[1] + Vector2(0, 2)]))
+			var d: Vector2 = Vector2(0, 0.5) if px else Vector2(0, 2)
+			edge.points = PackedVector2Array([p[0] + d + (Vector2(0.5, 0) if px else Vector2.ZERO), p[2] + (Vector2(0.5, 0) if px else Vector2.ZERO), p[1] + d + (Vector2(-0.5, 0) if px else Vector2.ZERO)]))
 	return tail
 
 
 ## Placeholder-portrait emote drawn in the corner (anger vein, "!", sweat
 ## drop, blush, sparkles) so moods read before the real faces exist.
-## Drawn in portrait pixels (3 screen px each).
+## Drawn in portrait pixels (`unit` screen px each).
 class MoodBadge extends Control:
 	var mood: String = ""
+	var unit: float = 3.0
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _px(x: float, y: float, w: float, h: float, c: Color) -> void:
-		draw_rect(Rect2(x * 3.0, y * 3.0, w * 3.0, h * 3.0), c)
+		draw_rect(Rect2(x * unit, y * unit, w * unit, h * unit), c)
 
 	func _draw() -> void:
 		var ink := Color("#181822")

@@ -27,18 +27,24 @@ Suites that take screenshots need a rendered run, so don't pass `--headless`. `v
 | `verify_ari` | Ari follow, talk and lines, barks, intro event, HUD |
 | `verify_hits` | Material hit effects, recoil on stone/metal, hit-stop |
 | `verify_breakables` | Grass, pot, crate and bush breaking; Sol/heart drops |
-| `verify_house` | Arthur's House layout, chest, doors |
+| `verify_nature` | Wind sway shader, grass/wildflower touch bending & rustle, per-ground footsteps |
+| `verify_seat` | Sitting on house stools & bed, standing up on move, hold-E sleep + full heal, Ari reactions |
+| `verify_fire` | Forge `FireEffect` shader, rising embers, flicker sync with `ForgeLight` |
+| `verify_house` | Arthur's House layout, chest, door out to the Blacksmith Yard and back |
+| `verify_yard` | Blacksmith Yard layout, collisions, door, footsteps, garden grass, signpost, Peapods, Ari's arrival from the gate |
 | `verify_peapod` | Peapod AI, spit, parry and reflect, stun, death |
 | `verify_player` | Movement, roll, combo, shield, parry, hurt, sockets |
+| `verify_vibe` | R0 16 px reboot test (branch `reboot/16px`): 320×180 view, meadow layout, placeholder Neo walk/roll/swing, roll flowing into walk and run without a speed dip, walking through tall grass, cutting, rock recoil, water and cliff collision, on-screen wobble while walking. Saves `vibe_*.png` at 4× |
+| `verify_house16` | 16 px Arthur's House (branch `reboot/16px`): house and swinging door in the meadow, walking in and out, interior tiles and props, walls, chest (sword + shield), shield walk, Arthur hammering (sparks, forge flare) and talking, table chairs (side-view, one mirrored), work stool and bed (hold-E sleep), crate smash. Saves `house16_*.png` at 4× |
 
 ## Writing a new suite
 
 Copy an existing one.
 
 - **Input:** use `Input.parse_input_event(InputEventAction)`, not `Input.action_press()`, so that `just_pressed` registers.
-- **Autoloads:** don't name `Player`, `GameState` or other autoloads/classes in type hints at the top level, because autoloads aren't registered yet when a `-s` script compiles. Fetch them with `root.get_node("GameState")`.
+- **Autoloads:** don't name `Player`, `GameState` or other autoloads/classes in type hints at the top level, because autoloads aren't registered yet when a `-s` script compiles. Fetch them with `root.get_node("GameState")` and `load(...)` scripts inside `run()`.
 - **Peapods:** free the Peapods in `dev_sandbox.tscn` first, unless the suite is about them, so they don't shoot Neo.
 
 ## Status
 
-`verify_breakables` currently errors out after the breaking checks and hangs until its 5-minute time limit. This is the known step 4 issue in `PROGRESS.md`: the test names `Pickup` at compile time.
+All 11 suites are passing (Living World Pack steps 1–7 complete).

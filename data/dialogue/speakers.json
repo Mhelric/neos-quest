@@ -15,8 +15,7 @@
     "neo": {
       "name": "Neo",
       "important": true,
-      "portrait": "res://assets/sprites/portraits/neo_portrait_64x64.png",
-      "placeholder": {"sheet": "res://assets/sprites/characters/neo_idle_64x64.png", "cell": [64, 64], "crop": [16, 2, 32, 32]}
+      "placeholder": {"sheet": "res://assets/r0_placeholder/neo_idle_32x32.png", "cell": [32, 32], "crop": [8, 4, 16, 16]}
     }
   }
 }

@@ -164,6 +164,49 @@
     },
 
     {
+      "id": "field_first", "priority": 20, "once": true,
+      "when": {"area": "dawnhearth_field", "enemies_near": false},
+      "lines": [
+        {"text": "Ugh, so much sky. Where are we even going?", "mood": "angry"},
+        {"speaker": "neo", "text": "East. The woods gate is past the lake.", "mood": "neutral"},
+        {"text": "Peapods are blocking that road. I can hear them crunching from here.", "mood": "surprised"},
+        {"text": "Go knock them over. I'll... supervise.", "mood": "happy"}
+      ]
+    },
+    {
+      "id": "field_gate_shut", "priority": 15,
+      "when": {"area": "dawnhearth_field", "not_flags": ["field_gate_open"]},
+      "lines": [
+        {"text": "That gate won't open while those two Peapods camp on the woods road.", "mood": "neutral"},
+        {"text": "Tap your shield right as a pea hits. It flies back. Very satisfying.", "mood": "happy"}
+      ]
+    },
+    {
+      "id": "field_chat_lake", "priority": 5,
+      "when": {"area": "dawnhearth_field"},
+      "lines": [
+        {"text": "See the little island in the lake? Something shiny is on it.", "mood": "surprised"},
+        {"speaker": "neo", "text": "I can't swim that far.", "mood": "sad"},
+        {"text": "Yet. You can't swim that far YET.", "mood": "happy"}
+      ]
+    },
+    {
+      "id": "field_chat_cliffs", "priority": 5,
+      "when": {"area": "dawnhearth_field"},
+      "lines": [
+        {"text": "Climb the stone steps up the cliffs. People hide chests where it's annoying to reach.", "mood": "neutral"}
+      ]
+    },
+    {
+      "id": "field_chat_village", "priority": 5,
+      "when": {"area": "dawnhearth_field"},
+      "lines": [
+        {"text": "The innkeeper's soup smells amazing from here.", "mood": "happy"},
+        {"speaker": "neo", "text": "You don't eat.", "mood": "surprised"},
+        {"text": "I can still SMELL, rude.", "mood": "angry"}
+      ]
+    },
+    {
       "id": "chat_size", "priority": 0,
       "lines": [
         {"text": "This body is too small. Everything is too tall. Doors are too tall.", "mood": "angry"},
@@ -183,6 +226,22 @@
         {"text": "Don't ask me where I'm from. I don't remember.", "mood": "sad"},
         {"speaker": "neo", "text": "I wasn't going to ask.", "mood": "neutral"},
         {"text": "...Good. Thanks.", "mood": "embarrassed"}
+      ]
+    },
+    {
+      "id": "house_sit_stool", "event_only": true, "once": true,
+      "lines": [
+        {"text": "Taking a break already? We barely walked across the room!", "mood": "angry"},
+        {"speaker": "neo", "text": "Just catching my breath.", "mood": "happy"},
+        {"text": "...Fine. Five seconds. I'll perch right here.", "mood": "embarrassed"}
+      ]
+    },
+    {
+      "id": "house_sit_bed", "event_only": true, "once": true,
+      "lines": [
+        {"text": "Don't tell me you're going back to sleep!", "mood": "surprised"},
+        {"speaker": "neo", "text": "Only if I need to patch up.", "mood": "neutral"},
+        {"text": "Well... okay. Hold E if you actually want to rest. I'll keep watch.", "mood": "embarrassed"}
       ]
     },
     {
@@ -230,6 +289,10 @@
     ],
     "enter_blacksmith_yard": [
       {"text": "Fresh air! ...And Peapods.", "mood": "neutral"}
+    ],
+    "slept": [
+      {"text": "Finally awake! Come on, daylight's wasting!", "mood": "happy"},
+      {"text": "You talk in your sleep, by the way. ...Don't ask.", "mood": "embarrassed"}
     ]
   }
 }

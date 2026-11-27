@@ -18,6 +18,14 @@ enum State { IDLE, WANDER, SCUTTLE, WINDUP, SPIT, STUNNED, HURT, DEAD }
 const ANIMATIONS_PATH: String = "res://data/peapod_animations.json"
 const PEA_SCENE: PackedScene = preload("res://scenes/enemies/pea_projectile.tscn")
 
+## Sprite sheets (data/peapod_animations.json is the 64 px Peapod; the 16 px
+## variants use data/peapod_r0_<variant>_animations.json).
+@export_file("*.json") var animations_path: String = ANIMATIONS_PATH
+@export var shadow_size: Vector2i = Vector2i(30, 8)
+## Optional pea sheet for this Peapod (4 frames per row); empty = the default pea.
+@export var pea_sheet: Texture2D
+@export var pea_row: int = 0
+
 @export_group("Health")
 @export var max_health: int = 4
 @export var stunned_damage_scale: int = 2
@@ -33,6 +41,8 @@ const PEA_SCENE: PackedScene = preload("res://scenes/enemies/pea_projectile.tscn
 @export var preferred_min: float = 80.0
 @export var preferred_max: float = 130.0
 @export var home_radius: float = 90.0
+## How fast it speeds up / slows down (px/s^2): no instant direction snaps.
+@export var acceleration: float = 520.0
 
 @export_group("Spit")
 @export var spit_cooldown: float = 1.9
@@ -72,6 +82,11 @@ var _pea: PeaProjectile
 var _spit_done: bool = false
 var _muzzle: Dictionary = {}
 var _flash_tween: Tween
+var _wander_goal: Vector2
+var _idle_wait: float = 1.2
+var _blocked_time: float = 0.0
+var _lost_time: float = 0.0
+var home_height: int = 0
 
 @onready var body_sprite: AnimatedSprite2D = $BodySprite
 @onready var shadow_sprite: Sprite2D = $ShadowSprite
@@ -83,12 +98,16 @@ var _flash_tween: Tween
 func _ready() -> void:
 	health = max_health
 	_home = global_position
-	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(ANIMATIONS_PATH)
+	_wander_goal = _home
+	_idle_wait = randf_range(0.6, 1.6)
+	var level: Level = get_tree().current_scene as Level
+	home_height = level.terrain_height(_home) if level != null else 0
+	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(animations_path)
 	body_sprite.frame_changed.connect(_on_frame_changed)
 	body_sprite.animation_finished.connect(_on_animation_finished)
-	var config: Dictionary = SpriteSheetLoader.load_json(ANIMATIONS_PATH)
+	var config: Dictionary = SpriteSheetLoader.load_json(animations_path)
 	_muzzle = config.get("muzzle", {})
-	shadow_sprite.texture = ShadowTexture.get_ellipse(Vector2i(30, 8))
+	shadow_sprite.texture = ShadowTexture.get_ellipse(shadow_size)
 	shadow_sprite.position = Vector2(0, -2)
 	_strafe_sign = 1.0 if randf() < 0.5 else -1.0
 	_change_state(State.IDLE)
@@ -133,25 +152,26 @@ func _physics_process(delta: float) -> void:
 # ------------------------------------------------------------------ states
 
 func _tick_idle() -> void:
-	velocity = Vector2.ZERO
+	_steer(Vector2.ZERO, 0.0, get_physics_process_delta_time())
 	if _sees_target():
 		_change_state(State.SCUTTLE)
-	elif _state_time >= 1.6:
-		var away: Vector2 = _home - global_position
-		if away.length() > home_radius * 0.6:
-			_wander_dir = away.normalized()
-		else:
-			_wander_dir = Vector2.from_angle(randf() * TAU)
+	elif _state_time >= _idle_wait:
+		_wander_goal = _pick_wander_goal()
 		_change_state(State.WANDER)
 
 
 func _tick_wander() -> void:
-	velocity = _wander_dir * wander_speed
-	_set_facing(_wander_dir)
+	var delta: float = get_physics_process_delta_time()
+	var to_goal: Vector2 = _wander_goal - global_position
 	if _sees_target():
 		_change_state(State.SCUTTLE)
-	elif _state_time >= 0.9 or get_slide_collision_count() > 0:
+		return
+	if to_goal.length() < 4.0 or _state_time >= 2.5 or _blocked_time > 0.4:
+		_idle_wait = randf_range(0.8, 2.0)
 		_change_state(State.IDLE)
+		return
+	_steer(to_goal, wander_speed, delta)
+	_set_facing(velocity)
 
 
 func _tick_scuttle(delta: float) -> void:
@@ -160,56 +180,156 @@ func _tick_scuttle(delta: float) -> void:
 		return
 	var to_target: Vector2 = _target.global_position - global_position
 	var dist: float = to_target.length()
-	if dist > leash_range or _target_is_dead():
-		_change_state(State.IDLE)
+	if _can_see(_target):
+		_lost_time = 0.0
+	else:
+		_lost_time += delta
+	if _target_is_dead() or (dist > leash_range and _lost_time > 1.2) or _lost_time > 3.0:
+		_wander_goal = _home
+		_change_state(State.WANDER)
 		return
 	var dir: Vector2 = to_target / maxf(dist, 0.001)
 	_set_facing(dir)
 
 	_strafe_time -= delta
-	if _strafe_time <= 0.0 or get_slide_collision_count() > 0:
+	if _strafe_time <= 0.0:
 		_strafe_sign = -_strafe_sign
-		_strafe_time = randf_range(0.8, 1.6)
+		_strafe_time = randf_range(1.0, 2.2)
+	if _spit_timer <= 0.0 and dist <= preferred_max * 1.6:
+		if _line_up(to_target, delta):
+			return
+	else:
+		_align_time = 0.0
 	var strafe: Vector2 = dir.orthogonal() * _strafe_sign
 	var move: Vector2
 	if dist < preferred_min:
-		move = -dir + strafe * 0.35       # back off
+		move = -dir + strafe * 0.4         # back off
 	elif dist > preferred_max:
-		move = dir + strafe * 0.25        # close in
+		move = dir + strafe * 0.3          # close in
 	else:
-		move = strafe                     # circle at mid-range
-	velocity = move.normalized() * scuttle_speed
-	body_sprite.speed_scale = 1.0
+		move = strafe + dir * 0.1          # circle at mid-range
+	# Stay near its own patch: drift home when it strays far.
+	var from_home: Vector2 = global_position - _home
+	if from_home.length() > home_radius * 1.6:
+		move += -from_home.normalized() * 0.8
+	_steer(move, scuttle_speed, delta)
+	if _blocked_time > 0.25:
+		_strafe_sign = -_strafe_sign
+		_blocked_time = 0.0
 
-	if _spit_timer <= 0.0 and dist <= preferred_max * 1.4:
-		_line_up(to_target, delta)
-	else:
+
+## Walks to a firing spot on Neo's row or column (whichever is closer and
+## reachable on its own ground, with a clear line), then plants and spits
+## straight along it. Returns false when there's no good spot right now.
+func _line_up(to_target: Vector2, delta: float) -> bool:
+	var best: Dictionary = {}
+	for horizontal: bool in [true, false]:
+		var along: float = absf(to_target.x) if horizontal else absf(to_target.y)
+		var side: float = -signf(to_target.x) if horizontal else -signf(to_target.y)
+		if side == 0.0:
+			side = 1.0
+		var d: float = clampf(along, preferred_min, preferred_max)
+		var spot: Vector2 = _target.global_position + (Vector2(side * d, 0) if horizontal else Vector2(0, side * d))
+		if not _walkable(spot) or not _clear_line(spot + Vector2(0, -4), _target.global_position + Vector2(0, -4)):
+			continue
+		var cost: float = global_position.distance_to(spot)
+		if best.is_empty() or cost < float(best["cost"]):
+			best = {"spot": spot, "cost": cost, "axis": (Vector2(-side, 0) if horizontal else Vector2(0, -side)), "horizontal": horizontal}
+	if best.is_empty():
 		_align_time = 0.0
-
-
-## Moves sideways onto Neo's row or column, then spits straight along it.
-func _line_up(to_target: Vector2, delta: float) -> void:
-	var horizontal: bool = absf(to_target.x) >= absf(to_target.y)
-	var along: float = absf(to_target.x) if horizontal else absf(to_target.y)
-	var offset: float = to_target.y if horizontal else to_target.x
-	var axis: Vector2 = Vector2(signf(to_target.x), 0) if horizontal else Vector2(0, signf(to_target.y))
-	if absf(offset) <= align_tolerance and along >= preferred_min * 0.5:
+		return false
+	var spot2: Vector2 = best["spot"]
+	var axis: Vector2 = best["axis"]
+	var horiz: bool = best["horizontal"]
+	var off: Vector2 = spot2 - global_position
+	var lateral: float = absf(off.y) if horiz else absf(off.x)
+	var along2: float = absf(to_target.x) if horiz else absf(to_target.y)
+	if lateral <= align_tolerance and along2 >= preferred_min * 0.5:
 		_shot_dir = axis
 		_align_time = 0.0
 		_change_state(State.WINDUP)
-		return
+		return true
 	_align_time += delta
 	if _align_time >= align_give_up:
 		_align_time = 0.0
-		_spit_timer = 0.6
-		return
-	var side: Vector2 = Vector2(0, signf(offset)) if horizontal else Vector2(signf(offset), 0)
-	var side_speed: float = minf(scuttle_speed, absf(offset) * 10.0)
-	var keep: Vector2 = Vector2.ZERO
-	if along < preferred_min * 0.8:
-		keep = -axis * scuttle_speed * 0.5
-	velocity = side * side_speed + keep
+		_spit_timer = 0.7
+		return false
+	# Mostly slide sideways onto the line, only drifting along it.
+	var want: Vector2 = Vector2(off.x * 0.35, off.y) if horiz else Vector2(off.x, off.y * 0.35)
+	_steer(want, scuttle_speed * (1.0 if want.length() > 12.0 else 0.65), delta)
 	_set_facing(axis, false)
+	return true
+
+
+## Smooth steering with simple obstacle and ledge avoidance: tries the wanted
+## direction, then fans out up to 110 degrees each way, and eases velocity.
+func _steer(desired: Vector2, speed: float, delta: float) -> void:
+	if desired == Vector2.ZERO or speed <= 0.0:
+		velocity = velocity.move_toward(Vector2.ZERO, acceleration * delta)
+		return
+	var dir: Vector2 = desired.normalized()
+	var chosen: Vector2 = Vector2.ZERO
+	for a: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
+		var cand: Vector2 = dir.rotated(a * _strafe_sign)
+		if _walkable(global_position + cand * 10.0) and not test_move(global_transform, cand * 6.0):
+			chosen = cand
+			break
+	if chosen == Vector2.ZERO:
+		_blocked_time += delta
+		velocity = velocity.move_toward(Vector2.ZERO, acceleration * delta)
+		return
+	_blocked_time = maxf(0.0, _blocked_time - delta)
+	# Keep a little space from other Peapods.
+	for other: Node in get_tree().get_nodes_in_group(&"enemy"):
+		if other != self and other is Node2D:
+			var away: Vector2 = global_position - (other as Node2D).global_position
+			if away.length() < 22.0 and away != Vector2.ZERO:
+				chosen += away.normalized() * (22.0 - away.length()) / 22.0
+	velocity = velocity.move_toward(chosen.normalized() * speed, acceleration * delta)
+
+
+## Same height as its home (plateau top or ground), never stairs or cliffs.
+func _walkable(pos: Vector2) -> bool:
+	var level: Level = get_tree().current_scene as Level
+	if level == null:
+		return true
+	return level.terrain_height(pos) == home_height
+
+
+func _pick_wander_goal() -> Vector2:
+	for i: int in 8:
+		var goal: Vector2 = _home + Vector2.from_angle(randf() * TAU) * randf_range(home_radius * 0.2, home_radius * 0.8)
+		if _walkable(goal):
+			return goal
+	return _home
+
+
+## Line of sight that ignores characters. Cliffs, walls and fences block it.
+func _clear_line(from: Vector2, to: Vector2) -> bool:
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	for i: int in 6:
+		var q := PhysicsRayQueryParameters2D.create(from, to, 1, exclude)
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			return true
+		var col: Object = hit.get("collider")
+		if col is CharacterBody2D:
+			exclude.append(hit.get("rid"))
+			continue
+		return false
+	return true
+
+
+## Only targets on its own land level (a plateau Peapod ignores Neo on the
+## ground below, and the other way round), with a clear line to them.
+func _can_see(t: Node2D) -> bool:
+	return _on_my_level(t) and _clear_line(global_position + Vector2(0, -4), t.global_position + Vector2(0, -4))
+
+
+func _on_my_level(t: Node2D) -> bool:
+	var level: Level = get_tree().current_scene as Level
+	return level == null or level.height_of(t) == home_height
 
 
 func _tick_windup(delta: float) -> void:
@@ -299,6 +419,8 @@ func is_stunned() -> bool:
 func _check_contact() -> void:
 	if not contact_hitbox.monitoring:
 		return
+	if _target != null and not _on_my_level(_target):
+		return  # Neo is up on a plateau (or below one): out of reach
 	for area: Area2D in contact_hitbox.get_overlapping_areas():
 		var target: Node = area.get_parent()
 		if target != null and target.has_method(&"receive_hit"):
@@ -323,6 +445,9 @@ func _spawn_pea() -> void:
 	var pea: PeaProjectile = PEA_SCENE.instantiate() as PeaProjectile
 	pea.speed = pea_speed
 	pea.damage = pea_damage
+	if pea_sheet != null:
+		pea.sheet_override = pea_sheet
+		pea.sheet_row = pea_row
 	get_parent().add_child(pea)
 	pea.launch(ground_start, aim, -muzzle.y, self)
 	_pea = pea
@@ -355,7 +480,8 @@ func _flash() -> void:
 
 func _sees_target() -> bool:
 	return _target != null and not _target_is_dead() \
-		and global_position.distance_to(_target.global_position) <= aggro_range
+		and global_position.distance_to(_target.global_position) <= aggro_range \
+		and _can_see(_target)
 
 
 func _target_is_dead() -> bool:

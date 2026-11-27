@@ -1,0 +1,55 @@
+{
+  "cell_size": [
+    32,
+    32
+  ],
+  "directions": [
+    "down",
+    "up",
+    "right"
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "sheet": "res://assets/r0_placeholder/peapod_sunband_idle_32x32.png",
+      "cols": 6,
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "name": "scuttle",
+      "sheet": "res://assets/r0_placeholder/peapod_sunband_walk_32x32.png",
+      "cols": 6,
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "name": "spit",
+      "sheet": "res://assets/r0_placeholder/peapod_sunband_spit_32x32.png",
+      "cols": 5,
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "name": "stunned",
+      "sheet": "res://assets/r0_placeholder/peapod_sunband_stunned_32x32.png",
+      "cols": 6,
+      "fps": 9,
+      "loop": true
+    }
+  ],
+  "muzzle": {
+    "down": [
+      0,
+      -12
+    ],
+    "up": [
+      0,
+      -22
+    ],
+    "right": [
+      11,
+      -14
+    ]
+  }
+}

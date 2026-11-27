@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://resources/weapons/sword_starlight_r0.tres" id="2_sword"]
+[ext_resource type="Texture2D" path="res://assets/r0_placeholder/vfx_slash_arc_32x32.png" id="3_slash"]
+[ext_resource type="Texture2D" path="res://assets/r0_placeholder/vfx_parry_ring_24x24.png" id="4_parry"]
+[ext_resource type="Texture2D" path="res://assets/r0_placeholder/shield_winged_star_r0.png" id="5_shield"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(8, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(10, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_weapon"]
+size = Vector2(18, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_interact"]
+size = Vector2(10, 10)
+
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+collision_mask = 17
+motion_mode = 1
+script = ExtResource("1_player")
+animations_path = "res://data/neo_r0_animations.json"
+anchors_path = "res://data/neo_r0_socket_anchors.json"
+slash_vfx_sheet = ExtResource("3_slash")
+slash_vfx_cell = Vector2i(32, 32)
+parry_vfx_sheet = ExtResource("4_parry")
+parry_vfx_cell = Vector2i(24, 24)
+shadow_size = Vector2i(12, 4)
+move_speed = 72.0
+acceleration = 720.0
+friction = 900.0
+run_speed = 108.0
+dash_speed = 165.0
+roll_speed = 135.0
+weapon = ExtResource("2_sword")
+slash_lunge_speed = 40.0
+recoil_push = 45.0
+hurt_knockback = 110.0
+shield_move_speed = 30.0
+sleep_sprite_offset = Vector2(0, 4)
+
+[node name="ShadowSprite" type="Sprite2D" parent="."]
+
+[node name="BackSocket" type="Node2D" parent="."]
+
+[node name="SheathedSprite" type="Sprite2D" parent="BackSocket"]
+visible = false
+
+[node name="BodySprite" type="AnimatedSprite2D" parent="."]
+
+[node name="HandSocket" type="Node2D" parent="."]
+
+[node name="WeaponSprite" type="Sprite2D" parent="HandSocket"]
+visible = false
+
+[node name="ShieldSprite" type="Sprite2D" parent="HandSocket"]
+visible = false
+texture = ExtResource("5_shield")
+hframes = 3
+
+[node name="SlashArcVFX" type="AnimatedSprite2D" parent="HandSocket"]
+visible = false
+
+[node name="HitboxPivot" type="Node2D" parent="."]
+position = Vector2(0, -7)
+
+[node name="WeaponHitbox" type="Area2D" parent="HitboxPivot"]
+collision_layer = 8
+collision_mask = 160
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxPivot/WeaponHitbox"]
+position = Vector2(10, 0)
+shape = SubResource("RectangleShape2D_weapon")
+
+[node name="InteractArea" type="Area2D" parent="HitboxPivot"]
+collision_layer = 0
+collision_mask = 128
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitboxPivot/InteractArea"]
+position = Vector2(8, 0)
+shape = SubResource("RectangleShape2D_interact")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="FeetCollision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -8)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0

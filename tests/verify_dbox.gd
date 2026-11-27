@@ -67,6 +67,7 @@ func run() -> void:
 	p.global_position = Vector2(352, 240)
 	p.get_node("Camera2D").reset_smoothing()
 	var ari = current_scene.spawn_ari(p)
+	ari.mode = ari.Mode.SCRIPTED
 	ari.global_position = p.global_position + Vector2(36, -6)
 	await frames(10)
 
@@ -75,7 +76,7 @@ func run() -> void:
 	check(not P.is_important("villager"), "unknown speaker is not important")
 	var t1 = P.get_texture("ari", "neutral")
 	var t2 = P.get_texture("ari", "angry")
-	check(t1 != null and t2 != null and t1.atlas != t2.atlas, "Ari placeholder changes sprite per mood")
+	check(t1 != null and t2 != null and (t1.atlas != t2.atlas or t1.region != t2.region), "Ari portrait changes texture/region per mood")
 	check(P.normalize_mood("scold") == "angry" and P.normalize_mood("glow") == "surprised" and P.normalize_mood("idle") == "neutral", "old moods map to the 6 portrait moods")
 
 	var lines = [
@@ -93,19 +94,19 @@ func run() -> void:
 	var view: Vector2 = root.get_visible_rect().size
 	check(dlg._box.position.y + dlg._box.size.y <= view.y and dlg._box.position.y > view.y * 0.6, "box sits at the bottom of the screen")
 	check(dlg._box_name.text == "Ari", "name tag Ari")
-	check(dlg._portrait_frame.get_index() == 1, "Ari (right of Neo) portrait on the right")
+	check(dlg._portrait_slot.get_index() == 1, "Ari (right of Neo) portrait on the right")
 	check(dlg._portrait.texture == P.get_texture("ari", "angry"), "angry portrait for angry line")
 	await shot("dbox_ari_angry")
 	await advance()
 	await frames(30)
 	check(dlg._box_name.text == "Neo", "Neo's reply shows his name")
-	check(dlg._portrait_frame.get_index() == 0, "Neo's portrait on the opposite side")
+	check(dlg._portrait_slot.get_index() == 0, "Neo's portrait on the opposite side")
 	check(started.size() >= 2 and started[1] == p, "line_started passes Neo's node for his line")
 	await shot("dbox_neo_surprised")
 	await advance()
 	await frames(80)
 	check(dlg._box.size.y <= 270.0, "long line fits in the box (h=%d)" % dlg._box.size.y)
-	check(dlg._badge.mood == "embarrassed", "placeholder mood badge shows")
+	check((dlg._badge.mood == "embarrassed") if P.is_placeholder("ari") else (dlg._badge.mood == ""), "mood badge matches placeholder vs real portrait mode")
 	await shot("dbox_ari_long")
 	await advance()
 	await frames(5)
@@ -143,7 +144,7 @@ func run() -> void:
 	await frames(30)
 	dlg.talk(ari, [{"text": "Left side now.", "mood": "happy"}], "ari")
 	await frames(10)
-	check(dlg._portrait_frame.get_index() == 0, "Ari on the left -> portrait on the left")
+	check(dlg._portrait_slot.get_index() == 0, "Ari on the left -> portrait on the left")
 	await shot("dbox_ari_left")
 	await advance()
 	print("RESULT %d passed, %d failed" % [passed, failed])

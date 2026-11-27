@@ -105,6 +105,9 @@ static func flash(item: CanvasItem, color: Color = Color(2.2, 2.2, 2.2), time: f
 static func shake(tree: SceneTree, px: float, time: float = 0.12) -> void:
 	if tree == null:
 		return
+	var settings: Node = tree.root.get_node_or_null(^"Settings")
+	if settings != null and not bool(settings.get(&"screen_shake")):
+		return
 	var player: Node = tree.get_first_node_in_group(&"player")
 	var cam: Camera2D = player.get_node_or_null(^"Camera2D") as Camera2D if player != null else null
 	if cam == null:

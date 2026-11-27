@@ -1,0 +1,49 @@
+{
+  "_notes": "16 px Ari (Whisp, Option B, 24x24 cells). From assets/r0_placeholder/ari_whisp_24x24_manifest.json.",
+  "cell_size": [
+    24,
+    24
+  ],
+  "directions": [
+    "down",
+    "up",
+    "right"
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "sheet": "res://assets/r0_placeholder/ari_whisp_idle_24x24.png",
+      "cols": 6,
+      "fps": 8,
+      "loop": true
+    },
+    {
+      "name": "fly",
+      "sheet": "res://assets/r0_placeholder/ari_whisp_fly_24x24.png",
+      "cols": 6,
+      "fps": 12,
+      "loop": true
+    },
+    {
+      "name": "dash",
+      "sheet": "res://assets/r0_placeholder/ari_whisp_dash_24x24.png",
+      "cols": 4,
+      "fps": 14,
+      "loop": true
+    },
+    {
+      "name": "glow",
+      "sheet": "res://assets/r0_placeholder/ari_whisp_glow_24x24.png",
+      "cols": 6,
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "name": "scold",
+      "sheet": "res://assets/r0_placeholder/ari_whisp_scold_24x24.png",
+      "cols": 4,
+      "fps": 8,
+      "loop": true
+    }
+  ]
+}

@@ -1,7 +1,13 @@
 # Neo's Quest — Complete Master Plan & AI Development Playbook (Godot 4.x)
 
 > [!NOTE]
-> This is the **complete, locked-in Master Plan** for *Neo's Quest*. It covers the core identity, scope guardrails, all 13 races of Philadeia, the **Prism of Dawn** & **The 5 Prismatic Regalia (Crowned Shards)**, the **5 Core Weapons + 5 Dungeon Gimmick Tools**, the **4 Defy Destiny Endings**, the **Godot 4.x Native-Viewport Pixel Art specs**, the **4-Phase Roadmap**, and your **Claude Code + Antigravity + Modified Spritecast + Gemini Web App** production workflow.
+> This is the **complete, locked-in Master Plan** for *Neo's Quest*. It covers the core identity, scope guardrails, all 13 races of Philadeia, the **Prism of Dawn** & **The 5 Prismatic Regalia (Crowned Shards)**, the **5 Core Weapons + 5 Dungeon Gimmick Tools**, the **4 Defy Destiny Endings**, the **Godot 4.x low-res pixel art specs**, the **Roadmap**, and your **Claude Code + Antigravity + Gemini Web App** production workflow.
+
+> [!IMPORTANT]
+> **Art direction reboot (2026-11-26).** The game moved from 64×64 "HD-pixel" art to a **16 px low-res look** that blends **MOONSHIRE** (Challacade) and **The Legend of Zelda: The Minish Cap**. The whole game now renders at **320×180** with **16×16 tiles** and a **chibi Neo (about 16–18 × 22–24 px, Minish Cap proportions) in 32×32 cells**. Sections 1, 5, 6 and 7 describe the new standard.
+> - The story, races, systems, scope and most of the code are unchanged. Only the art scale and style changed.
+> - The 64 px demo is preserved as the git tag `legacy-64px-demo`. Do not make new 64 px art.
+> - Step-by-step plan, decisions and current status: [`reboot_plan.md`](reboot_plan.md). The work happens on branch `reboot/16px`.
 
 ---
 
@@ -22,7 +28,13 @@
       G --> A
   ```
 * **Visual & Audio Vibe:**
-  * **Visuals:** *Zelda: The Minish Cap* 16×16 pixel-art charm rendered inside a **1920×1080 Native HD Viewport** (`canvas_items` stretch mode, `Nearest` texture filtering) for razor-sharp pixels paired with buttery-smooth HD camera panning, crisp HD UI, normal-mapped `PointLight2D` lighting (Ira's Whisp glow, torches, Prism beams), and a dynamic **Day/Night lighting cycle** (`CanvasModulate`).
+  * **Visuals: *MOONSHIRE* × *Zelda: The Minish Cap*.**
+    * **From The Minish Cap:** the sprite craft itself, with big heads, big expressive eyes, near-black outlines and clear 3-tone colours. Also a lush, detailed world (patterned grass, flowers, rounded layered cliffs, shingled roofs, big set pieces), bouncy animation that winds up before each move, and lots of ambient life (butterflies, sparkling water, swaying flowers, falling leaves).
+    * **From Moonshire:** a calm overall mood, clean silhouettes that read at a glance, punchy combat effects (hit-stop, chunky smoke puffs, screen shake) and a quiet HUD.
+    * **Blend rule:** Minish Cap for every sprite (characters, enemies, props, tiles); Moonshire for the HUD, the VFX and the calm mood. Keep the ground a little calmer than the characters so Neo, enemies and pickups always stand out.
+    * **One pixel grid:** the whole game renders at a **320×180** viewport scaled up by whole numbers, so sprites, effects and UI all share one pixel size.
+    * **Lighting:** `PointLight2D` (Ari's Whisp glow, torches, Prism beams) and a dynamic **Day/Night lighting cycle** (`CanvasModulate`).
+    * Both games are **style references only**. Never trace or copy their sprites.
   * **Story & Structure Vibe:** *Hollow Knight*'s melancholic mystery, deep environmental lore, high-stakes currency recovery on death, 100% completion tracking, and layered multi-ending campaign structure.
   * **Audio Vibe:** Emotional instrumental suites (strings, piano, woodwinds) that shift subtly between Day and Night, paired with punchy combat/parry SFX and expressive character voice blips.
 
@@ -184,7 +196,7 @@ Regions 2–4 can be played in any order; the **Eclipse Dual-Sanctum gate opens 
 | **6. Philadeia Castle** (*The Eclipse Citadel*) | Corrupted Royal Guard, Moblins, Aetherforged Elites | Full Arsenal + Prismatic Regalia Resonance | *Mini-Boss:* Captain of the Fallen Guard<br>*Boss:* **Dark Demon Lord Andres** → **Queen Lazira, Shadow of the Eclipse** *(Incomplete — Ending B)* or **Avatar of Syllph** *(Complete in Prism Vault — Endings C/D)* | **The Prism of Dawn** |
 
 ### "Defy Destiny" — The 4 Layered Endings
-The endings hinge on **three Keys** and one choice in the final phase of Andres's boss fight (see [neos_quest_full_story.md](file:///C:/Users/mhelric/.gemini/antigravity/brain/4a14aaa9-108d-46c6-8b61-85f398b74d5f/neos_quest_full_story.md) for the full narrative & Continuity Ledger):
+The endings hinge on **three Keys** and one choice in the final phase of Andres's boss fight (see [neos_quest_full_story.md](neos_quest_full_story.md) for the full narrative & Continuity Ledger):
 * **Key 1 — The Royal Crest:** From Arthur in Dawnhearth after Ch. 7 (prompted by Aetherion's cryptic poetic riddle about *"Creation's heir... one winter sunrise... elder blood of Creation's own line"* and its *"star-stone"*). Arthur breaks his silence, realizes Andres is alive inside the armor, and hands over the Crest needed to tune the Prismatic Resonator.
 * **Key 2 — The Vault Memory:** Returning to Crownhaven after Ch. 7, Ira overhears Lazira's cold mask slip as the Royal Loomwing Archivist pulls them into the Archive to recover his **3 hidden Night Cipher Lenses** and decrypt Aetherion's Sentinel Record Shard.
 * **Key 3 — The Twin Dawn Lattice:** All 13 Racial Memory Shard Bonds + Ira's full Hybrid Resonance (Three Trials) + Arthur's **Tier-3 Master Sword** (upgrading all 5 weapons counts toward 100% Completion separately).
@@ -210,25 +222,37 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
 ## 5. Technical & Art Specs (Godot 4.x)
 
 * **Engine:** Godot 4.x (GDScript, 2D Renderer: `Forward+` on PC / `Mobile` on Android)
-* **Native HD Viewport + Pixel Art Configuration:**
-  * **Base Viewport Size:** `1920 × 1080` (`display/window/size/viewport_width = 1920`, `viewport_height = 1080`)
-  * **Stretch Mode:** `canvas_items` | **Stretch Aspect:** `expand`
-  * **Default Texture Filter:** `Nearest` (`rendering/textures/canvas_textures/default_texture_filter = 0`)
-  * **Pixel Art Scale (HD-Pixel / *Eastward* & *Sea of Stars* Density):** `32 × 32` world tiles (`TileMapLayer`), **`64 × 64` character animation cells** (`~32 × 60` visual Neo — ~1.8 tiles tall, matching *Minish Cap* screen proportions while preserving crisp eyes, armor straps, and gold collar charm!), `96 × 96` mini-boss frames, and `128 × 128` main boss frames.
-  * **Camera Setup:** `Camera2D` with `zoom = Vector2(2.5, 2.5)` or `Vector2(3, 3)` (shows `640 × 360` to `768 × 432` art pixels = `20–24` tiles wide on screen, matching *Minish Cap* framing) and `position_smoothing_enabled = true` (`speed = 8.0`).
+* **Low-Res Pixel Viewport (one pixel grid for everything):**
+  * **Base Viewport Size:** `320 × 180` (`display/window/size/viewport_width = 320`, `viewport_height = 180`). The window override is `1280 × 720` (×4).
+  * **Stretch:** mode `viewport`, aspect `expand`, `scale_mode = "integer"`.
+    * The game is drawn at 320×180 and then scaled up by whole numbers: ×4 at 720p, ×6 at 1080p, ×8 at 1440p and ×12 at 4K.
+    * Wider screens such as phones see a little more world at the sides instead of stretching.
+  * **Default Texture Filter:** `Nearest` (`rendering/textures/canvas_textures/default_texture_filter = 0`).
+  * **Pixel snapping:** `rendering/2d/snap/snap_2d_transforms_to_pixel = true` and `snap_2d_vertices_to_pixel = true`.
+  * **Pixel Art Scale:**
+    * `16 × 16` world tiles (`TileMapLayer`). The view shows about 20×11 tiles.
+    * **`32 × 32` character cells:** chibi Neo is about `16–18 × 22–24` px in Minish Cap proportions (the head is about half his height), about 1.5 tiles tall.
+    * `48 × 48` mini-boss frames and `64 × 64` (or larger one-off) boss frames.
+    * `48 × 48` dialogue portraits.
+  * **Camera Setup:** `Camera2D` with `zoom = Vector2(1, 1)`. Never zoom a pixel viewport; change the viewport size instead. `position_smoothing_enabled = true` (`speed = 8.0`).
+  * **Under test** (the blend preview, [`reboot_plan.md`](reboot_plan.md)): a closer `240 × 135` view (×8 at 1080p, ×16 at 4K) that frames the world more like *Minish Cap*.
+  * **Legacy:** the 64 px demo used a 1920×1080 `canvas_items` viewport, 32×32 tiles, 64×64 cells and camera zoom 2.5–3. It is kept only in the git tag `legacy-64px-demo`.
 * **Layered Weapon-Socket Player Architecture (Saves ~85% of Sprite Work):**
   * Weapons and tools are **never** baked into Neo's body sheets. Inside `Player (CharacterBody2D)`:
     ```text
     Player (CharacterBody2D)
     ├── ShadowSprite (Sprite2D)                  # Ground oval shadow (stays on floor during Ledge Hop!)
-    ├── BackSocket (Node2D, z_index = -1)        # Sheathed hilt/shield behind Neo (z = +1 when Facing UP)
-    ├── BodySprite (AnimatedSprite2D, z = 0)     # Universal poses: Idle, Walk, Swing_Slash, Thrust_Aim, Block_Parry, Roll
-    ├── HandSocket (Node2D, z_index = +1)        # Active weapon/shield/tool positioned via neo_socket_anchors.json
+    ├── BackSocket (Node2D)                      # Sheathed weapon; behind the body by child order (in front when facing up)
+    ├── BodySprite (AnimatedSprite2D)            # Universal poses: Idle, Walk, Swing_Slash, Thrust_Aim, Block_Parry, Roll
+    ├── HandSocket (Node2D)                      # Active weapon/shield/tool, placed per frame from the socket anchors JSON
     │   ├── WeaponSprite (Sprite2D)              # Single 1-frame PNG swapped by WeaponData.tres (all 5 weapons x 3 Tiers!)
     │   ├── ShieldSprite (Sprite2D)              # Single 3-direction Winged-Star Shield PNG (Front / Back / Side)
     │   └── SlashArcVFX (AnimatedSprite2D)       # Crisp 4-frame glowing pale-blue slash/cleave/thrust VFX + Parry Ring
     └── HitboxPivot (Node2D)                     # Rotated by facing direction to align Area2D damage/parry hitboxes
     ```
+  * Sockets keep `z_index = 0`. Front/behind is set by their child order around `BodySprite` (`Player._layer_socket`), so held weapons still Y-sort with Neo behind props.
+  * The `Player` script is shared by every scale. Its art files (animations JSON, anchors JSON, VFX sheets and shadow size) are `@export`s, so the 16 px Neo is a different scene, not a different script.
+  * Held weapons are drawn deliberately **oversized** next to the chibi body, Moonshire-style. For example, the Starlight Sword is about 9×17 px against a Neo about 23 px tall.
   * **Universal Body Pose Reuse:** Only **4 core combat/exploration poses** (`Idle/Walk`, `Swing_Slash`, `Thrust_Aim`, `Block_Parry`) plus compact traversal poses (`Roll`, `Ledge Hop`, `Swim`, `Dive`) power all **5 Core Weapons (× 3 Forge Tiers) + Shield + 5 Dungeon Tools**. When Arthur upgrades a weapon to Tier 2 or Tier 3, GDScript swaps only a single standalone weapon PNG and VFX tint—zero body re-animation!
 * **Collision Layer Standard (Bitmask Spec):**
   * `Layer 1`: World / Walls / Obstacles
@@ -239,6 +263,10 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
   * `Layer 6`: Enemy Hurtbox (`Area2D`)
   * `Layer 7`: Enemy Attack / Projectile Hitbox (`Area2D` — e.g. Peapod seeds)
   * `Layer 8`: Interactables / Chests / Statues / Doors / Push-Blocks / One-Way Ledge Triggers
+* **Terrain Transitions (16-variant corner sets):**
+  * Dirt, water, sand and similar ground types each come as a set of 16 tiles. The map marks which tile **corners** belong to the terrain, and each tile picks its variant from its 4 corners (index = TL | TR<<1 | BL<<2 | BR<<3).
+  * The edges blend into grass inside the tile art, so tiles never need hand-picking. See `scripts/levels/vibe_test.gd` and `art_raw/scripts/build_r0_placeholders.py`.
+  * Every tile also carries `ground` custom data (`grass`, `dirt`, `stone`, `wood`, `water`) for footstep dust.
 * **TileMapLayer Custom Data & Traversal States (Godot 4):**
   * **Terrain Custom Data Layers:** Tag water tiles with `water_type` (`shallow`, `deep`, `current`) and cliff edges with `ledge_dir` (`Vector2i`, e.g. `DOWN`/`LEFT`/`RIGHT`) so Neo's controller knows when to trigger the contextual `A / Interact` hop prompt, splash particles, or Energy-draining swim state without spawning hundreds of extra Area2Ds.
   * **Expanded Player State Machine:** Phase 1 core (`IDLE`, `MOVE`, `ROLL`, `SLASH`, `SHIELD_HOLD`, `SHIELD_PARRY`, `HURT`) expands cleanly in Phases 2–3 with `LEDGE_HOP` (briefly disables Layer 1 collision during the parabolic jump arc + shadow offset), `SWIM`, `SWIM_DASH`, `DIVE` (temporary invulnerability + passes under water grates), and `DROWN_RESPAWN` (resets Neo to `last_safe_pos` for `½ Heart`).
@@ -247,19 +275,43 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
 
 ## 6. Four-Phase Development Roadmap
 
-### Phase 1: Vertical Slice / Working Demo (Immediate Milestone)
-* **Scope:** Playable build featuring **Arthur's Blacksmith House (Interior)** + **Blacksmith Front Yard (Exterior)**, Neo's 8-way movement + 4-way zero-shimmer `64×64` sprites (`Idle` 6f, `Walk` 8f, `Swing_Slash` 4f, `Block_Parry` 2f, `Roll` 6f) + Layered Weapon-Socket system (Starlight Sword, Winged-Star Shield, Slash Arc & Parry VFX), Equipment Chest, and the **Peapod** enemy.
+### Phase 1: Vertical Slice / Working Demo
+* **Status:** **Built once at 64 px.** That build has all 5 steps below, plus the HUD, dialogue box, Ari and the Living World pack (run, hit materials, breakables, sway, sitting/sleeping, forge fire). It is preserved as the git tag `legacy-64px-demo`. It is now being **rebuilt at 16 px** in Phase 1R: the code carries over and the art is redrawn.
+* **Scope:** Playable build featuring:
+  * **Arthur's Blacksmith House (Interior)** and the **Blacksmith Front Yard (Exterior)**;
+  * Neo's 8-way movement with 4-way chibi sprites in `32×32` cells (`Idle`, `Walk`, `Run`, `Swing_Slash`, `Block_Parry`, `Roll`, `Sit`, `Sleep`);
+  * the Layered Weapon-Socket system (Starlight Sword, Winged-Star Shield, Slash Arc & Parry VFX);
+  * the Equipment Chest and the **Peapod** enemy.
 * **Step-by-Step Build List:**
-  1. **Core Autoloads & Project Setup:** Configure `1920×1080` `canvas_items` + `Nearest` filter, `32×32` tile grid + `Camera2D` zoom `2.5×–3×`, InputMap actions (PC + Android touch layer ready), `GameState.gd` autoload (tracks `has_sword`, `has_shield`, `hearts`, `sols`), and `SceneTransition.gd`.
-  2. **Neo Player Controller (`player.tscn` / `player.gd`):** Layered Weapon-Socket node hierarchy (`ShadowSprite`, `BackSocket`, `BodySprite`, `HandSocket`, `HitboxPivot`) + State Machine (`IDLE`, `MOVE`, `ROLL`, `SLASH`, `SHIELD_HOLD`, `SHIELD_PARRY`, `HURT`).
-  3. **Scene 1 — Arthur's House (`arthurs_house.tscn`):** `32×32` interior tilemap, fireplace `PointLight2D`, interactable **Equipment Chest** (grants Starlight Sword & Winged-Star Shield), and front door transition.
+  1. **Core Autoloads & Project Setup:**
+     * `320×180` `viewport` stretch with integer scaling, pixel snapping and the `Nearest` filter.
+     * A `16×16` tile grid and `Camera2D` zoom `1`.
+     * InputMap actions (PC + Android touch layer ready).
+     * `GameState.gd` (tracks `has_sword`, `has_shield`, hearts, health in half hearts, `sols` and energy) and `SceneTransition.gd`.
+  2. **Neo Player Controller (`player.tscn` / `player.gd`):** Layered Weapon-Socket node hierarchy (`ShadowSprite`, `BackSocket`, `BodySprite`, `HandSocket`, `HitboxPivot`) + State Machine (`IDLE`, `MOVE`, `ROLL`, `SLASH`, `SHIELD_HOLD`, `SHIELD_PARRY`, `HURT`, `RECOIL`, `SIT`, `SLEEP`).
+  3. **Scene 1 — Arthur's House (`arthurs_house.tscn`):** `16×16` interior tilemap, fireplace `PointLight2D`, interactable **Equipment Chest** (grants Starlight Sword & Winged-Star Shield), and front door transition.
   4. **Peapod Enemy & Seed Projectile (`peapod.tscn` / `pea_projectile.tscn`):**
      * Peapod scuttles on 4 spider-like vine legs to maintain mid-range distance (`SCUTTLE`), plants its feet (`AIM_WINDUP`), and fires a `PeaProjectile` (`SPIT`).
-     * Holding Shield blocks the seed; pressing Shield within a `0.18s` parry window reflects the seed back at `1.8×` speed (`is_reflected = true`), putting the Peapod into a `STUNNED` state for Neo to rush in and finish with Sword slashes.
+     * Holding Shield blocks the seed; pressing Shield within a `0.3s` parry window reflects the seed back at `1.8×` speed (`is_reflected = true`), putting the Peapod into a `STUNNED` state for Neo to rush in and finish with Sword slashes.
   5. **Scene 2 — Blacksmith Front Yard (`blacksmith_yard.tscn`):** Fenced garden with cuttable grass tufts (dropping Sols/hearts) and 2–3 Peapods.
 
+### Phase 1R: 16 px Reboot (in progress)
+Full plan and status: [`reboot_plan.md`](reboot_plan.md).
+* **R0 — Vibe test (done):** `scenes/levels/vibe_test.tscn` is a 16 px meadow at 320×180 with placeholder art and a 32×32 placeholder Neo who can walk, run, roll, swing and cut.
+* **R1 — Style guide (in progress, Neo first):**
+  * **Neo's sprite in Minish Cap style**, from his character sheet (`reboot_plan.md` section 11): model sheet, then idle and walk. Nothing else starts until the user approves him in game.
+  * the shared palette (built from Neo's approved colours) and outline rules;
+  * tile style rules;
+  * the blend preview, which settles the view at 320×180 or 240×135.
+* **R2 — Port the core:**
+  * new Neo sheets and anchors, plus the Peapod, pea and Ari at 16 px;
+  * a retune of `Fx` and the hit materials;
+  * a pixel HUD, dialogue box and pause menu at 320×180 with a pixel font;
+  * every test suite passing.
+* **R3 — Rebuild the Phase 1 slice:** Arthur's House and the Blacksmith Yard on 16 px tiles, with the chest, cottage, props and the Ari intro.
+
 ### Phase 2: Core Loop & Region 1 Mini-Dungeon
-* **Scope:** HUD (4 Hearts, Auto-Recharging Energy Bar, Equipped Weapon/Tool slots, Sols counter), **Contextual A-Button One-Way Ledge Hopping**, **Shallow Wading & Energy-Limited Calm-Water Swimming (+ Swim-Dash / Drown Reset)**, Princess Ira Whisp companion (light + controllable grate-squeeze puzzle mode), **Overgrown Vine Shrine (Dungeon 1)**, **Vine-Hookshot** tool chest, **Mother Peapod** boss fight, and **The Verdant Regalia (Crowned Shard #1) + Dash** unlock.
+* **Scope:** Pixel HUD at 320×180 (4 Hearts, Auto-Recharging Energy Bar, Equipped Weapon/Tool slots, Sols counter; quiet like Moonshire), **Contextual A-Button One-Way Ledge Hopping**, **Shallow Wading & Energy-Limited Calm-Water Swimming (+ Swim-Dash / Drown Reset)**, Princess Ira Whisp companion (light + controllable grate-squeeze puzzle mode), **Overgrown Vine Shrine (Dungeon 1)**, **Vine-Hookshot** tool chest, **Mother Peapod** boss fight, and **The Verdant Regalia (Crowned Shard #1) + Dash** unlock.
 
 ### Phase 3: Full Kingdom Content & Core Systems
 * **Scope:** **Crownhaven Hub Town** (with Grimalkin Bounty Guild & Loomwing Archive), **Regions 2–5** (including the **Serenes' Tide-Scale Charm** in Region 3 unlocking strong-current swimming & **Dive-Under** grate/projectile dodges) & **Philadeia Castle**, all **13 Races**, Arthur's 3-Tier Weapon Forge, Goddess Phyllis Save Statues + **Skavian Feather Flute Fast-Travel**, Regional Money-Snatchers (Goblin/Bandit/Thief/Ninja), **Memory Shard** flashback system, Day/Night cycle, and the **4 "Defy Destiny" Endings** (gated by the Royal Crest, the Vault Memory, and the 13 Racial Bonds).
@@ -269,7 +321,7 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
 
 ---
 
-## 7. AI Development & Art Pipeline Playbook (Claude Code + Antigravity + Modified Spritecast + Gemini Web)
+## 7. AI Development & Art Pipeline Playbook (Claude Code + Antigravity + Gemini Web)
 
 ### A. Dual-Agent Coding Strategy: Maximizing Claude Code & Antigravity Limits
 To prevent burning through your **Claude Code** and **Antigravity** limits while keeping code quality sky-high, use **Code-First Godot Architecture** and **Strategic Model Routing**:
@@ -289,55 +341,108 @@ Place two lightweight markdown files in the root of your Godot repository so **C
   * *Current active file & exact next task*
   * *Known bugs / pending tests*
   When you switch from Claude Code to Antigravity (or vice versa), simply say: *"Read `CLAUDE.md` and `PROGRESS.md` and continue the next task."* Zero tokens wasted re-exploring the repo!
+* **Same branch, same folder:** both agents work in the same project folder. Check `git branch --show-current` before starting. Reboot work lives on `reboot/16px`. Never discard the other agent's uncommitted files.
 
 #### 3. Model Routing Matrix (What to Run Where)
 | Task Type | Primary Choice | Failover / Quota-Saver Choice | Why |
 | :--- | :--- | :--- | :--- |
 | **Core Architecture, State Machines & Complex Boss AI** | **Claude Code (Sonnet 4.6)** or **Antigravity (Gemini Pro / High)** | Save **Opus** only for tricky multi-system architectural debugging | Sonnet & Gemini Pro write clean, typed GDScript 4.x state machines at a fraction of Opus quota usage. |
 | **Scene Wiring, UI HUD, Dialogue JSONs, Item Resources & Bug Fixes** | **Antigravity (Gemini Flash / Pro)** | Claude Code (Sonnet) | High-volume data files (13 races dialogue, Memory Shard tables, HUD tweaks) consume lots of output tokens—offload these to Antigravity to preserve Claude Code limits for core mechanics! |
-| **Sprite Sheet Generation, Zero-Shimmer Animation & Palette Cleanup** | **Antigravity (Image Generator + Python Locked-Master Pipeline / Modified Spritecast)** | **Gemini Web App** (for character sheets, portraits & tileset rerolls) | Keeps all asset pipelines inside Antigravity and Gemini Web App so Claude Code uses 0 tokens on art tasks. |
+| **Sprite Sheet Generation, Animation & Palette Cleanup** | **Antigravity (Image Generator + Python shrink / palette-snap / QA scripts)** | **Gemini Web App** (for character concept sheets and set-piece concepts) | Keeps all asset pipelines inside Antigravity and Gemini Web App so Claude Code uses 0 tokens on art tasks. |
 
 ---
 
-### B. Art Pipeline: Zero-Shimmer Locked-Master Pipeline + Gemini Web App
+### B. Art Pipeline: 16 px Chibi Pipeline (Gemini + Shrink + Hand Cleanup)
 
-To prevent AI frame-to-frame "pixel boiling" (where hair/eyes/armor shift between frames) and keep pixel art 100% consistent across all 13 races, enforce this **Strict Grid & Locked-Master Standard**:
+At 16–32 px every pixel is placed on purpose. Image generators such as Gemini paint large, pixel-*styled* pictures with an uneven grid and stray colours, so they are a **starting point, not the final asset**.
 
-#### 1. Standardized Sprite Cell Sizes
-* **Hero & Humanoid NPC Sprites (Neo, Arthur, Ira Hybrid, Tribal NPCs):**
-  * **Frame Cell Size:** **`64 × 64` pixels per frame** (`~32 × 60` visual character height, centered on head/torso centerline, feet grounded at `y = 61–62`).
-  * **Standard 3-Row Direction Layout:** `Row 0 = Facing Down`, `Row 1 = Facing Up`, `Row 2 = Facing Right` (Godot flips `flip_h = true` for **Left** automatically!).
-  * **Universal Body Action Sheets (Weapons Swapped via Socket):**
-    * `neo_idle_64x64.png`: **6 frames × 3 rows** (`384 × 192`) @ `5 FPS` (breathing + blink).
-    * `neo_walk_64x64.png`: **8 frames × 3 rows** (`512 × 192`) @ `9.5–10 FPS`.
-    * `neo_swing_64x64.png`: **5 frames × 3 rows** (`320 × 192`) @ `14–16 FPS` (Full-body twisting swing: Sword, Axe, Censer, Boomerang).
-    * `neo_block_64x64.png`: **2 frames × 3 rows** (`128 × 192`) (Guard + Parry Thrust).
-    * `neo_roll_64x64.png`: **10 frames × 3 rows** (`640 × 192`) @ `18–20 FPS` (Silky-smooth 10-frame 360° forward somersault/shoulder roll).
-    * *(Phases 2–3)* `neo_thrust_aim_64x64.png` (3f), `neo_traversal_64x64.png` (`Ledge Hop` 2f, `Swim` 4f, `Dive` 2f).
-* **Standalone Weapon, Shield & VFX Sprites:**
-  * **Weapons & Tools:** Individual `32 × 32` or `48 × 48` transparent PNGs (1 frame per tier) attached to `BackSocket` / `HandSocket`.
-  * **VFX Sheets:** `48 × 48` 4-frame glowing Slash Arcs & `32 × 32` 4-frame Parry Flash rings.
-* **Basic Enemies (Peapods, Goblins):** `48 × 48` or `64 × 64` frames matching Neo's pixel density.
-* **Environment Tilesets:** **`32 × 32` pixel grid** (`TileMapLayer`) so Neo stands ~1.8 tiles tall with crisp HD-pixel charm.
-* **Mini-Bosses / Main Dungeon Bosses:** `96 × 96` (Mini-Bosses) and `128 × 128` (Main Bosses like Mother Peapod).
+The rule is: **generate big → shrink → snap to the palette → clean by hand → animate by moving pixels.** Never ask the generator for every animation frame; that's what makes frames "boil".
 
-#### 2. Division of Labor: Gemini Web App vs. Antigravity Locked-Master Pipeline
-* **Use Gemini Web App For:**
-  1. **Character & Race Turnaround Concept Sheets:** Full-res designs (like your Neo reference sheet!) for Ari/Ira, Arthur, Queen Lazira, Andres, and the 13 Races.
-  2. **High-Res Dialogue Portraits (`256 × 256`):** Crisp bust portraits for dialogue boxes (especially tsundere Ari/Ira expressions!).
-  3. **Base Tileset & Prop Concepts:** Generating `32×32` interior furniture (Arthur's anvil, forge, chest, bed) and exterior tiles.
-  4. **Title Screen & Ending Illustrations:** Full `1920 × 1080` key art.
-* **Use Antigravity (Image Gen + Locked-Master Python Scripts / Modified Spritecast) For:**
-  1. **Generating Master Base Sprites (Down / Up / Right)** directly from your Gemini Web App concept sheet on a pure `#FF00FF` magenta background.
-  2. **Zero-Shimmer Frame Animation & Slicing:** Extracting exact native art-pixel grids, defringing outlines to pure `#181822`, locking head/eyes/torso pixels verbatim, animating smooth 6–8 frame limbs/cloth, and exporting Godot-ready transparent PNGs + socket anchor JSON!
+#### 1. Standardized Sizes
 
-#### 3. Ready-to-Use Prompt Templates
+* **Environment tiles:** `16 × 16` on `TileMapLayer`.
+  * Terrain transitions (dirt, water, sand, …) are 16-variant **corner sets** (see Section 5).
+  * Cliffs are a plateau-top 3×3 set plus 2 rows of rock face below it.
+* **Hero & humanoid NPC sprites (Neo, Arthur, Ira, tribal NPCs):**
+  * **Frame cell:** **`32 × 32`**. The body is about `16–18 × 22–24`, centred on x = 16. The bottom outline sits at y = 29, and the pivot (feet) is `(16, 30)`.
+  * **Minish Cap proportions:** the head, hair included, is about half the height. The torso is small, the arms are short stubs with 2 px hands, and the legs are 3–4 px with small boots.
+  * **Faces:** two big eyes, each about 2 × 3 px (a dark pupil and a white highlight), wide apart and just under the bangs. Add a 1–2 px mouth only for strong expressions.
+  * **Design source:** the character's concept sheet in `art_raw/sources/` (for Neo, `neo_concept.jpg`), never an older pixel sprite. The full Neo spec is in `reboot_plan.md` section 11.
+  * **3-row layout:** `Row 0 = Facing Down`, `Row 1 = Facing Up`, `Row 2 = Facing Right`. Godot flips (`flip_h`) for **Left**.
+  * **Body sheets** (weapons are never drawn in; they come from the sockets). Frame counts are the R0 placeholder counts, and R1 confirms the final ones:
+    * `neo_idle_32x32.png`: 4 frames @ 4 FPS (breathing bob).
+    * `neo_walk_32x32.png`: 4–6 frames @ 8 FPS (short-legged step + bob). Run reuses it faster until a run sheet exists.
+    * `neo_swing_32x32.png`: 5 frames @ 15 FPS (wind-up, strike, follow-through, 2 settle).
+    * `neo_roll_32x32.png`: 6 frames @ 16 FPS (crouch, 4-frame tucked ball, recover).
+    * `neo_block_32x32.png`: 2 frames (guard + parry thrust). Also `neo_sit_32x32.png` and `neo_sleep_32x32.png`.
+    * *(Phases 2–3)* thrust/aim and traversal sheets (`Ledge Hop`, `Swim`, `Dive`).
+  * **Data:** each sheet set has `data/<id>_animations.json` (`cell_size [32, 32]`) for `SpriteSheetLoader`, and Neo has a socket anchors JSON giving the hand/back points per frame.
+* **Standalone weapons, shields & VFX:**
+  * **Weapons & tools:** one small transparent PNG each, drawn blade-up, about `9 × 17` for the sword. They are deliberately oversized next to the chibi body. The hilt pivot sits on the grip.
+  * **VFX:** `32 × 32` 4-frame slash arcs, `24 × 24` 4-frame parry rings, and chunky white smoke puffs, all on the same pixel grid.
+* **Enemies:** `16 × 16` (tiny critters) or `32 × 32` (Peapod, Goblins).
+* **Mini-bosses / bosses:** `48 × 48` mini-bosses and `64 × 64` main bosses (larger one-offs such as Mother Peapod are fine).
+* **Dialogue portraits:** `48 × 48`, 6 moods (`neutral`, `happy`, `angry`, `surprised`, `sad`, `embarrassed`). They are for **other characters only, not Neo**.
+* **Props & buildings:** drawn at native density. The **foot = bottom-centre** of the image (where `AtlasProp` puts its origin). Add every region to the asset manifest.
 
-* **Master Base Sprite Prompt — Neo (`64×64` art-pixel cells, 3 directions):**
-  > *"Crisp 16-bit top-down 3/4-perspective pixel art sprite sheet in the style of The Legend of Zelda: The Minish Cap / Eastward, pure flat #FF00FF magenta background, zero blur, crisp 1px dark outlines. Character: Neo, 17-year-old hero with spiky ice-blue hair, bright light-blue eyes, dark navy scarf and tattered cloak clasped with a small gold charm on his right collar, silver chestplate and rounded silver pauldrons with diagonal brown leather strap, dark brown trousers/belt pouches, silver vambraces and greaves, unarmed hands relaxed at sides. 3 rows (Facing Down, Facing Up, Facing Right)."*
+#### 2. Palette, Outlines & Light
+* **One shared palette** of 32–48 colours, used by every asset. It is built in R1 from Neo's approved colours: clear and fairly saturated, as in Minish Cap. The earlier 44-colour draft in `assets/palette/` is set aside.
+* **Outline:** 1 px **near-black** around each character, prop and building silhouette (replacing R0's `#2a2433`).
+  * Lines inside a sprite use the darkest tone of that material, not the outline colour.
+  * Ground tiles have no outline; they use soft shading and a lighter rim where grass meets dirt, water or a cliff edge.
+* **Light:** always from the **top-left**. Use 3 tones per material (highlight, base, shadow), with no gradients, no dithering noise, and no semi-transparent pixels except ground shadows. A character uses about 12–16 colours.
+* **Shadows:** a flat dark ellipse under every standing object.
+* **Readability test:** fill a sprite solid black. If you can still tell who or what it is from the silhouette plus one or two signature colours, it works.
 
-* **Master Base Sprite Prompt — Peapod Enemy (`64×64` art-pixel cells):**
-  > *"Crisp 16-bit top-down 3/4-perspective pixel art enemy sprite sheet in the style of Zelda: The Minish Cap / Eastward, pure flat #FF00FF magenta background, crisp 1px dark outlines, matching Neo's pixel density. Creature: 'Peapod', a mischievous corrupted plant monster with a bulbous green Peashooter-like head and leafy crest, standing on 4 spider-like thorny vine legs. Generate clean Master poses (Facing Down, Up, Right) for Scuttle Walk, Inflate/Aim Windup, Seed Spit, and Dizzy Stunned."*
+#### 3. Division of Labor
+* **Gemini Web App:**
+  1. Character and race **model sheets** in Minish Cap sprite style (front, back, right side), made from the character's concept sheet as an attached image.
+  2. Building and set-piece concepts (houses, giant trees, shrines).
+  3. Title-screen and ending key-art concepts.
+* **Antigravity:**
+  1. **Shrink + palette-snap scripts:** scale the Gemini art down to target size, then snap every colour to the shared palette.
+  2. **Hand cleanup** to the Minish Cap rules above: a near-black 1 px outline, big 2 × 3 px eyes, 3 tones per material, and no stray pixels.
+  3. **Animation:** move pixels from the cleaned idle frame. Never regenerate each frame.
+  4. **Tilesets:** 16-variant corner sets, cliffs, plus props and buildings with exact regions in the manifest.
+  5. **QA before delivery:** size and grid check, palette check, silhouette test, no stray semi-alpha, and feet on the pivot line. Then Godot-ready PNGs plus the animations / anchors JSON.
+* **Claude Code:** wiring, code, levels and test suites (`tests/verify_*.gd`).
+* **The user:** approves every asset in game before it counts as done.
 
-* **Gemini Web App Prompt — Arthur's Blacksmith House & Yard Tileset (`32×32` grid):**
-  > *"Top-down 2D pixel art tileset sheet in the style of The Legend of Zelda: The Minish Cap / Eastward, aligned to a strict 32x32 pixel grid, vibrant warm palette, crisp 1px dark outlines, flat solid background. Include: wooden plank floor tiles, cobblestone hearth, glowing blacksmith forge and iron anvil, wooden table, bed, closed and open iron-bound treasure chest, exterior lush green grass tiles, dirt path, cuttable grass tufts, wooden fence, and lush Florawood border trees."*
+#### 4. Ready-to-Use Gemini Prompts (concepts only; final art is shrunk and cleaned)
+
+Attach the character's concept sheet from `art_raw/sources/` to every character prompt. Don't attach screenshots from Minish Cap or other games: Gemini tends to copy the character it sees instead of borrowing the style. The words below describe the style.
+
+* **Neo — model sheet** (attach `art_raw/sources/neo_concept.jpg`):
+  > *"Use the attached character sheet as the design reference. Redraw this same character, Neo, as a sprite for a top-down action-adventure game, in the pixel-art style of The Legend of Zelda: The Minish Cap (Game Boy Advance).*
+  >
+  > *Layout: three sprites side by side on one plain, flat, solid #FF00FF magenta background, with nothing else in the image: front view (facing the camera), back view, and right side view (facing right). All three are the same height, with their feet on the same line and even spacing.*
+  >
+  > *Pixel style:*
+  > *- True low-resolution pixel art. Each sprite is about 18 pixels wide and 24 pixels tall on a 32×32 pixel grid, scaled up so every pixel is a crisp, equal-sized square. No anti-aliasing, blur or half pixels.*
+  > *- Chibi proportions: the head and hair take up about half of the sprite's height. Small body, short stubby arms with tiny hands, short legs and two small boots.*
+  > *- Big expressive eyes: each eye is about 2 pixels wide and 3 pixels tall, with a dark pupil and a white highlight, set wide apart just under the bangs.*
+  > *- A 1-pixel near-black outline around the whole sprite. Lines inside the sprite use a darker shade of that colour, not black.*
+  > *- Clear, bright, fairly saturated colours with 3 shades per material (light, base, shadow), lit from the top-left. About 12–16 colours in total. No gradients, dithering, noise or texture.*
+  > *- Simple shapes: the hair is a few big clumps with small highlights, and the armour is simple silver shapes with one highlight each.*
+  >
+  > *Keep his design from the character sheet, simplified:*
+  > *- messy, shaggy ice-blue hair with bangs over the forehead (his most recognisable feature)*
+  > *- big light-blue eyes*
+  > *- a dark navy scarf wrapped around his neck, with a small gold pin on his right collar*
+  > *- silver shoulder plates and a silver chestplate over a dark navy tunic, with one brown strap across the chest*
+  > *- a long, tattered dark navy cape behind him: visible at his sides in the front view, covering his back in the back view*
+  > *- a brown belt, dark olive-brown trousers, silver knee guards, brown boots and dark gloves*
+  >
+  > *He stands idle, relaxed, with empty hands at his sides. Leave out the sword, the shield, any text or labels, the ground shadow and any scenery. He is an original character: no pointed cap, no pointed ears, no green tunic."*
+
+* **Neo — reroll lines** (send in the same Gemini chat when a result is close but off):
+  * Too detailed: *"Simpler and chunkier: bigger head and eyes, fewer colours, fewer small details. Keep everything else the same."*
+  * Not crisp: *"Make it true pixel art: every pixel a clean, equal square on a strict grid, with no soft edges or anti-aliasing."*
+  * Hair drifting: *"Keep his hair ice-blue and shaggy like the character sheet, in 4–5 big clumps with bangs over the forehead."*
+  * Looks like another game's hero: *"Follow the character sheet's design only. Remove anything that looks like a different game character."*
+
+* **Peapod enemy — model sheet** (attach `art_raw/sources/peapod_concept.jpg`; used after Neo is approved):
+  > *"Use the attached concept as the design reference. Redraw this creature as a sprite for a top-down action-adventure game, in the pixel-art style of The Legend of Zelda: The Minish Cap (Game Boy Advance). Three views side by side (front, back, right side) on a plain, flat, solid #FF00FF background. True low-resolution pixel art, about 20 pixels tall on a 32×32 grid, every pixel a crisp square, no anti-aliasing. 1-pixel near-black outline, 3 shades per colour, lit from the top-left, no gradients or dithering, no shadow. Creature: 'Peapod', a mischievous plant monster with a round green pea-pod head, a leafy crest and a puckered spitting mouth, on 4 short thorny spider-like vine legs."*
+
+* **Dawnhearth / Arthur's Yard tiles & props** (used after Neo is approved):
+  > *"Top-down pixel-art tileset concept on a strict 16×16 grid, in the style of The Legend of Zelda: The Minish Cap (Game Boy Advance): lush and detailed, with clear colours, and the ground a little calmer than the characters. Include patterned meadow grass, a dirt path with soft grass edges, pond water with a sandy bank, a rounded cliff with a layered rock face, a cuttable bush and tall grass (whole and cut), boulders, wildflowers, a round leafy oak, a pine and a wooden fence. Light from the top-left. Near-black outlines on objects only, none on ground tiles. Plain, flat, solid background."*

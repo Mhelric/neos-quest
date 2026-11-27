@@ -20,17 +20,27 @@ signal blocked(source_position: Vector2)
 signal parried(source_position: Vector2)
 signal hurt(damage: int)
 signal interacted(target: Node)
+signal sat_down(seat: Node)
+signal stood_up(seat: Node)
+signal slept(seat: Node)
 
-enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL }
+enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL, SIT, SLEEP }
 enum HitResult { IGNORED, HIT, BLOCKED, PARRIED }
 
-const ANIMATIONS_PATH: String = "res://data/neo_animations.json"
-const ANCHORS_PATH: String = "res://data/neo_socket_anchors.json"
-const SLASH_VFX_SHEET: String = "res://assets/vfx/vfx_slash_arc.png"
-const PARRY_VFX_SHEET: String = "res://assets/vfx/vfx_parry_ring.png"
 ## Swing frames where the blade can hit (anchors with a visible slash arc).
 const ACTIVE_SWING_VFX_FRAMES: Array[int] = [0, 1, 2]
 const DIAGONAL_THRESHOLD: float = 0.3
+
+## Art and anchor data. The defaults are the 64 px Neo; the 16 px reboot
+## test (scenes/player/player_r0.tscn) points these at its own files.
+@export_group("Art Data")
+@export_file("*.json") var animations_path: String = "res://data/neo_animations.json"
+@export_file("*.json") var anchors_path: String = "res://data/neo_socket_anchors.json"
+@export var slash_vfx_sheet: Texture2D = preload("res://assets/vfx/vfx_slash_arc.png")
+@export var slash_vfx_cell: Vector2i = Vector2i(64, 64)
+@export var parry_vfx_sheet: Texture2D = preload("res://assets/vfx/vfx_parry_ring.png")
+@export var parry_vfx_cell: Vector2i = Vector2i(48, 48)
+@export var shadow_size: Vector2i = Vector2i(20, 7)
 
 @export_group("Movement")
 @export var move_speed: float = 140.0
@@ -40,8 +50,6 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export_group("Run")
 ## Shift / L3 (Settings.run_mode: toggle or hold). Running is free.
 @export var run_speed: float = 210.0
-## Toggle mode switches the run off after standing still this long.
-@export var run_stop_after_still: float = 0.4
 ## With the Dash unlocked (GameState.has_dash), a run starts with a burst.
 @export var dash_speed: float = 330.0
 @export var dash_time: float = 0.25
@@ -51,8 +59,14 @@ const DIAGONAL_THRESHOLD: float = 0.3
 
 @export_group("Roll")
 @export var roll_speed: float = 260.0
-## Speed multiplier at the end of the roll (eases from 1.0 down to this).
+## Share of the roll spent at full speed before it eases toward its exit speed.
+@export_range(0.0, 1.0) var roll_hold: float = 0.45
+## Exit speed with no direction held, as a share of the roll speed. With a
+## direction held, the roll eases toward walk or run speed instead.
 @export var roll_end_speed_scale: float = 0.35
+## From this share of the roll on, a held direction ends it early (as does
+## attack, shield or roll), so Neo flows straight into walking or running.
+@export_range(0.0, 1.0) var roll_cancel_point: float = 0.8
 @export var roll_iframe_time: float = 0.35
 @export var roll_cooldown: float = 0.12
 
@@ -68,6 +82,8 @@ const DIAGONAL_THRESHOLD: float = 0.3
 ## 0 = Neo plants his feet while shielding and the d-pad only turns him.
 ## Raise it once a shield-walk animation exists (otherwise he glides).
 @export var shield_move_speed: float = 0.0
+## Body sprite shift while asleep in bed (when the sheet has `sleep_down`).
+@export var sleep_sprite_offset: Vector2 = Vector2(0, -4.0)
 @export var parry_window: float = 0.3
 ## Minimum dot(facing, direction to attacker) for the shield to cover a hit.
 @export var shield_cover_dot: float = 0.35
@@ -81,6 +97,13 @@ var state: State = State.IDLE
 ## Always one of the four cardinal directions.
 var facing: Vector2 = Vector2.DOWN
 var input_enabled: bool = true
+## The StairSlope Neo is standing on (it sets this), or null.
+var stairs: StairSlope = null
+## The land level Neo is on (`Level.terrain_height()`: 0 ground, 1 plateau
+## top). It keeps its last value on stairs, cliff faces and slopes, so
+## enemies only fight Neo on their own level (`Level.height_of()`).
+var ground_height: int = 0
+var _ledge_tween: Tween
 ## True while Neo is running (moving with the run toggle on / key held).
 var is_running: bool = false
 ## How close a companion must be to talk to it with `interact`.
@@ -99,13 +122,28 @@ var _anchors: Dictionary = {}
 var _cell_size: Vector2 = Vector2(64, 64)
 var _pivot_foot: Vector2 = Vector2(32, 61)
 var _parry_vfx_playing: bool = false
-var _run_toggled: bool = false
-var _has_run: bool = false
-var _still_time: float = 0.0
+## Toggle-run state. Static, so it carries through doors into the next
+## area: once Shift turns running on, only Shift turns it off.
+static var _run_toggled: bool = false
 var _dash_left: float = 0.0
 var _dust_left: float = 0.0
 var _roll_boost: float = 1.0
 var _recoil_from: int = 0
+var _seat: Node = null
+var _pre_sit_pos: Vector2 = Vector2.ZERO
+var _sleep_hold: float = 0.0
+var _sleep_hold_armed: bool = false
+var _base_sprite_offset: Vector2 = Vector2.ZERO
+## Hopping off a seat (reverse sit-in) is playing; input waits for it.
+var _leaving_seat: bool = false
+## Waking up on a bed (reverse sleep-in) is playing.
+var _waking: bool = false
+var _hop_tween: Tween
+
+## Hold `interact` this long while seated on a bed to fall asleep.
+const SLEEP_HOLD_TIME: float = 0.6
+
+@onready var feet_collision: CollisionShape2D = $FeetCollision
 
 @onready var shadow_sprite: Sprite2D = $ShadowSprite
 @onready var back_socket: Node2D = $BackSocket
@@ -123,19 +161,29 @@ var _recoil_from: int = 0
 
 func _ready() -> void:
 	add_to_group(&"player")
-	_anchors = SpriteSheetLoader.load_json(ANCHORS_PATH)
+	# StairSide walls (layer 10) stop Neo climbing onto stairs from the side;
+	# a StairSlope switches them off while he's on it.
+	collision_mask |= StairSlope.STAIR_SIDE
+	_anchors = SpriteSheetLoader.load_json(anchors_path)
 	_cell_size = _vec2(_anchors.get("cell_size", [64, 64]))
 	_pivot_foot = _vec2(_anchors.get("pivot_foot", [32, 61]))
 
-	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(ANIMATIONS_PATH)
+	body_sprite.sprite_frames = SpriteSheetLoader.build_directional(animations_path)
 	body_sprite.centered = true
-	body_sprite.offset = _cell_size / 2.0 - _pivot_foot
+	_base_sprite_offset = _cell_size / 2.0 - _pivot_foot
+	body_sprite.offset = _base_sprite_offset
 	body_sprite.frame_changed.connect(_apply_sockets)
+	_layer_socket(back_socket, -1)
+	_layer_socket(hand_socket, 1)
 	body_sprite.animation_finished.connect(_on_body_animation_finished)
 
 	_setup_vfx()
 	_setup_shadow()
-	shield_sprite.offset = Vector2(16, 16) - _vec2(_anchors.get("shield_pivot", [16, 16]))
+	# Centred sprite: shift so the shield's pivot (grip) sits on the socket.
+	var shield_frame: Vector2 = Vector2(32, 32)
+	if shield_sprite.texture != null:
+		shield_frame = shield_sprite.texture.get_size() / Vector2(shield_sprite.hframes, shield_sprite.vframes)
+	shield_sprite.offset = shield_frame / 2.0 - _vec2(_anchors.get("shield_pivot", [16, 16]))
 	apply_weapon(weapon)
 
 	GameState.equipment_changed.connect(_on_equipment_changed)
@@ -149,6 +197,10 @@ func _physics_process(delta: float) -> void:
 	_roll_cooldown_left = maxf(_roll_cooldown_left - delta, 0.0)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_update_run(delta)
+	if _ledge_tween != null and _ledge_tween.is_running():
+		velocity = Vector2.ZERO
+		_update_blink()
+		return
 
 	match state:
 		State.IDLE, State.MOVE:
@@ -165,8 +217,22 @@ func _physics_process(delta: float) -> void:
 			_physics_hurt(delta)
 		State.RECOIL:
 			_physics_recoil(delta)
+		State.SIT:
+			_physics_sit(delta)
+		State.SLEEP:
+			velocity = Vector2.ZERO
 
-	move_and_slide()
+	if state != State.SIT and state != State.SLEEP:
+		var raw: Vector2 = velocity
+		var on_stairs: bool = stairs != null and is_instance_valid(stairs)
+		if on_stairs:
+			velocity = stairs.guide(self, velocity, _input_dir)
+		move_and_slide()
+		# On the steps, keep his own (unslanted) velocity for next frame's
+		# acceleration, so the slant never builds up into drift.
+		if on_stairs and stairs != null:
+			velocity = raw
+		_update_ground_height()
 	_update_blink()
 
 
@@ -176,6 +242,13 @@ func _physics_process(delta: float) -> void:
 func receive_hit(damage: int, source_position: Vector2, knockback: float = -1.0) -> HitResult:
 	if GameState.is_dead() or _invulnerable_left > 0.0:
 		return HitResult.IGNORED
+	# Asleep (fading out, healing, waking): nothing can reach Neo.
+	if state == State.SLEEP:
+		return HitResult.IGNORED
+	# A hit knocks Neo off his seat first, so the seat is freed and his
+	# feet collision comes back before the knockback moves him.
+	if state == State.SIT:
+		stand_up()
 	var to_source: Vector2 = global_position.direction_to(source_position)
 	var covered: bool = to_source == Vector2.ZERO or facing.dot(to_source) >= shield_cover_dot
 	if covered and state == State.SHIELD_PARRY:
@@ -213,6 +286,125 @@ func apply_weapon(data: WeaponData) -> void:
 	sheathed_sprite.texture = weapon.sheathed_texture
 	slash_vfx.modulate = weapon.vfx_tint
 	_apply_sockets()
+
+
+## Sits Neo on a `Seat` (stool, chair, or bed). Any movement stands him up.
+func sit_on(seat: Node) -> void:
+	if seat == null or state == State.SIT or state == State.SLEEP:
+		return
+	_seat = seat
+	_pre_sit_pos = global_position
+	_sleep_hold = 0.0
+	_sleep_hold_armed = not Input.is_action_pressed(&"interact")
+	velocity = Vector2.ZERO
+	if feet_collision != null:
+		feet_collision.set_deferred(&"disabled", true)
+	_leaving_seat = false
+	var target: Vector2 = seat.call(&"sit_position") if seat.has_method(&"sit_position") else global_position
+	var sf: Variant = seat.get(&"sit_facing")
+	if sf is Vector2 and (sf as Vector2) != Vector2.ZERO:
+		face(sf as Vector2)
+	if seat.has_method(&"set_occupant"):
+		seat.call(&"set_occupant", self)
+	_change_state(State.SIT)
+	_hop(global_position, target, false)
+	sat_down.emit(seat)
+
+
+func stand_up() -> void:
+	if state != State.SIT and state != State.SLEEP:
+		return
+	_leaving_seat = false
+	if _hop_tween != null:
+		_hop_tween.kill()
+	body_sprite.speed_scale = 1.0
+	var prev_seat: Node = _seat
+	_seat = null
+	_sleep_hold = 0.0
+	global_position = _pre_sit_pos
+	if feet_collision != null:
+		feet_collision.set_deferred(&"disabled", false)
+	if prev_seat != null and is_instance_valid(prev_seat) and prev_seat.has_method(&"set_occupant"):
+		prev_seat.call(&"set_occupant", null)
+	_change_state(State.IDLE)
+	stood_up.emit(prev_seat)
+
+
+## Sit-in hop: plays the sit transition (reversed when leaving) while Neo
+## moves between the floor and the seat on a small parabola.
+func _hop(from: Vector2, to: Vector2, leaving: bool) -> void:
+	var anim := StringName("sitin_%s" % _dir_name())
+	var frames: SpriteFrames = body_sprite.sprite_frames
+	if frames == null or not frames.has_animation(anim):
+		global_position = to
+		if leaving:
+			stand_up()
+		return
+	var time: float = frames.get_frame_count(anim) / frames.get_animation_speed(anim) * (0.85 if leaving else 1.0)
+	body_sprite.flip_h = facing.x < 0.0
+	if leaving:
+		body_sprite.play_backwards(anim)
+		body_sprite.speed_scale = 1.15
+	else:
+		body_sprite.play(anim)
+	global_position = from
+	if _hop_tween != null:
+		_hop_tween.kill()
+	_hop_tween = create_tween()
+	_hop_tween.tween_method(func(t: float) -> void:
+		global_position = from.lerp(to, t)
+		body_sprite.offset.y = _base_sprite_offset.y - roundf(sin(t * PI) * 4.0), 0.0, 1.0, time)
+	_hop_tween.tween_callback(func() -> void:
+		body_sprite.offset.y = _base_sprite_offset.y
+		if leaving:
+			stand_up())
+
+
+## Jumps off the side of a stairway to `to` on a small arc (StairSlope calls
+## this when Neo pushes straight up or down on the steps).
+func ledge_hop(to: Vector2, land_height: int = -1) -> void:
+	if _ledge_tween != null and _ledge_tween.is_running():
+		return
+	if land_height >= 0:
+		ground_height = land_height
+	var from: Vector2 = global_position
+	var dist: float = from.distance_to(to)
+	var arc: float = 5.0 + dist * 0.25
+	var time: float = clampf(dist / 150.0, 0.16, 0.36)
+	stairs = null
+	velocity = Vector2.ZERO
+	if to.y != from.y:
+		face(Vector2(0, signf(to.y - from.y)))
+	if feet_collision != null:
+		feet_collision.set_deferred(&"disabled", true)
+	_ledge_tween = create_tween()
+	_ledge_tween.tween_method(func(t: float) -> void:
+		global_position = from.lerp(to, t)
+		body_sprite.offset.y = _base_sprite_offset.y - roundf(sin(t * PI) * arc), 0.0, 1.0, time)
+	_ledge_tween.tween_callback(func() -> void:
+		body_sprite.offset.y = _base_sprite_offset.y
+		if feet_collision != null:
+			feet_collision.set_deferred(&"disabled", false)
+		Fx.burst(get_parent(), global_position + Vector2(0, -1), {
+			"colors": [Color("#cfa46b"), Color("#ebd4a0")], "amount": 5, "speed": Vector2(10, 25),
+			"lifetime": 0.3, "size": Vector2(1, 2)}))
+
+
+## Hops back down off the seat (movement or a button while seated).
+func _hop_off() -> void:
+	if _leaving_seat:
+		return
+	_leaving_seat = true
+	_hop(global_position, _pre_sit_pos, true)
+
+
+func current_seat() -> Node:
+	return _seat
+
+
+## 0..1 while E is held on a bed (drives the seat's hold bar).
+func sleep_hold_progress() -> float:
+	return clampf(_sleep_hold / SLEEP_HOLD_TIME, 0.0, 1.0) if state == State.SIT else 0.0
 
 
 ## Turns Neo to face a direction (cardinalised). Used by cutscenes and spawns.
@@ -262,6 +454,18 @@ func _enter_state(s: State) -> void:
 			velocity = -facing * recoil_push
 			_combo_step = 0
 			_combo_queued = false
+		State.SIT:
+			velocity = Vector2.ZERO
+			var has_sit: bool = body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sit_down")
+			body_sprite.offset = _base_sprite_offset + (Vector2.ZERO if has_sit else Vector2(0, 4.0))
+			# Seats seen from behind (back-view benches) draw over Neo.
+			var seat_z: Variant = _seat.get(&"occupant_z") if _seat != null and is_instance_valid(_seat) else null
+			z_index = int(seat_z) if seat_z != null else 1
+		State.SLEEP:
+			velocity = Vector2.ZERO
+			var has_sleep: bool = body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sleep_down")
+			body_sprite.offset = _base_sprite_offset + (sleep_sprite_offset if has_sleep else Vector2(0, 6.0))
+			z_index = 1
 	_play_state_animation(true)
 	if s == State.RECOIL:
 		# The arm swings back the way it came.
@@ -276,15 +480,16 @@ func _exit_state(s: State) -> void:
 			_roll_cooldown_left = roll_cooldown
 		State.HURT:
 			body_sprite.self_modulate = Color.WHITE
+		State.SIT, State.SLEEP:
+			body_sprite.offset = _base_sprite_offset
+			z_index = 0
 
 
 func _physics_free_move(delta: float) -> void:
 	if _try_start_action():
 		return
 	if _input_dir != Vector2.ZERO:
-		var speed: float = move_speed
-		if is_running:
-			speed = dash_speed if _dash_left > 0.0 else run_speed
+		var speed: float = _move_target_speed()
 		velocity = velocity.move_toward(_input_dir * speed, acceleration * (2.0 if _dash_left > 0.0 else 1.0) * delta)
 		_update_facing(_input_dir)
 		if state != State.MOVE:
@@ -298,7 +503,31 @@ func _physics_free_move(delta: float) -> void:
 func _physics_roll() -> void:
 	var duration: float = _animation_length(&"roll")
 	var t: float = clampf(_state_time / duration, 0.0, 1.0) if duration > 0.0 else 1.0
-	velocity = _roll_dir * roll_speed * _roll_boost * lerpf(1.0, roll_end_speed_scale, t)
+	var start_speed: float = roll_speed * _roll_boost
+	# Full speed, then ease toward walk/run speed (direction held) or a stop,
+	# so there's no slow-down dip before Neo moves on.
+	var exit_speed: float = _move_target_speed() if _input_dir != Vector2.ZERO else start_speed * roll_end_speed_scale
+	velocity = _roll_dir * lerpf(start_speed, exit_speed, smoothstep(roll_hold, 1.0, t))
+	if t < roll_cancel_point:
+		return
+	if _try_start_action():
+		return
+	if _input_dir != Vector2.ZERO:
+		_roll_into_move()
+
+
+## Ends a roll straight into walking or running in the held direction,
+## keeping the roll's speed if it's still faster.
+func _roll_into_move() -> void:
+	var carry: float = maxf(velocity.length(), _move_target_speed())
+	_change_state(State.MOVE)
+	velocity = _input_dir.normalized() * carry
+
+
+func _move_target_speed() -> float:
+	if is_running:
+		return dash_speed if _dash_left > 0.0 else run_speed
+	return move_speed
 
 
 func _physics_slash(delta: float) -> void:
@@ -338,6 +567,9 @@ func _physics_shield_hold(delta: float) -> void:
 	else:
 		# Strafe: facing stays locked while the shield is up.
 		velocity = velocity.move_toward(_input_dir * shield_move_speed, acceleration * delta)
+	# Switch between the planted guard and the shield-walk sheet (if any).
+	if _state_animation_base() != StringName(String(body_sprite.animation).rsplit("_", true, 1)[0]):
+		_play_state_animation(true)
 
 
 func _physics_recoil(delta: float) -> void:
@@ -350,6 +582,80 @@ func _physics_hurt(delta: float) -> void:
 	velocity = velocity.move_toward(Vector2.ZERO, friction * 0.6 * delta)
 	if _state_time >= hurt_time and not GameState.is_dead():
 		_change_state(State.IDLE)
+
+
+func _physics_sit(delta: float) -> void:
+	velocity = Vector2.ZERO
+	if _dialogue_blocks():
+		_sleep_hold = 0.0
+		return
+	if _leaving_seat:
+		return
+	if _input_dir != Vector2.ZERO or _just_pressed(&"roll") or _just_pressed(&"attack"):
+		_hop_off()
+		return
+	var is_bed: bool = _seat != null and is_instance_valid(_seat) and int(_seat.get(&"kind")) == Seat.Kind.BED
+	if not is_bed:
+		return
+	if not _sleep_hold_armed:
+		if not _pressed(&"interact"):
+			_sleep_hold_armed = true
+		return
+	if _pressed(&"interact"):
+		_sleep_hold += delta
+		if _sleep_hold >= SLEEP_HOLD_TIME:
+			_start_sleep()
+	else:
+		_sleep_hold = 0.0
+
+
+func _start_sleep() -> void:
+	var bed: Node = _seat
+	_sleep_hold = 0.0
+	input_enabled = false
+	_waking = false
+	_change_state(State.SLEEP)
+	var lie: float = _play_once(&"sleepin_down", false)
+	_do_sleep(bed, lie)
+
+
+## Plays a one-shot animation (backwards if asked) and returns its length.
+func _play_once(anim: StringName, backwards: bool) -> float:
+	var frames: SpriteFrames = body_sprite.sprite_frames
+	if frames == null or not frames.has_animation(anim):
+		return 0.0
+	body_sprite.flip_h = false
+	if backwards:
+		body_sprite.play_backwards(anim)
+	else:
+		body_sprite.play(anim)
+	return frames.get_frame_count(anim) / frames.get_animation_speed(anim)
+
+
+func _do_sleep(bed: Node, lie_time: float = 0.0) -> void:
+	# Lie down (sleep-in), doze a moment, then fade.
+	await get_tree().create_timer(lie_time + 0.45).timeout
+	await SceneTransition.fade_out()
+	GameState.heal_full()
+	# Hook for future save & morning day/night clock advancement.
+	slept.emit(bed)
+	if bed != null and is_instance_valid(bed) and bed.has_signal(&"slept"):
+		bed.emit_signal(&"slept", self)
+	await get_tree().create_timer(0.18).timeout
+	await SceneTransition.fade_in()
+	await get_tree().create_timer(0.5).timeout
+	if state != State.SLEEP:
+		input_enabled = true
+		return
+	# Wake: sit back up (reverse sleep-in), then hop off the bed.
+	_waking = true
+	var wake: float = _play_once(&"sleepin_down", true)
+	await get_tree().create_timer(wake + 0.1).timeout
+	_waking = false
+	input_enabled = true
+	if state == State.SLEEP:
+		_change_state(State.SIT)
+		_hop_off()
 
 
 func _try_start_action() -> bool:
@@ -373,9 +679,19 @@ func _try_start_action() -> bool:
 
 
 func _on_body_animation_finished() -> void:
+	var anim: String = String(body_sprite.animation)
+	if state == State.SIT and anim.begins_with("sitin") and not _leaving_seat:
+		_play_state_animation(true)
+		return
+	if state == State.SLEEP and anim.begins_with("sleepin") and body_sprite.speed_scale > 0.0 and not _waking:
+		_play_state_animation(true)
+		return
 	match state:
 		State.ROLL:
-			_change_state(State.MOVE if _input_dir != Vector2.ZERO else State.IDLE)
+			if _input_dir != Vector2.ZERO:
+				_roll_into_move()
+			else:
+				_change_state(State.IDLE)
 		State.RECOIL:
 			_change_state(State.IDLE)
 		State.SLASH:
@@ -390,24 +706,14 @@ func _on_body_animation_finished() -> void:
 
 func _update_run(delta: float) -> void:
 	var was: bool = is_running
-	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL]
-	if blocked:
-		_run_toggled = false
-	elif Settings.run_mode == Settings.RunMode.TOGGLE and _just_pressed(&"run"):
+	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL, State.SIT, State.SLEEP]
+	# Toggle mode: Shift is the only thing that switches running on or off.
+	# Stopping, attacking, blocking, rolling, talking and doors just pause it;
+	# Neo runs again as soon as he moves.
+	if Settings.run_mode == Settings.RunMode.TOGGLE and _just_pressed(&"run") and not _dialogue_blocks():
 		_run_toggled = not _run_toggled
-		_has_run = false
-	if _input_dir == Vector2.ZERO:
-		_still_time += delta
-		# Only a run that actually happened times out, so Shift can be
-		# pressed before starting to move.
-		if _still_time >= run_stop_after_still and _has_run:
-			_run_toggled = false
-	else:
-		_still_time = 0.0
 	var wants: bool = _pressed(&"run") if Settings.run_mode == Settings.RunMode.HOLD else _run_toggled
 	is_running = wants and not blocked and _input_dir != Vector2.ZERO
-	if is_running:
-		_has_run = true
 	if is_running and not was and GameState.has_dash and GameState.spend_energy(dash_energy_cost):
 		_dash_left = dash_time
 		_kick_dust(6, 40.0)
@@ -417,26 +723,58 @@ func _update_run(delta: float) -> void:
 		var progress: float = body_sprite.frame_progress
 		_play_state_animation(true)
 		body_sprite.set_frame_and_progress(frame, progress)
-	if is_running and state == State.MOVE and velocity.length() > move_speed:
+	if state == State.MOVE and velocity.length() > 35.0:
 		_dust_left -= delta
 		if _dust_left <= 0.0:
-			_dust_left = 0.13
-			_kick_dust(3, 22.0)
+			if is_running and velocity.length() > move_speed:
+				_dust_left = 0.13
+				_kick_dust(3, 22.0)
+			else:
+				_dust_left = 0.30
+				_kick_dust(randi_range(1, 2), 11.0, 0.24)
 
 
-## Little puffs behind Neo's feet (run steps, dash start).
-func _kick_dust(amount: int, speed: float) -> void:
+## Little puffs behind Neo's feet (walk steps, run steps, dash start).
+func _kick_dust(amount: int, speed: float, life: float = 0.35) -> void:
 	var back: Vector2 = -velocity.normalized() if velocity != Vector2.ZERO else -facing
 	Fx.burst(get_parent(), global_position + Vector2(randf_range(-3.0, 3.0), -1.0), {
 		"amount": amount, "speed": Vector2(speed * 0.4, speed), "direction": back + Vector2.UP * 0.6,
-		"spread": 55.0, "lifetime": 0.35, "size": Vector2(1, 2), "damping": 60.0,
+		"spread": 55.0, "lifetime": life, "size": Vector2(1, 2), "damping": 60.0,
 		"colors": footstep_colors(),
 	})
 
 
-## Dust colours for the ground under Neo (refined per tile in a later step).
+## Ground material under Neo's feet from the active TileMapLayer's `ground` custom data.
+func ground_material() -> StringName:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return &""
+	for layer_name: NodePath in [^"Features", ^"Floor", ^"Ground"]:
+		var layer: TileMapLayer = scene.get_node_or_null(layer_name) as TileMapLayer
+		if layer == null or layer.tile_set == null:
+			continue
+		var cell: Vector2i = layer.local_to_map(layer.to_local(global_position))
+		var data: TileData = layer.get_cell_tile_data(cell)
+		if data != null:
+			var val: Variant = data.get_custom_data("ground")
+			if val is String and String(val) != "":
+				return StringName(String(val))
+	return &""
+
+
+## Dust / grass fleck colours for the ground under Neo.
 func footstep_colors() -> Array:
-	return [Color("#c9b48c"), Color("#a8916b"), Color("#e2d3b0")]
+	match ground_material():
+		&"grass":
+			return [Color("#6ab845"), Color("#498f34"), Color("#9ed458")]
+		&"dirt":
+			return [Color("#d6b370"), Color("#b38e52"), Color("#e8cc92")]
+		&"wood":
+			return [Color("#c9a06a"), Color("#9e7848"), Color("#e0be8c")]
+		&"stone":
+			return [Color("#a5aab5"), Color("#7d8290"), Color("#cfd4de")]
+		_:
+			return [Color("#c9b48c"), Color("#a8916b"), Color("#e2d3b0")]
 
 
 # --------------------------------------------------------------- combat & interaction
@@ -455,6 +793,8 @@ func _process_weapon_hits() -> void:
 		var target: Node = _hit_target(candidate, &"take_hit")
 		if target == null or target == self or target in _hit_this_swing:
 			continue
+		if _behind_fence(target) or not _on_my_level(target):
+			continue
 		_hit_this_swing.append(target)
 		target.call(&"take_hit", damage, global_position)
 		attack_landed.emit(target)
@@ -465,19 +805,67 @@ func _process_weapon_hits() -> void:
 			return
 
 
+func _update_ground_height() -> void:
+	var lv: Level = get_tree().current_scene as Level
+	if lv == null:
+		return
+	var h: int = lv.terrain_height(global_position)
+	if h >= 0:
+		ground_height = h
+
+
+## Enemies on another land level (a Peapod up on a plateau while Neo stands
+## at the foot of its cliff) are out of the sword's reach.
+func _on_my_level(target: Node) -> bool:
+	var lv: Level = get_tree().current_scene as Level
+	var own: Node = target.get_parent() if target is HitSurface else target
+	if lv == null or not (own is Node2D) or not own.is_in_group(&"enemy"):
+		return true
+	return lv.height_of(own as Node2D) == ground_height
+
+
+## True when a fence stands between Neo and the target: the blade stops at
+## the fence (which takes the hit itself) instead of reaching through it.
+func _behind_fence(target: Node) -> bool:
+	if not (target is Node2D):
+		return false
+	var own: Node = target.get_parent() if target is HitSurface else target
+	if own != null and own.is_in_group(&"fence"):
+		return false
+	var to: Vector2 = (target as Node2D).global_position
+	if target is HitSurface:
+		to = (target as HitSurface).impact_point(global_position)
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	var from: Vector2 = global_position + Vector2(0, -3)
+	for i: int in 6:
+		var q := PhysicsRayQueryParameters2D.create(from, to, 1, exclude)
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			return false
+		var col: Object = hit.get("collider")
+		if col is Node and (col as Node).is_in_group(&"fence") and col != own:
+			return true
+		exclude.append(hit.get("rid"))
+	return false
+
+
 func _try_interact() -> bool:
 	var candidates: Array[Node] = []
 	candidates.append_array(interact_area.get_overlapping_areas())
 	candidates.append_array(interact_area.get_overlapping_bodies())
 	var best: Node = null
+	var best_priority: int = -1
 	var best_dist: float = INF
 	for candidate: Node in candidates:
 		var target: Node = _hit_target(candidate, &"interact")
 		if target == null:
 			continue
+		var priority: int = 1 if target is Seat else 2
 		var dist: float = global_position.distance_squared_to((candidate as Node2D).global_position)
-		if dist < best_dist:
+		if priority > best_priority or (priority == best_priority and dist < best_dist):
 			best = target
+			best_priority = priority
 			best_dist = dist
 	if best == null:
 		best = _nearest_companion()
@@ -545,17 +933,26 @@ func _state_animation_base() -> StringName:
 		State.SLASH, State.RECOIL:
 			return &"swing"
 		State.SHIELD_HOLD:
+			if shield_move_speed > 0.0 and _input_dir != Vector2.ZERO and body_sprite.sprite_frames != null 					and body_sprite.sprite_frames.has_animation(StringName("shield_walk_%s" % _dir_name())):
+				return &"shield_walk"
 			return &"block"
 		State.SHIELD_PARRY:
 			return &"parry"
+		State.SIT:
+			var sit_anim := StringName("sit_%s" % _dir_name())
+			return &"sit" if body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(sit_anim) else &"idle"
+		State.SLEEP:
+			return &"sleep" if body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sleep_down") else &"idle"
 		State.HURT:
 			return &"idle"
 	return &"idle"
 
 
 func _play_state_animation(restart: bool = false) -> void:
-	var anim: StringName = StringName("%s_%s" % [_state_animation_base(), _dir_name()])
-	body_sprite.flip_h = facing.x < 0.0
+	var base: StringName = _state_animation_base()
+	var dir_key: String = "down" if base == &"sleep" else _dir_name()
+	var anim: StringName = StringName("%s_%s" % [base, dir_key])
+	body_sprite.flip_h = facing.x < 0.0 and base != &"sleep"
 	if restart or not body_sprite.is_playing() or not _same_base(body_sprite.animation, anim):
 		body_sprite.stop()
 		body_sprite.play(anim)
@@ -609,7 +1006,7 @@ func _apply_sockets() -> void:
 				dy = float(bob[frame % bob.size()])
 		back_socket.position = _cell_to_local(float(back["x"]), float(back["y"]) + dy, flip)
 		back_socket.rotation_degrees = float(back.get("rot_deg", 0.0)) * mirror
-		back_socket.z_index = int(back.get("z_index", -1))
+		_layer_socket(back_socket, int(back.get("z_index", -1)))
 		sheathed_sprite.flip_h = flip
 
 	weapon_sprite.visible = false
@@ -622,7 +1019,7 @@ func _apply_sockets() -> void:
 		if hand.is_empty():
 			return
 		hand_socket.position = _cell_to_local(float(hand["x"]), float(hand["y"]), flip)
-		hand_socket.z_index = int(hand.get("z_index", 1))
+		_layer_socket(hand_socket, int(hand.get("z_index", 1)))
 		weapon_sprite.visible = true
 		weapon_sprite.flip_h = flip
 		weapon_sprite.rotation_degrees = float(hand["rot_deg"]) * mirror
@@ -640,10 +1037,21 @@ func _apply_sockets() -> void:
 		var idx: int = 1 if state == State.SHIELD_PARRY else 0
 		var shield: Dictionary = _anchors["block_shield_socket"][dir][idx]
 		hand_socket.position = _cell_to_local(float(shield["x"]), float(shield["y"]), flip)
-		hand_socket.z_index = int(shield.get("z_index", 1))
+		_layer_socket(hand_socket, int(shield.get("z_index", 1)))
 		shield_sprite.visible = true
 		shield_sprite.frame = int(shield.get("frame", 0))
 		shield_sprite.flip_h = flip
+
+
+## Puts a socket in front of (z > 0) or behind (z <= 0) Neo's body by
+## draw order inside the Player, never by z_index: a z_index lifts the sword
+## above every Y-sorted prop, so it showed through the forge and trees.
+func _layer_socket(socket: Node2D, z: int) -> void:
+	socket.z_index = 0
+	var body_idx: int = body_sprite.get_index()
+	var idx: int = socket.get_index()
+	if (z > 0 and idx < body_idx) or (z <= 0 and idx > body_idx):
+		move_child(socket, body_idx)
 
 
 func _swing_anchor(frame: int) -> Dictionary:
@@ -664,8 +1072,8 @@ func _cell_to_local(x: float, y: float, flip: bool) -> Vector2:
 func _setup_vfx() -> void:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
-	SpriteSheetLoader.add_grid_animation(frames, &"slash", load(SLASH_VFX_SHEET), Vector2i(64, 64), 4, 0, 15.0, false)
-	SpriteSheetLoader.add_grid_animation(frames, &"parry", load(PARRY_VFX_SHEET), Vector2i(48, 48), 4, 0, 16.0, false)
+	SpriteSheetLoader.add_grid_animation(frames, &"slash", slash_vfx_sheet, slash_vfx_cell, 4, 0, 15.0, false)
+	SpriteSheetLoader.add_grid_animation(frames, &"parry", parry_vfx_sheet, parry_vfx_cell, 4, 0, 16.0, false)
 	slash_vfx.sprite_frames = frames
 	slash_vfx.animation = &"slash"
 	slash_vfx.visible = false
@@ -691,8 +1099,8 @@ func _on_vfx_finished() -> void:
 
 
 func _setup_shadow() -> void:
-	var w: int = 20
-	var h: int = 7
+	var w: int = shadow_size.x
+	var h: int = shadow_size.y
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var shadow_color := Color("#181822", 0.35)
 	for y: int in h:

@@ -1,5 +1,8 @@
 # Phase 1 Assets Manifest
 
+> [!NOTE]
+> **Legacy 64 px demo (tag `legacy-64px-demo`).** These grids, cell sizes and anchors are for the 64 px assets. The 16 px reboot (`docs/reboot_plan.md`, master plan section 7.B) uses new sizes. A 16 px manifest replaces this one in reboot step R3. Until then, the 16 px placeholders are listed in `docs/reboot_plan.md` section 10.
+
 Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 production asset currently in the repository.
 
 > **Shared Directional Convention (All 3-Row Character & Enemy Sheets):**
@@ -16,9 +19,14 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `assets/sprites/characters/neo_idle_64x64.png` | `384 × 192` | `6 × 3` | `64 × 64` | `5–6` | Zero-shimmer breathing + eye blink |
 | `assets/sprites/characters/neo_walk_64x64.png` | `512 × 192` | `8 × 3` | `64 × 64` | `9.5–10` | 8-frame articulated stride + cape wave |
+| `assets/sprites/characters/neo_run_64x64.png` | `512 × 192` | `8 × 3` | `64 × 64` | `13–14` | 8-frame sprint with arm swing & traveling cape flutter |
 | `assets/sprites/characters/neo_swing_64x64.png` | `320 × 192` | `5 × 3` | `64 × 64` | `14–16` | Full-body twisting/lunging weaponless slash |
 | `assets/sprites/characters/neo_block_64x64.png` | `128 × 192` | `2 × 3` | `64 × 64` | — | Col 0 = Guard hold, Col 1 = Parry thrust |
+| `assets/sprites/characters/neo_shield_walk_64x64.png` | `512 × 192` | `8 × 3` | `64 × 64` | `7–8` | Guard upper body locked + 8-frame stepping legs (for slow `SHIELD_HOLD` movement) |
 | `assets/sprites/characters/neo_roll_64x64.png` | `640 × 192` | `10 × 3` | `64 × 64` | `18–20` | Grounded 360° dodge roll (zero floating) |
+| `assets/sprites/characters/neo_sit_64x64.png` | `128 × 192` | `2 × 3` | `64 × 64` | `3` | Bent-knee seated breathing idle (Down/Up/Right) |
+| `assets/sprites/characters/neo_sleep_64x64.png` | `128 × 64` | `2 × 1` | `64 × 64` | `2` | Peaceful closed-eye sleeping breathing idle |
+| `assets/sprites/portraits/ari_portrait_64x64.png` | `384 × 64` | `6 × 1` | `64 × 64` | — | 6 dialogue moods: `neutral, happy, angry, surprised, sad, embarrassed` *(NPCs/companions only; Neo uses no mood portrait sheet)* |
 
 ### Socket Anchors & Standalone Weapons / VFX
 - **Anchors JSON:** `data/neo_socket_anchors.json` (`cell_size`, `pivot_foot`, `sword_pivot`, `shield_pivot`, `walk_back_socket`, `swing_hand_socket`, `block_shield_socket`)
@@ -59,12 +67,25 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 | `Col 6, Row 3` | Dirt Clearing Bottom-Open Connector |
 | `Col 7, Row 3` | Dirt Clearing Top-Open Connector |
 | `Col 8, Row 3` | Pure Warm Ochre Dirt Filler |
+| `Cols 0–2, Rows 4–6` | **Seamless `3 × 3` Dirt Path Terrain Block** (`NW/N/NE`, `W/Center/E`, `SW/S/SE`) with feathered grass fringe on transparent outer margins — tiles seamlessly in both axes for paths `≥ 2` tiles wide |
+| `Cols 3–4, Rows 4–5` | **Seamless `2 × 2` Dirt Path Inner Corners** for Godot Terrain L-bends & T-junctions: `(3,4)` = inner SE (grass at bottom-right), `(4,4)` = inner SW (grass at bottom-left), `(3,5)` = inner NE (grass at top-right), `(4,5)` = inner NW (grass at top-left) |
 
 ---
 
 ## 4. Arthur's Cottage & Interactive Yard Props (`assets/tilesets/`)
 
-- **Standalone Cottage:** `assets/tilesets/arthurs_cottage.png` (`156 × 138` RGBA — true 45° top-down 3/4 roof depth, cobblestone doorstep, rooted base grass)
+- **Standalone Cottage (Legacy Small):** `assets/tilesets/arthurs_cottage.png` (`156 × 138` RGBA)
+- **Standalone Large Cottage (Superseded Soft v1):** `assets/tilesets/arthurs_cottage_large.png` (`254 × 211` RGBA, replaced by crisp 1:1 `assets/tilesets/buildings/dawnhearth_arthurs_cottage.png` below)
+
+### Dawnhearth Village Buildings (`assets/tilesets/buildings/`)
+Native 1:1 pixel art at Neo's density (`<= 48` colors, crisp `1 px #181822` outlines, upper-left lighting, `<= 14 px` cobblestone doorstep, zero anti-aliasing or magenta fringe — brief: `docs/art_requests_houses.md`).
+
+| File | PNG Size | Door Centre X | Door Width | Foot Line Y | Wall Rect (`x, y, w, h`) | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `assets/tilesets/buildings/dawnhearth_arthurs_cottage.png` | `304 × 231` | `86` | `46` | `215` | `(15, 130, 281, 86)` | Replaces `arthurs_cottage_large.png`. `34` colors, 5/5 QA (`dark_border=100%`). Inner door `46 × 71`, doorstep `13 px` deep (`y=216..228`). Roof rect `(2, 2, 300, 128)`. Left porch wing `(15, 130, 146, 86)`; right recessed wing `(161, 130, 135, 78)` (bottom `y=207`). |
+- **Mature Pine & Spruce Trees Atlas (Claude Yard Brief #3):** `assets/tilesets/arthurs_yard_trees.png` (`140 × 136` RGBA, `2.5×` Neo's height, foot at bottom-center):
+  - `pine_mature`: `(4, 4, 61, 128)` (4-frame animated sway strip: `assets/tilesets/animated/pine_mature_sway_4f.png`, `268 × 128`, `4 × 1` of `67 × 128`, `3.8 FPS`)
+  - `spruce_mature`: `(69, 4, 67, 128)` (4-frame animated sway strip: `assets/tilesets/animated/spruce_mature_sway_4f.png`, `292 × 128`, `4 × 1` of `73 × 128`, `3.8 FPS`)
 - **Complete Props Atlas:** `assets/tilesets/arthurs_yard_props.png` (`448 × 320` RGBA — soft colored outlines, base grass tufts tucked around every grounded prop)
 
 | Prop Name | Atlas Rect (`x, y, w, h`) | Notes |
@@ -85,6 +106,33 @@ Exact paths, grid layouts, frame counts, and recommended FPS for every Phase 1 p
 | `training_dummy` | `228, 248, 38, 56` | Slashable practice dummy in Arthur's yard |
 | `boulder_tall` / `boulder_flat` / `boulder_small` | `278, 266, 38, 38` / `324, 272, 38, 32` / `370, 285, 23, 19` | 3 mossy boulders |
 | `wildflower_cluster` | `402, 275, 28, 29` | Vibrant yard flower cluster |
+
+### 32 × 32 Grid-Aligned Joining Fence Kit (`assets/tilesets/arthurs_yard_fences_32x32.png`)
+- **Sheet Size:** `352 × 64` (`11 × 2` grid of `32 × 32` tiles; **Row 0 = Rail Fence**, **Row 1 = Picket Fence**)
+- **Seamless Grid Join Convention:** Every piece aligns to the exact `32 px` tile center (`x = 16`, horizontal rails `y = 12..15` & `21..24`, vertical 3/4 side rails `x = 13..19` spanning `y = 0..31`, bottom-center foot at `(16, 31)`).
+
+| Col | Piece Name | Connections | Atlas Rect (Rail / Picket) |
+| :-: | :--- | :---: | :---: |
+| `0` | `horiz` | W + E | `(0, 0, 32, 32)` / `(0, 32, 32, 32)` |
+| `1` | `vert` | N + S (3/4 vertical side rail + mid post) | `(32, 0, 32, 32)` / `(32, 32, 32, 32)` |
+| `2` | `end_post` | Standalone / terminal post | `(64, 0, 32, 32)` / `(64, 32, 32, 32)` |
+| `3` | `corner_nw` | E + S | `(96, 0, 32, 32)` / `(96, 32, 32, 32)` |
+| `4` | `corner_ne` | W + S | `(128, 0, 32, 32)` / `(128, 32, 32, 32)` |
+| `5` | `corner_sw` | E + N | `(160, 0, 32, 32)` / `(160, 32, 32, 32)` |
+| `6` | `corner_se` | W + N | `(192, 0, 32, 32)` / `(192, 32, 32, 32)` |
+| `7` | `t_south` | W + E + S | `(224, 0, 32, 32)` / `(224, 32, 32, 32)` |
+| `8` | `t_north` | W + E + N | `(256, 0, 32, 32)` / `(256, 32, 32, 32)` |
+| `9` | `gate_closed` | W + E hinged closed wooden gate + iron latch | `(288, 0, 32, 32)` / `(288, 32, 32, 32)` |
+| `10` | `gate_open` | W + E gate swung open inward (walkable center) | `(320, 0, 32, 32)` / `(320, 32, 32, 32)` |
+
+### Animated Nature Sway Strips (`assets/tilesets/animated/`)
+- `assets/tilesets/animated/oak_tree_sway_4f.png` (`416 × 118`, `4 × 1` of `104 × 118`, `3.6 FPS`)
+- `assets/tilesets/animated/pine_mature_sway_4f.png` (`268 × 128`, `4 × 1` of `67 × 128`, `3.8 FPS`)
+- `assets/tilesets/animated/spruce_mature_sway_4f.png` (`292 × 128`, `4 × 1` of `73 × 128`, `3.8 FPS`)
+- `assets/tilesets/animated/pine_sapling_sway_4f.png` (`168 × 58`, `4 × 1` of `42 × 58`, `4.0 FPS`)
+- `assets/tilesets/animated/tall_grass_sway_4f.png` (`168 × 41`, `4 × 1` of `42 × 41`, `4.4 FPS`)
+- `assets/tilesets/animated/berry_bush_sway_4f.png` (`176 × 39`, `4 × 1` of `44 × 39`, `3.8 FPS`)
+- `assets/tilesets/animated/wildflowers_sway_4f.png` (`128 × 29`, `4 × 1` of `32 × 29`, `4.6 FPS`)
 
 ---
 

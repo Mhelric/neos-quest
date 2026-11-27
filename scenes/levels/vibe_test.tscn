@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/vibe_test.gd" id="1_level"]
+[ext_resource type="TileSet" path="res://resources/tilesets/r0_overworld.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_r0.tscn" id="3_player"]
+
+[node name="VibeTest" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_level")
+room_rect = Rect2(0, 0, 512, 352)
+area_id = &"vibe_test"
+ari_scene = "res://scenes/companions/ari_r0.tscn"
+pixel_view = true
+area_name = "Vibe Test"
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -10
+tile_set = ExtResource("2_tiles")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(190, 184)
+
+[node name="start" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(190, 184)
+
+[node name="from_house" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(176, 128)

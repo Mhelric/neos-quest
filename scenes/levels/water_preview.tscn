@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/water_preview.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_r0.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/components/water_life.gd" id="3_life"]
+
+[node name="WaterPreview" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_level")
+room_rect = Rect2(0, 0, 416, 224)
+area_id = &"water_preview"
+ari_scene = "res://scenes/companions/ari_r0.tscn"
+pixel_view = true
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -10
+
+[node name="Interior" type="TileMapLayer" parent="."]
+z_index = -10
+
+[node name="WaterLife" type="Node2D" parent="."]
+script = ExtResource("3_life")
+layer_path = NodePath("../Ground")
+
+[node name="start" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(232, 200)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(232, 200)

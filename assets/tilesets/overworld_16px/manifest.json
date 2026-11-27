@@ -1,0 +1,253 @@
+{
+  "_notes": "16px Overworld Environment Pack (Minish Cap x Moonshire, 45-colour Option A palette). Foot pivot = bottom-centre unless noted.",
+  "overworld_tileset": {
+    "file": "res://assets/tilesets/overworld_16px/overworld_meadow_16.png",
+    "drop_in_copy": "res://assets/r0_placeholder/overworld_16.png",
+    "tile_size": [
+      16,
+      16
+    ],
+    "grid": [
+      8,
+      11
+    ],
+    "layout": "Row 0 grass variants; Rows 1-2 dirt 16-corner; Rows 3-4 lake 16-corner; Row 5 cols 0-3 open lake 4f anim; Rows 6-8 cliff top 3x3; Rows 9-10 smooth stony cliff face 2x3"
+  },
+  "fences_gates": {
+    "file": "res://assets/tilesets/overworld_16px/fences_gates_16x16.png",
+    "tile_size": [
+      16,
+      16
+    ],
+    "rows": [
+      "wood_rail",
+      "wood_picket"
+    ],
+    "cols": [
+      "horiz",
+      "vert",
+      "end_post",
+      "corner_nw",
+      "corner_ne",
+      "corner_sw",
+      "corner_se",
+      "t_south",
+      "t_north",
+      "gate_closed",
+      "gate_open"
+    ]
+  },
+  "rocks_set": {
+    "file": "res://assets/tilesets/overworld_16px/rocks_set_16px.png",
+    "regions": {
+      "rock_big": [
+        0,
+        0,
+        24,
+        18
+      ],
+      "rock_mossy": [
+        24,
+        0,
+        24,
+        18
+      ],
+      "rock_small": [
+        48,
+        5,
+        16,
+        13
+      ],
+      "rock_mossy_small": [
+        64,
+        5,
+        16,
+        13
+      ]
+    }
+  },
+  "static_props": {
+    "signpost": {
+      "file": "signpost_16x20.png",
+      "size": [
+        16,
+        20
+      ],
+      "pivot": [
+        8,
+        18
+      ]
+    },
+    "bench": {
+      "file": "bench_16px.png",
+      "size": [
+        96,
+        32
+      ],
+      "cell": [
+        32,
+        32
+      ],
+      "cols": [
+        "front_down",
+        "back_up",
+        "right_side"
+      ],
+      "pivot": [
+        16,
+        29
+      ],
+      "seat_offsets": {
+        "down": [
+          0,
+          -1
+        ],
+        "up": [
+          0,
+          -2
+        ],
+        "right": [
+          1,
+          -1
+        ]
+      },
+      "notes": "For back_up view, draw bench in front of seated Neo so his head & shoulders peek cleanly above the backrest."
+    }
+  },
+  "animated_strips": {
+    "meadow_grass": {
+      "file": "anim_meadow_grass_4f.png",
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "tall_grass": {
+      "file": "anim_tall_grass_4f.png",
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "oak_tree": {
+      "file": "anim_oak_tree_4f.png",
+      "cell": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "blossom_tree": {
+      "file": "anim_blossom_tree_4f.png",
+      "cell": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "pine_tree": {
+      "file": "anim_pine_tree_4f.png",
+      "cell": [
+        24,
+        40
+      ],
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "fence_gate_open": {
+      "file": "anim_fence_gate_open_4f.png",
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "indicator_arrow_down": {
+      "file": "anim_indicator_arrow_down_4f.png",
+      "ui_copy": "res://assets/ui/indicator_arrow_down_16px_4f.png",
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        13
+      ]
+    },
+    "lamppost": {
+      "file": "anim_lamppost_4f.png",
+      "cell": [
+        16,
+        36
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "box_break": {
+      "file": "anim_box_break_4f.png",
+      "cell": [
+        24,
+        24
+      ],
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "vase_break": {
+      "file": "anim_vase_break_4f.png",
+      "cell": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "chest_open": {
+      "file": "anim_chest_open_4f.png",
+      "cell": [
+        20,
+        20
+      ],
+      "frames": 4,
+      "fps": 8,
+      "loop": false
+    }
+  },
+  "cliff_stairs": {
+    "file": "res://assets/tilesets/overworld_16px/cliff_stairs_16px.png",
+    "source": "Antigravity v4 draft (art_raw/scripts/build_r1_cliff_stairs.py), exported for the Dawnhearth field",
+    "tile_size": [
+      16,
+      16
+    ],
+    "grid": [
+      13,
+      5
+    ],
+    "cliff": "cols 0-2: rows 0-2 plateau top 3x3 (NW..SE), rows 3-4 cliff face (W, M, E)",
+    "front_steps": "cols 3-6 = L, M, R, Single; row 0 sits on the plateau's last top row, rows 1-2 replace the 2 face rows. 1-wide = S; 2-wide = L R; 3-wide = L M R",
+    "midedge_east_2x2": "cols 3-4, rows 3-4: on the plateau's east column + 1 outside, any 2 top rows",
+    "midedge_west_2x2": "cols 5-6, rows 3-4: 1 outside + the plateau's west column",
+    "east_slope_3x4": "cols 7-9, rows 0-3: plateau's east column + 2 outside, last 2 top rows + 2 face rows",
+    "west_slope_3x4": "cols 10-12, rows 0-3: 2 outside + the plateau's west column, last 2 top rows + 2 face rows",
+    "used_by": "scripts/levels/dawnhearth_field.gd"
+  }
+}

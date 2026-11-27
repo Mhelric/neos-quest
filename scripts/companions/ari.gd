@@ -10,12 +10,20 @@ extends Node2D
 
 signal arrived
 
-const ANIMATIONS_PATH: String = "res://data/ari_whisp_animations.json"
 const DIALOGUE_PATH: String = "res://data/dialogue/ari.json"
 const SPEAKER_ID: String = "ari"
+## Her sprite's z_index: above everything in the world (prompts use 20).
+const ABOVE_ALL_Z: int = 30
 
 enum Mode { FOLLOW, SCRIPTED }
 
+@export_file("*.json") var animations_path: String = "res://data/ari_whisp_animations.json"
+## Scales her shoulder-follow offsets (1 = 64 px Neo, about 0.5 for the 16 px Neo).
+@export var follow_scale: float = 1.0
+@export var shadow_size: Vector2i = Vector2i(16, 5)
+## Off for the 16 px build until the pixel dialogue box exists (R2): the
+## 1080p bubbles would cover the 320x180 view. She reacts with a mood instead.
+@export var speech_enabled: bool = true
 @export var hover_height: float = 30.0
 @export var bob_amount: float = 2.5
 @export var follow_sharpness: float = 4.0
@@ -50,9 +58,12 @@ var _hop: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"companion")
-	sprite.sprite_frames = SpriteSheetLoader.build_directional(ANIMATIONS_PATH)
+	# She flies: always drawn over every prop, tree, wall and character (her
+	# shadow stays on the ground).
+	sprite.z_index = ABOVE_ALL_Z
+	sprite.sprite_frames = SpriteSheetLoader.build_directional(animations_path)
 	sprite.animation_finished.connect(_on_animation_finished)
-	shadow.texture = ShadowTexture.get_ellipse(Vector2i(16, 5))
+	shadow.texture = ShadowTexture.get_ellipse(shadow_size)
 	glow.texture = _glow_texture()
 	_last_pos = global_position
 	_play("idle")
@@ -99,10 +110,13 @@ func _process(delta: float) -> void:
 func interact(player: Player) -> void:
 	if Dialogue.is_talking() or mode != Mode.FOLLOW:
 		return
+	player.face(global_position - player.global_position)
+	if not speech_enabled:
+		_set_mood("happy")
+		return
 	var lines: Array = book.pick_talk(context())
 	if lines.is_empty():
 		return
-	player.face(global_position - player.global_position)
 	Dialogue.talk(self, lines, SPEAKER_ID)
 
 
@@ -143,7 +157,7 @@ func context() -> Dictionary:
 
 
 func bark(event: StringName) -> bool:
-	if not Settings.ari_chatter or Dialogue.is_talking() or mode != Mode.FOLLOW:
+	if not speech_enabled or not Settings.ari_chatter or Dialogue.is_talking() or mode != Mode.FOLLOW:
 		return false
 	var b: Dictionary = book.pick_bark(String(event), context())
 	if b.is_empty():
@@ -186,15 +200,17 @@ func _set_mood(mood: String) -> void:
 		_:
 			_mood_anim = ""
 	_play(_mood_anim if _mood_anim != "" else "idle", true)
-	var t: Tween = create_tween()
 	if mood == "happy":
+		var t: Tween = create_tween()
 		t.tween_property(self, "_hop", 6.0, 0.1)
 		t.tween_property(self, "_hop", 0.0, 0.18)
 	elif mood == "embarrassed":
+		var t: Tween = create_tween()
 		t.tween_property(sprite, "rotation", 0.12, 0.08)
 		t.tween_property(sprite, "rotation", -0.12, 0.12)
 		t.tween_property(sprite, "rotation", 0.0, 0.08)
 	elif mood == "sad":
+		var t: Tween = create_tween()
 		t.tween_property(self, "_hop", -3.0, 0.25)
 		t.tween_property(self, "_hop", 0.0, 0.4)
 
@@ -242,8 +258,13 @@ func _fly(delta: float) -> void:
 	global_position += to.normalized() * step
 
 
-## Over the shoulder away from Neo's facing, slightly behind him.
+## Over the shoulder away from Neo's facing, slightly behind him (or perched
+## on the table/bed while Neo is seated).
 func _follow_target() -> Vector2:
+	if is_instance_valid(_player) and (_player.state == Player.State.SIT or _player.state == Player.State.SLEEP):
+		var seat: Node = _player.current_seat()
+		if seat != null and is_instance_valid(seat) and seat.has_method(&"ari_perch_position"):
+			return seat.call(&"ari_perch_position")
 	var offset: Vector2
 	match _player.facing:
 		Vector2.UP:
@@ -254,7 +275,24 @@ func _follow_target() -> Vector2:
 			offset = Vector2(24, -10)
 		_:
 			offset = Vector2(-22, -14)
-	return _player.global_position + offset
+	var target: Vector2 = _player.global_position + offset * follow_scale
+	# Her shoulder spot is over furniture or a wall (the bed, a counter): take
+	# the other shoulder so she isn't drawn behind it.
+	if _blocked(target):
+		var other: Vector2 = _player.global_position + Vector2(-offset.x, offset.y) * follow_scale
+		if not _blocked(other):
+			return other
+	return target
+
+
+func _blocked(point: Vector2) -> bool:
+	var q := PhysicsPointQueryParameters2D.new()
+	q.position = point
+	q.collision_mask = 1
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_point(q, 4):
+		if hit.get("collider") is StaticBody2D:
+			return true
+	return false
 
 
 func _update_animation(moved: Vector2, speed: float) -> void:
@@ -311,6 +349,31 @@ func _bind_player() -> void:
 	_player.parried.connect(func(_s: Vector2) -> void:
 		_bark_left = 0.0
 		_try_bark(&"parry", 0.8))
+	_player.sat_down.connect(_on_player_sat)
+	_player.slept.connect(_on_player_slept)
+
+
+func _on_player_sat(seat: Node) -> void:
+	if not speech_enabled or mode != Mode.FOLLOW or Dialogue.is_talking() or seat == null:
+		return
+	var talk_name: String = String(seat.get(&"react_talk_id"))
+	if talk_name == "":
+		return
+	var flag := StringName("dlg_ari_%s" % talk_name)
+	if GameState.has_flag(flag):
+		return
+	var lines: Array = book.get_talk(talk_name)
+	if lines.is_empty():
+		return
+	GameState.set_flag(flag)
+	Dialogue.talk(self, lines, SPEAKER_ID)
+
+
+func _on_player_slept(_seat: Node) -> void:
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if is_inside_tree() and mode == Mode.FOLLOW:
+			_bark_left = 0.0
+			_try_bark(&"slept", 1.0))
 
 
 func _on_scene_ready(_spawn: StringName) -> void:

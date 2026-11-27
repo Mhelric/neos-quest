@@ -1,5 +1,8 @@
 # Phase 2 Assets Manifest
 
+> [!NOTE]
+> **Legacy 64 px demo.** These sheets (such as Ari's 48×48 Whisp pack) were made for the 64 px game and will be redrawn small in the 16 px reboot (`docs/reboot_plan.md`). Keep their designs, moods and names. Their sizes no longer apply.
+
 Exact paths, grid layouts, frame counts, and recommended FPS for Phase 2 production assets currently in the repository.
 
 > **Shared Directional Convention (All 3-Row Character, Companion & Enemy Sheets):**

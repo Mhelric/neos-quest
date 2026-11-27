@@ -1,0 +1,230 @@
+{
+  "_notes": "Dawnhearth 16px Houses & shared bidirectional door (Minish Cap x Moonshire, 45-colour Option A palette). All 3 houses share the exact 20x28 rounded arch doorway and mount arthurs_house_door_16px.png cleanly.",
+  "buildings": {
+    "arthurs_house": {
+      "file": "res://assets/tilesets/buildings_16px/arthurs_house_16px.png",
+      "style": "Option C - Wide Twin-Wing Forge House (Ref 3)",
+      "size": [
+        144,
+        116
+      ],
+      "foot_y": 102,
+      "door_center_x": 44,
+      "door_inner_rect": [
+        34,
+        74,
+        20,
+        28
+      ],
+      "door_sprite_offset": [
+        30,
+        72
+      ],
+      "wall_rects": [
+        [
+          16,
+          62,
+          113,
+          40
+        ]
+      ],
+      "roof_rect": [
+        6,
+        5,
+        132,
+        60
+      ],
+      "doorstep_rect": [
+        31,
+        103,
+        28,
+        8
+      ]
+    },
+    "cottage_steep_gable": {
+      "file": "res://assets/tilesets/buildings_16px/cottage_steep_gable_16px.png",
+      "style": "Option A - Cozy Steep-Roof Gable Cottage w/ Loft (Ref 1)",
+      "size": [
+        112,
+        124
+      ],
+      "foot_y": 102,
+      "door_center_x": 56,
+      "door_inner_rect": [
+        46,
+        73,
+        20,
+        28
+      ],
+      "door_sprite_offset": [
+        42,
+        71
+      ],
+      "wall_rects": [
+        [
+          16,
+          66,
+          80,
+          36
+        ]
+      ],
+      "roof_rect": [
+        8,
+        6,
+        96,
+        64
+      ],
+      "doorstep_rect": [
+        16,
+        102,
+        80,
+        18
+      ]
+    },
+    "cottage_tall_peak": {
+      "file": "res://assets/tilesets/buildings_16px/cottage_tall_peak_16px.png",
+      "style": "Option B - Tall Timber Peak Cottage w/ Hatch (Ref 2)",
+      "size": [
+        112,
+        132
+      ],
+      "foot_y": 110,
+      "door_center_x": 56,
+      "door_inner_rect": [
+        46,
+        82,
+        20,
+        28
+      ],
+      "door_sprite_offset": [
+        42,
+        80
+      ],
+      "wall_rects": [
+        [
+          16,
+          72,
+          80,
+          38
+        ]
+      ],
+      "roof_rect": [
+        7,
+        6,
+        98,
+        72
+      ],
+      "doorstep_rect": [
+        24,
+        111,
+        66,
+        14
+      ]
+    },
+    "village_general_store": {
+      "file": "res://assets/tilesets/buildings_16px/village_general_store_16px.png",
+      "style": "Dawnhearth General Store (Twin-Wing Bell-Cast Roof + Striped Awning + Embedded Chimney)",
+      "size": [
+        144,
+        124
+      ],
+      "foot_y": 110,
+      "door_center_x": 44,
+      "door_inner_rect": [
+        34,
+        82,
+        20,
+        28
+      ],
+      "door_sprite_offset": [
+        30,
+        80
+      ],
+      "wall_rects": [
+        [
+          16,
+          70,
+          113,
+          40
+        ]
+      ],
+      "roof_rect": [
+        6,
+        11,
+        132,
+        60
+      ],
+      "doorstep_rect": [
+        31,
+        111,
+        28,
+        8
+      ]
+    },
+    "village_inn": {
+      "file": "res://assets/tilesets/buildings_16px/village_inn_16px.png",
+      "style": "The Rising Dawn Inn (Two-Story Steep Gable + Twin Hip Roof + Embedded Chimney)",
+      "size": [
+        160,
+        138
+      ],
+      "foot_y": 122,
+      "door_center_x": 80,
+      "door_inner_rect": [
+        70,
+        94,
+        20,
+        28
+      ],
+      "door_sprite_offset": [
+        66,
+        92
+      ],
+      "wall_rects": [
+        [
+          16,
+          62,
+          128,
+          60
+        ]
+      ],
+      "roof_rect": [
+        6,
+        7,
+        148,
+        57
+      ],
+      "doorstep_rect": [
+        58,
+        123,
+        47,
+        9
+      ]
+    }
+  },
+  "shared_door": {
+    "file": "res://assets/tilesets/buildings_16px/arthurs_house_door_16px.png",
+    "size": [
+      140,
+      72
+    ],
+    "cell": [
+      28,
+      36
+    ],
+    "rows": {
+      "open_inward": {
+        "row": 0,
+        "frames": 5,
+        "fps": 12,
+        "notes": "Play 0->4 to open inward; play 4->0 to close"
+      },
+      "open_outward": {
+        "row": 1,
+        "frames": 5,
+        "fps": 12,
+        "notes": "Play 0->4 to open outward (onwards); play 4->0 to close"
+      }
+    }
+  }
+}

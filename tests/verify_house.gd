@@ -139,16 +139,15 @@ func run() -> void:
 	# Leave through the door.
 	p.global_position = Vector2(192, 236)
 	ev(&"move_down", true)
-	var ok: bool = await wait_scene("DevSandbox", 240)
+	var ok: bool = await wait_scene("BlacksmithYard", 240)
 	ev(&"move_down", false)
-	check(ok, "door leads to the yard (sandbox)")
+	check(ok, "door leads to the Blacksmith Yard")
 	await frames(5)
 	p = player()
 	print("arrive ", arrive_pos, " now ", p.global_position)
-	check(arrive_pos.distance_to(Vector2(352, 84)) < 1.0, "placed on from_house")
+	check(arrive_pos.distance_to(Vector2(232, 240)) < 1.0, "placed on from_house")
 	check(p.facing == Vector2.DOWN, "faces down after leaving")
 	check(gs.has_sword and gs.has_shield, "equipment kept in yard")
-	current_scene.get_node("DebugLayer").visible = false
 	await frames(20)
 	await shot("yard_arrive")
 
@@ -156,7 +155,7 @@ func run() -> void:
 	ev(&"move_up", true)
 	ok = await wait_scene("ArthursHouse", 240)
 	ev(&"move_up", false)
-	check(ok, "yard doormat leads back into the house")
+	check(ok, "cottage door leads back into the house")
 	await frames(5)
 	p = player()
 	print("arrive ", arrive_pos, " now ", p.global_position)

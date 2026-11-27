@@ -1,0 +1,67 @@
+{
+  "entity": "arthur",
+  "style": "option_b_tall_broad_father_figure",
+  "sprite_size": [
+    19,
+    28
+  ],
+  "cell_size": [
+    32,
+    32
+  ],
+  "ground_y": 29,
+  "palette": "assets/palette/neos_quest_16px.hex",
+  "row_order": [
+    "down",
+    "up",
+    "right"
+  ],
+  "left_flip_h": true,
+  "model_sheet": "assets/style_guide/arthur_model_32x32.png",
+  "animations": {
+    "idle": {
+      "file": "assets/r0_placeholder/arthur_idle_32x32.png",
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "sheet_size": [
+        128,
+        96
+      ]
+    },
+    "walk": {
+      "file": "assets/r0_placeholder/arthur_walk_32x32.png",
+      "frames": 4,
+      "fps": 7,
+      "loop": true,
+      "sheet_size": [
+        128,
+        96
+      ]
+    },
+    "forge_hammer": {
+      "file": "assets/r0_placeholder/arthur_forge_hammer_32x32.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true,
+      "strike_frame": 3,
+      "sheet_size": [
+        192,
+        96
+      ]
+    }
+  },
+  "props": {
+    "forging_hammer": {
+      "file": "assets/r0_placeholder/hammer_arthur_r0.png",
+      "size": [
+        11,
+        17
+      ],
+      "grip_pivot": [
+        5.5,
+        13.5
+      ]
+    }
+  }
+}

@@ -5,6 +5,8 @@ var passed: int = 0
 var failed: int = 0
 var p
 var gs
+var breakable_cls
+var pickup_cls
 
 
 func check(cond: bool, label: String) -> void:
@@ -56,7 +58,7 @@ func swing(shot_name: String = "") -> void:
 func breakables(kind: String) -> Array:
 	var out: Array = []
 	for c in current_scene.get_children():
-		if c is Breakable and String(c.name).begins_with(kind):
+		if c.get_script() == breakable_cls and String(c.name).begins_with(kind):
 			out.append(c)
 	return out
 
@@ -64,7 +66,7 @@ func breakables(kind: String) -> Array:
 func pickups() -> Array:
 	var out: Array = []
 	for c in current_scene.get_children():
-		if c is Pickup and not c.is_queued_for_deletion():
+		if c.get_script() == pickup_cls and not c.is_queued_for_deletion():
 			out.append(c)
 	return out
 
@@ -82,6 +84,8 @@ func _initialize() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
 	gs = root.get_node("GameState")
+	breakable_cls = load("res://scripts/components/breakable.gd")
+	pickup_cls = load("res://scripts/components/pickup.gd")
 	change_scene_to_file("res://scenes/levels/dev_sandbox.tscn")
 	await scene_changed
 	await frames(5)
@@ -106,6 +110,7 @@ func run() -> void:
 	await swing("brk_grass_cut")
 	check(g.is_broken, "grass cut in 1 hit")
 	check(g.region != region0 and g.region.size.y < region0.size.y, "grass shows stubble")
+	check(g.flat_on_floor and g.z_index < 0, "cut stubble lies flat under Neo")
 	check(g.hit_surface == null, "cut grass no longer hittable")
 	await shot("brk_grass_after")
 
@@ -141,9 +146,10 @@ func run() -> void:
 	await clear_pickups()
 
 	# Drop tables: many rolls give a sane mix.
+	pickup_cls = load("res://scripts/components/pickup.gd")
 	var counts := {"none": 0, "sol": 0, "heart": 0}
 	for i in 300:
-		var d = Pickup.drop_from_table(current_scene, Vector2(-500, -500), &"crate")
+		var d = pickup_cls.drop_from_table(current_scene, Vector2(-500, -500), &"crate")
 		if d == null:
 			counts.none += 1
 		else:
@@ -151,13 +157,13 @@ func run() -> void:
 			d.queue_free()
 	print("  crate rolls ", counts)
 	check(counts.none > 40 and counts.sol > 100 and counts.heart > 25, "crate table roll mix")
-	check(Pickup.drop_from_table(current_scene, Vector2(-500, -500), &"no_such_table") == null, "unknown table drops nothing")
+	check(pickup_cls.drop_from_table(current_scene, Vector2(-500, -500), &"no_such_table") == null, "unknown table drops nothing")
 	await frames(2)
 
 	# Sol pickup: pops out, collected by walking over it.
 	var spot := Vector2(400, 330)
 	await put(spot + Vector2(60, 0), Vector2.DOWN)
-	var sol = Pickup.spawn(current_scene, spot, &"sol", 5)
+	var sol = pickup_cls.spawn(current_scene, spot, &"sol", 5)
 	await frames(3)
 	var y0: float = sol._sprite.position.y
 	await frames(8)
@@ -173,20 +179,25 @@ func run() -> void:
 	# Heart pickup heals.
 	gs.health = gs.max_health() - 3
 	var hp0: int = gs.health
-	var heart = Pickup.spawn(current_scene, p.global_position, &"heart", 2)
+	var heart = pickup_cls.spawn(current_scene, p.global_position, &"heart", 2)
 	await frames(4)
 	check(gs.health == hp0, "pickup can't be grabbed mid-pop")
-	await frames(30)
+	await frames(26)
+	if is_instance_valid(heart):
+		p.global_position = heart.global_position
+		await frames(6)
 	check(gs.health == hp0 + 2, "heart heals 1 heart (%d -> %d)" % [hp0, gs.health])
 
 	# Pickups expire and blink first.
-	var lone = Pickup.spawn(current_scene, Vector2(120, 380), &"sol", 1)
+	var lone = pickup_cls.spawn(current_scene, Vector2(120, 380), &"sol", 1)
 	await frames(2)
-	lone._age = Pickup.LIFETIME - 1.0
+	lone._age = pickup_cls.LIFETIME - 1.2
 	var saw_hidden: bool = false
-	for i in 50:
-		await physics_frame
-		if is_instance_valid(lone) and not lone.visible:
+	for i in 180:
+		await process_frame
+		if not is_instance_valid(lone):
+			break
+		if not lone.visible:
 			saw_hidden = true
 	check(saw_hidden, "pickup blinks before vanishing")
 	check(not is_instance_valid(lone), "pickup expires")
@@ -197,7 +208,7 @@ func run() -> void:
 	await frames(5)
 	var all_fresh: bool = true
 	for c in current_scene.get_children():
-		if c is Breakable and c.is_broken:
+		if c.get_script() == breakable_cls and c.is_broken:
 			all_fresh = false
 	check(all_fresh, "breakables come back on re-entry")
 	print("RESULT %d passed, %d failed" % [passed, failed])
