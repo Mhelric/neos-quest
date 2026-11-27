@@ -58,6 +58,7 @@ func run() -> void:
 	p.global_position = before_stool
 	p.face(Vector2.RIGHT)
 	await frames(4)
+	await frames(30)
 	check(stool_seat.is_prompt_visible() and stool_seat.get_prompt_text() == "[E] Sit", "stool shows [E] Sit prompt nearby")
 	ev(&"interact", true)
 	await frames(3)

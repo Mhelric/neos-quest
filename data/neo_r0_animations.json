@@ -90,6 +90,23 @@
       ],
       "fps": 2,
       "loop": true
+    },
+    {
+      "name": "sitin",
+      "sheet": "res://assets/r0_placeholder/neo_sit_transition_32x32.png",
+      "cols": 3,
+      "fps": 14,
+      "loop": false
+    },
+    {
+      "name": "sleepin",
+      "sheet": "res://assets/r0_placeholder/neo_sleep_transition_32x32.png",
+      "cols": 3,
+      "directions": [
+        "down"
+      ],
+      "fps": 10,
+      "loop": false
     }
   ]
 }

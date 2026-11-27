@@ -27,6 +27,12 @@ var _to: Vector2
 var _done: bool = false
 var _sprite: Node2D
 var _shadow: Sprite2D
+## 16 px view: small 10 px icons, and they drift to Neo when he's near.
+var _pixel: bool = false
+var _magnet_speed: float = 0.0
+
+## How close Neo has to be before a pickup starts flying to him (16 px view).
+const MAGNET_RANGE: float = 30.0
 
 
 static func spawn(parent: Node, global_pos: Vector2, pickup_kind: StringName, amount: int = 1) -> Pickup:
@@ -62,17 +68,22 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2  # Neo's body
 	monitorable = false
+	_pixel = PixelUi.is_pixel_view(self)
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = 7.0
+	circle.radius = 10.0 if _pixel else 7.0
 	shape.shape = circle
 	shape.position = Vector2(0, -4)
 	add_child(shape)
 
 	_shadow = Sprite2D.new()
-	_shadow.texture = ShadowTexture.get_ellipse(Vector2i(10, 4))
+	_shadow.texture = ShadowTexture.get_ellipse(Vector2i(7, 3) if _pixel else Vector2i(10, 4))
 	add_child(_shadow)
-	if kind == &"heart":
+	if _pixel:
+		var icon := Sprite2D.new()
+		icon.texture = PixelUi.icon(PixelUi.Icon.HEART_FULL if kind == &"heart" else PixelUi.Icon.SOL)
+		_sprite = icon
+	elif kind == &"heart":
 		var s := Sprite2D.new()
 		s.texture = UiStyle.cell(HEART_SHEET, 0, Vector2i(16, 16))
 		_sprite = s
@@ -103,7 +114,12 @@ func _process(delta: float) -> void:
 		height = 14.0 * sin(t * PI) if t < 0.75 else 3.0 * sin((t - 0.75) / 0.25 * PI)
 	else:
 		height = 2.0 + sin(_age * 4.0) * 1.0
-	_sprite.position = Vector2(0, -6.0 - height).round()
+		if _pixel:
+			_pull_to_player(delta)
+			if kind != &"heart":
+				# a little spin: the gem narrows and widens
+				_sprite.scale.x = maxf(0.35, absf(cos(_age * 4.5)))
+	_sprite.position = Vector2(0, (-4.0 if _pixel else -6.0) - height).round()
 	_shadow.scale = Vector2.ONE * (1.0 - clampf(height / 30.0, 0.0, 0.4))
 	if _age > LIFETIME - BLINK_TIME:
 		visible = fmod(_age, 0.2) < 0.12
@@ -112,6 +128,19 @@ func _process(delta: float) -> void:
 	elif _age >= POP_TIME * 0.6:
 		for body: Node2D in get_overlapping_bodies():
 			_on_body_entered(body)
+
+
+## Once Neo is close, the pickup flies to him, faster and faster.
+func _pull_to_player(delta: float) -> void:
+	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+	if player == null:
+		return
+	var to: Vector2 = player.global_position + Vector2(0, -2) - global_position
+	if _magnet_speed <= 0.0 and to.length() > MAGNET_RANGE:
+		return
+	_magnet_speed = minf(_magnet_speed + 520.0 * delta, 260.0)
+	global_position += to.limit_length(_magnet_speed * delta)
+	_age = minf(_age, LIFETIME - BLINK_TIME - 0.1)
 
 
 func _on_body_entered(body: Node2D) -> void:

@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/peapod.gd" id="1_peapod"]
+[ext_resource type="Texture2D" path="res://assets/r0_placeholder/peapod_pea_small_16x16.png" id="2_peas"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_feet"]
+size = Vector2(12, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(16, 18)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(12, 10)
+
+[node name="Peapod" type="CharacterBody2D" groups=["enemy"]]
+collision_layer = 16
+collision_mask = 19
+motion_mode = 1
+script = ExtResource("1_peapod")
+animations_path = "res://data/peapod_r0_classic_animations.json"
+shadow_size = Vector2i(16, 5)
+pea_sheet = ExtResource("2_peas")
+hurt_knockback = 95.0
+scuttle_speed = 36.0
+wander_speed = 16.0
+aggro_range = 110.0
+leash_range = 170.0
+preferred_min = 44.0
+preferred_max = 76.0
+home_radius = 52.0
+pea_speed = 72.0
+align_tolerance = 3.0
+
+[node name="ShadowSprite" type="Sprite2D" parent="."]
+z_index = -1
+
+[node name="BodySprite" type="AnimatedSprite2D" parent="."]
+centered = false
+offset = Vector2(-16, -29)
+
+[node name="FeetCollision" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_feet")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 4
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -7)
+shape = SubResource("RectangleShape2D_contact")

@@ -82,6 +82,17 @@ func wait_scene(scene_name: String, max_frames: int) -> bool:
 	return false
 
 
+## Ari now travels with Neo (demo), so she comments the first time he sits;
+## click through her lines.
+func end_talk() -> void:
+	var dlg: Node = root.get_node("Dialogue")
+	for i in 12:
+		if not dlg.call(&"is_talking"):
+			return
+		await tap(&"interact")
+		await frames(8)
+
+
 func walk(action: StringName, n: int) -> void:
 	ev(action, true)
 	await frames(n)
@@ -174,7 +185,7 @@ func run() -> void:
 	var side_door: Node = current_scene.get_node_or_null("DividerDoor")
 	check(side_door != null and not side_door.get("is_open"), "divider doorway has a closed side door")
 	await put(Vector2(140, 114), Vector2.RIGHT)
-	check(side_door != null and side_door.get("is_open") and side_door.get("_row") == &"east",
+	check(side_door != null and side_door.get("is_open") and side_door.get("_row") == 0,
 			"the side door swings east, away from Neo")
 	await frames(20)
 	await shot("side_door_open")
@@ -184,12 +195,12 @@ func run() -> void:
 	check(current_scene.name == "ArthursHouse16", "still inside")
 	await put(Vector2(260, 60), Vector2.DOWN)
 	await frames(20)
-	check(side_door != null and not side_door.get("is_open") and side_door.get_node("Sprite").frame == 0,
+	check(side_door != null and not side_door.get("is_open") and is_zero_approx(float(side_door.get("_frame"))),
 			"the side door closes behind Neo")
 	await put(Vector2(120, 112), Vector2.RIGHT)
 	await shot("side_door_closed")
 	await put(Vector2(200, 114), Vector2.LEFT)
-	check(side_door != null and side_door.get("is_open") and side_door.get("_row") == &"west",
+	check(side_door != null and side_door.get("is_open") and side_door.get("_row") == 1,
 			"from the workshop it swings west")
 	await put(Vector2(260, 60), Vector2.DOWN)
 
@@ -246,8 +257,10 @@ func run() -> void:
 		await tap(&"interact")
 		check(p.state == p.State.SIT and p.facing == side[2], "E sits Neo on %s, facing the table" % side[0])
 		await frames(10)
+		await end_talk()
 		await shot("sit_" + String(side[0]).to_lower())
 		await walk(&"move_down", 10)
+		await frames(20)  # the hop off the seat takes a few frames
 		check(p.state != p.State.SIT, "moving stands Neo up from %s" % side[0])
 
 	# --- Stool in Arthur's work area, facing him at the anvil ---
@@ -257,8 +270,10 @@ func run() -> void:
 	await tap(&"interact")
 	check(p.state == p.State.SIT and p.facing == Vector2.RIGHT, "E sits Neo on the work stool, facing the forge corner")
 	await frames(10)
+	await end_talk()
 	await shot("sit_stool")
 	await walk(&"move_down", 10)
+	await frames(20)
 	check(p.state != p.State.SIT, "moving stands Neo up from the stool")
 
 	# --- Bed: sit, hold E to sleep ---
@@ -268,6 +283,7 @@ func run() -> void:
 	bed.interact(p)
 	await frames(10)
 	check(p.state == p.State.SIT, "Neo sits on the bed")
+	await end_talk()
 	await shot("bed_sit")
 	ev(&"interact", true)
 	var slept: bool = false
@@ -279,7 +295,7 @@ func run() -> void:
 	ev(&"interact", false)
 	check(slept, "holding E on the bed sleeps")
 	await shot("sleep")
-	for i in 150:
+	for i in 400:
 		await physics_frame
 		if p.state == p.State.IDLE and p.input_enabled:
 			break
@@ -299,12 +315,12 @@ func run() -> void:
 	await put(Vector2(80, 178), Vector2.DOWN)
 	arrive_pos = Vector2.INF
 	ev(&"move_down", true)
-	ok = await wait_scene("VibeTest", 300)
+	ok = await wait_scene("DawnhearthField", 300)
 	ev(&"move_down", false)
-	check(ok, "front door leads back to the meadow")
+	check(ok, "front door leads out to the Dawnhearth field")
 	await frames(6)
 	p = player()
-	check(arrive_pos.distance_to(Vector2(176, 128)) < 1.0, "arrives on from_house (%s)" % arrive_pos)
+	check(arrive_pos.distance_to(Vector2(162, 194)) < 1.0, "arrives on from_house (%s)" % arrive_pos)
 	check(p.facing == Vector2.DOWN, "faces away from the door")
 	check(gs.has_sword and gs.has_shield, "equipment kept outside")
 	await frames(20)

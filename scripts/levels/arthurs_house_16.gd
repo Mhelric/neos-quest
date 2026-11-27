@@ -131,6 +131,8 @@ func _ready() -> void:
 	_build_side_door()
 	_build_breakables()
 	_setup_seats()
+	# Demo: Ari is with Neo from the moment he wakes up.
+	GameState.set_flag(&"ari_joined")
 	super._ready()
 
 
@@ -393,7 +395,7 @@ func _setup_seats() -> void:
 	if bed != null:
 		var b: Seat = Seat.make(bed, "BedSeat", Vector2.ZERO, Seat.Kind.BED,
 			Vector2(0, -14), Vector2.DOWN, Vector2(34, 42), Vector2(0, -16),
-			"house_sit_bed", Vector2(16, -20))
+			"house_sit_bed", Vector2(24, 6))
 		b.prompt_rise = 34.0
 
 

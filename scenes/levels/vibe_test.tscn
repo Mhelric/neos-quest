@@ -11,6 +11,7 @@ room_rect = Rect2(0, 0, 512, 352)
 area_id = &"vibe_test"
 ari_scene = "res://scenes/companions/ari_r0.tscn"
 pixel_view = true
+area_name = "Vibe Test"
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -10

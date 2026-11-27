@@ -97,6 +97,13 @@ var state: State = State.IDLE
 ## Always one of the four cardinal directions.
 var facing: Vector2 = Vector2.DOWN
 var input_enabled: bool = true
+## The StairSlope Neo is standing on (it sets this), or null.
+var stairs: StairSlope = null
+## The land level Neo is on (`Level.terrain_height()`: 0 ground, 1 plateau
+## top). It keeps its last value on stairs, cliff faces and slopes, so
+## enemies only fight Neo on their own level (`Level.height_of()`).
+var ground_height: int = 0
+var _ledge_tween: Tween
 ## True while Neo is running (moving with the run toggle on / key held).
 var is_running: bool = false
 ## How close a companion must be to talk to it with `interact`.
@@ -127,6 +134,11 @@ var _pre_sit_pos: Vector2 = Vector2.ZERO
 var _sleep_hold: float = 0.0
 var _sleep_hold_armed: bool = false
 var _base_sprite_offset: Vector2 = Vector2.ZERO
+## Hopping off a seat (reverse sit-in) is playing; input waits for it.
+var _leaving_seat: bool = false
+## Waking up on a bed (reverse sleep-in) is playing.
+var _waking: bool = false
+var _hop_tween: Tween
 
 ## Hold `interact` this long while seated on a bed to fall asleep.
 const SLEEP_HOLD_TIME: float = 0.6
@@ -149,6 +161,9 @@ const SLEEP_HOLD_TIME: float = 0.6
 
 func _ready() -> void:
 	add_to_group(&"player")
+	# StairSide walls (layer 10) stop Neo climbing onto stairs from the side;
+	# a StairSlope switches them off while he's on it.
+	collision_mask |= StairSlope.STAIR_SIDE
 	_anchors = SpriteSheetLoader.load_json(anchors_path)
 	_cell_size = _vec2(_anchors.get("cell_size", [64, 64]))
 	_pivot_foot = _vec2(_anchors.get("pivot_foot", [32, 61]))
@@ -182,6 +197,10 @@ func _physics_process(delta: float) -> void:
 	_roll_cooldown_left = maxf(_roll_cooldown_left - delta, 0.0)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_update_run(delta)
+	if _ledge_tween != null and _ledge_tween.is_running():
+		velocity = Vector2.ZERO
+		_update_blink()
+		return
 
 	match state:
 		State.IDLE, State.MOVE:
@@ -204,7 +223,16 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 
 	if state != State.SIT and state != State.SLEEP:
+		var raw: Vector2 = velocity
+		var on_stairs: bool = stairs != null and is_instance_valid(stairs)
+		if on_stairs:
+			velocity = stairs.guide(self, velocity, _input_dir)
 		move_and_slide()
+		# On the steps, keep his own (unslanted) velocity for next frame's
+		# acceleration, so the slant never builds up into drift.
+		if on_stairs and stairs != null:
+			velocity = raw
+		_update_ground_height()
 	_update_blink()
 
 
@@ -271,20 +299,25 @@ func sit_on(seat: Node) -> void:
 	velocity = Vector2.ZERO
 	if feet_collision != null:
 		feet_collision.set_deferred(&"disabled", true)
-	if seat.has_method(&"sit_position"):
-		global_position = seat.call(&"sit_position")
+	_leaving_seat = false
+	var target: Vector2 = seat.call(&"sit_position") if seat.has_method(&"sit_position") else global_position
 	var sf: Variant = seat.get(&"sit_facing")
 	if sf is Vector2 and (sf as Vector2) != Vector2.ZERO:
 		face(sf as Vector2)
 	if seat.has_method(&"set_occupant"):
 		seat.call(&"set_occupant", self)
 	_change_state(State.SIT)
+	_hop(global_position, target, false)
 	sat_down.emit(seat)
 
 
 func stand_up() -> void:
 	if state != State.SIT and state != State.SLEEP:
 		return
+	_leaving_seat = false
+	if _hop_tween != null:
+		_hop_tween.kill()
+	body_sprite.speed_scale = 1.0
 	var prev_seat: Node = _seat
 	_seat = null
 	_sleep_hold = 0.0
@@ -295,6 +328,74 @@ func stand_up() -> void:
 		prev_seat.call(&"set_occupant", null)
 	_change_state(State.IDLE)
 	stood_up.emit(prev_seat)
+
+
+## Sit-in hop: plays the sit transition (reversed when leaving) while Neo
+## moves between the floor and the seat on a small parabola.
+func _hop(from: Vector2, to: Vector2, leaving: bool) -> void:
+	var anim := StringName("sitin_%s" % _dir_name())
+	var frames: SpriteFrames = body_sprite.sprite_frames
+	if frames == null or not frames.has_animation(anim):
+		global_position = to
+		if leaving:
+			stand_up()
+		return
+	var time: float = frames.get_frame_count(anim) / frames.get_animation_speed(anim) * (0.85 if leaving else 1.0)
+	body_sprite.flip_h = facing.x < 0.0
+	if leaving:
+		body_sprite.play_backwards(anim)
+		body_sprite.speed_scale = 1.15
+	else:
+		body_sprite.play(anim)
+	global_position = from
+	if _hop_tween != null:
+		_hop_tween.kill()
+	_hop_tween = create_tween()
+	_hop_tween.tween_method(func(t: float) -> void:
+		global_position = from.lerp(to, t)
+		body_sprite.offset.y = _base_sprite_offset.y - roundf(sin(t * PI) * 4.0), 0.0, 1.0, time)
+	_hop_tween.tween_callback(func() -> void:
+		body_sprite.offset.y = _base_sprite_offset.y
+		if leaving:
+			stand_up())
+
+
+## Jumps off the side of a stairway to `to` on a small arc (StairSlope calls
+## this when Neo pushes straight up or down on the steps).
+func ledge_hop(to: Vector2, land_height: int = -1) -> void:
+	if _ledge_tween != null and _ledge_tween.is_running():
+		return
+	if land_height >= 0:
+		ground_height = land_height
+	var from: Vector2 = global_position
+	var dist: float = from.distance_to(to)
+	var arc: float = 5.0 + dist * 0.25
+	var time: float = clampf(dist / 150.0, 0.16, 0.36)
+	stairs = null
+	velocity = Vector2.ZERO
+	if to.y != from.y:
+		face(Vector2(0, signf(to.y - from.y)))
+	if feet_collision != null:
+		feet_collision.set_deferred(&"disabled", true)
+	_ledge_tween = create_tween()
+	_ledge_tween.tween_method(func(t: float) -> void:
+		global_position = from.lerp(to, t)
+		body_sprite.offset.y = _base_sprite_offset.y - roundf(sin(t * PI) * arc), 0.0, 1.0, time)
+	_ledge_tween.tween_callback(func() -> void:
+		body_sprite.offset.y = _base_sprite_offset.y
+		if feet_collision != null:
+			feet_collision.set_deferred(&"disabled", false)
+		Fx.burst(get_parent(), global_position + Vector2(0, -1), {
+			"colors": [Color("#cfa46b"), Color("#ebd4a0")], "amount": 5, "speed": Vector2(10, 25),
+			"lifetime": 0.3, "size": Vector2(1, 2)}))
+
+
+## Hops back down off the seat (movement or a button while seated).
+func _hop_off() -> void:
+	if _leaving_seat:
+		return
+	_leaving_seat = true
+	_hop(global_position, _pre_sit_pos, true)
 
 
 func current_seat() -> Node:
@@ -357,7 +458,9 @@ func _enter_state(s: State) -> void:
 			velocity = Vector2.ZERO
 			var has_sit: bool = body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sit_down")
 			body_sprite.offset = _base_sprite_offset + (Vector2.ZERO if has_sit else Vector2(0, 4.0))
-			z_index = 1
+			# Seats seen from behind (back-view benches) draw over Neo.
+			var seat_z: Variant = _seat.get(&"occupant_z") if _seat != null and is_instance_valid(_seat) else null
+			z_index = int(seat_z) if seat_z != null else 1
 		State.SLEEP:
 			velocity = Vector2.ZERO
 			var has_sleep: bool = body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sleep_down")
@@ -486,8 +589,10 @@ func _physics_sit(delta: float) -> void:
 	if _dialogue_blocks():
 		_sleep_hold = 0.0
 		return
+	if _leaving_seat:
+		return
 	if _input_dir != Vector2.ZERO or _just_pressed(&"roll") or _just_pressed(&"attack"):
-		stand_up()
+		_hop_off()
 		return
 	var is_bed: bool = _seat != null and is_instance_valid(_seat) and int(_seat.get(&"kind")) == Seat.Kind.BED
 	if not is_bed:
@@ -508,11 +613,28 @@ func _start_sleep() -> void:
 	var bed: Node = _seat
 	_sleep_hold = 0.0
 	input_enabled = false
+	_waking = false
 	_change_state(State.SLEEP)
-	_do_sleep(bed)
+	var lie: float = _play_once(&"sleepin_down", false)
+	_do_sleep(bed, lie)
 
 
-func _do_sleep(bed: Node) -> void:
+## Plays a one-shot animation (backwards if asked) and returns its length.
+func _play_once(anim: StringName, backwards: bool) -> float:
+	var frames: SpriteFrames = body_sprite.sprite_frames
+	if frames == null or not frames.has_animation(anim):
+		return 0.0
+	body_sprite.flip_h = false
+	if backwards:
+		body_sprite.play_backwards(anim)
+	else:
+		body_sprite.play(anim)
+	return frames.get_frame_count(anim) / frames.get_animation_speed(anim)
+
+
+func _do_sleep(bed: Node, lie_time: float = 0.0) -> void:
+	# Lie down (sleep-in), doze a moment, then fade.
+	await get_tree().create_timer(lie_time + 0.45).timeout
 	await SceneTransition.fade_out()
 	GameState.heal_full()
 	# Hook for future save & morning day/night clock advancement.
@@ -521,10 +643,19 @@ func _do_sleep(bed: Node) -> void:
 		bed.emit_signal(&"slept", self)
 	await get_tree().create_timer(0.18).timeout
 	await SceneTransition.fade_in()
-	await get_tree().create_timer(0.12).timeout
+	await get_tree().create_timer(0.5).timeout
+	if state != State.SLEEP:
+		input_enabled = true
+		return
+	# Wake: sit back up (reverse sleep-in), then hop off the bed.
+	_waking = true
+	var wake: float = _play_once(&"sleepin_down", true)
+	await get_tree().create_timer(wake + 0.1).timeout
+	_waking = false
 	input_enabled = true
 	if state == State.SLEEP:
-		stand_up()
+		_change_state(State.SIT)
+		_hop_off()
 
 
 func _try_start_action() -> bool:
@@ -548,6 +679,13 @@ func _try_start_action() -> bool:
 
 
 func _on_body_animation_finished() -> void:
+	var anim: String = String(body_sprite.animation)
+	if state == State.SIT and anim.begins_with("sitin") and not _leaving_seat:
+		_play_state_animation(true)
+		return
+	if state == State.SLEEP and anim.begins_with("sleepin") and body_sprite.speed_scale > 0.0 and not _waking:
+		_play_state_animation(true)
+		return
 	match state:
 		State.ROLL:
 			if _input_dir != Vector2.ZERO:
@@ -655,6 +793,8 @@ func _process_weapon_hits() -> void:
 		var target: Node = _hit_target(candidate, &"take_hit")
 		if target == null or target == self or target in _hit_this_swing:
 			continue
+		if _behind_fence(target) or not _on_my_level(target):
+			continue
 		_hit_this_swing.append(target)
 		target.call(&"take_hit", damage, global_position)
 		attack_landed.emit(target)
@@ -663,6 +803,51 @@ func _process_weapon_hits() -> void:
 			_recoil_from = body_sprite.frame
 			_change_state(State.RECOIL)
 			return
+
+
+func _update_ground_height() -> void:
+	var lv: Level = get_tree().current_scene as Level
+	if lv == null:
+		return
+	var h: int = lv.terrain_height(global_position)
+	if h >= 0:
+		ground_height = h
+
+
+## Enemies on another land level (a Peapod up on a plateau while Neo stands
+## at the foot of its cliff) are out of the sword's reach.
+func _on_my_level(target: Node) -> bool:
+	var lv: Level = get_tree().current_scene as Level
+	var own: Node = target.get_parent() if target is HitSurface else target
+	if lv == null or not (own is Node2D) or not own.is_in_group(&"enemy"):
+		return true
+	return lv.height_of(own as Node2D) == ground_height
+
+
+## True when a fence stands between Neo and the target: the blade stops at
+## the fence (which takes the hit itself) instead of reaching through it.
+func _behind_fence(target: Node) -> bool:
+	if not (target is Node2D):
+		return false
+	var own: Node = target.get_parent() if target is HitSurface else target
+	if own != null and own.is_in_group(&"fence"):
+		return false
+	var to: Vector2 = (target as Node2D).global_position
+	if target is HitSurface:
+		to = (target as HitSurface).impact_point(global_position)
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var exclude: Array[RID] = [get_rid()]
+	var from: Vector2 = global_position + Vector2(0, -3)
+	for i: int in 6:
+		var q := PhysicsRayQueryParameters2D.create(from, to, 1, exclude)
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty():
+			return false
+		var col: Object = hit.get("collider")
+		if col is Node and (col as Node).is_in_group(&"fence") and col != own:
+			return true
+		exclude.append(hit.get("rid"))
+	return false
 
 
 func _try_interact() -> bool:

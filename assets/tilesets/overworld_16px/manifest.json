@@ -230,5 +230,24 @@
       "fps": 8,
       "loop": false
     }
+  },
+  "cliff_stairs": {
+    "file": "res://assets/tilesets/overworld_16px/cliff_stairs_16px.png",
+    "source": "Antigravity v4 draft (art_raw/scripts/build_r1_cliff_stairs.py), exported for the Dawnhearth field",
+    "tile_size": [
+      16,
+      16
+    ],
+    "grid": [
+      13,
+      5
+    ],
+    "cliff": "cols 0-2: rows 0-2 plateau top 3x3 (NW..SE), rows 3-4 cliff face (W, M, E)",
+    "front_steps": "cols 3-6 = L, M, R, Single; row 0 sits on the plateau's last top row, rows 1-2 replace the 2 face rows. 1-wide = S; 2-wide = L R; 3-wide = L M R",
+    "midedge_east_2x2": "cols 3-4, rows 3-4: on the plateau's east column + 1 outside, any 2 top rows",
+    "midedge_west_2x2": "cols 5-6, rows 3-4: 1 outside + the plateau's west column",
+    "east_slope_3x4": "cols 7-9, rows 0-3: plateau's east column + 2 outside, last 2 top rows + 2 face rows",
+    "west_slope_3x4": "cols 10-12, rows 0-3: 2 outside + the plateau's west column, last 2 top rows + 2 face rows",
+    "used_by": "scripts/levels/dawnhearth_field.gd"
   }
 }

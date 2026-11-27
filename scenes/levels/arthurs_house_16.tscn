@@ -19,6 +19,7 @@ default_facing = Vector2(1, 0)
 area_id = &"arthurs_house"
 ari_scene = "res://scenes/companions/ari_r0.tscn"
 pixel_view = true
+area_name = "Arthur's House"
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
 color = Color(0.8, 0.76, 0.84, 1)
@@ -68,7 +69,7 @@ position = Vector2(80, 178)
 [node name="FrontDoor" type="Area2D" parent="."]
 position = Vector2(80, 199)
 script = ExtResource("6_door")
-target_scene = "res://scenes/levels/vibe_test.tscn"
+target_scene = "res://scenes/levels/dawnhearth_field.tscn"
 target_spawn = &"from_house"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FrontDoor"]

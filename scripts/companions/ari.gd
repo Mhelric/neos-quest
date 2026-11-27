@@ -12,6 +12,8 @@ signal arrived
 
 const DIALOGUE_PATH: String = "res://data/dialogue/ari.json"
 const SPEAKER_ID: String = "ari"
+## Her sprite's z_index: above everything in the world (prompts use 20).
+const ABOVE_ALL_Z: int = 30
 
 enum Mode { FOLLOW, SCRIPTED }
 
@@ -56,6 +58,9 @@ var _hop: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"companion")
+	# She flies: always drawn over every prop, tree, wall and character (her
+	# shadow stays on the ground).
+	sprite.z_index = ABOVE_ALL_Z
 	sprite.sprite_frames = SpriteSheetLoader.build_directional(animations_path)
 	sprite.animation_finished.connect(_on_animation_finished)
 	shadow.texture = ShadowTexture.get_ellipse(shadow_size)
@@ -270,7 +275,24 @@ func _follow_target() -> Vector2:
 			offset = Vector2(24, -10)
 		_:
 			offset = Vector2(-22, -14)
-	return _player.global_position + offset * follow_scale
+	var target: Vector2 = _player.global_position + offset * follow_scale
+	# Her shoulder spot is over furniture or a wall (the bed, a counter): take
+	# the other shoulder so she isn't drawn behind it.
+	if _blocked(target):
+		var other: Vector2 = _player.global_position + Vector2(-offset.x, offset.y) * follow_scale
+		if not _blocked(other):
+			return other
+	return target
+
+
+func _blocked(point: Vector2) -> bool:
+	var q := PhysicsPointQueryParameters2D.new()
+	q.position = point
+	q.collision_mask = 1
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_point(q, 4):
+		if hit.get("collider") is StaticBody2D:
+			return true
+	return false
 
 
 func _update_animation(moved: Vector2, speed: float) -> void:

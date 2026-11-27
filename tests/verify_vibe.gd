@@ -237,9 +237,14 @@ func run() -> void:
 	check(p.global_position.y > 120.0, "cliff face blocks Neo (stopped at y %.0f)" % p.global_position.y)
 	await shot("cliff")
 
-	# --- The 64 px-era pause menu doesn't fit 320x180 yet (R2), so it's off ---
+	# --- Esc opens the 16 px pause menu (not the old 64 px one) ---
 	await tap(&"pause")
-	check(not paused, "Esc doesn't open the old 64 px pause menu")
+	var pp: Node = current_scene.get(&"pixel_pause")
+	check(paused and pp != null and pp.get(&"is_open"), "Esc opens the 16 px pause menu")
+	if pp != null:
+		pp.call(&"close")
+	await frames(4)
+	check(not paused, "closing it resumes the game")
 
 	print("RESULT %d passed, %d failed" % [passed, failed])
 	print("DONE")

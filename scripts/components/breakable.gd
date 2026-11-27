@@ -64,6 +64,7 @@ func break_apart(source_position: Vector2) -> void:
 		hit_surface = null
 	base_size = Vector2.ZERO  # remnants never block
 	disable_foliage_motion()
+	anim_sheet = null  # an animated tuft or tree stops swaying once it's cut
 	if not break_sequence.is_empty():
 		var tween: Tween = create_tween()
 		for r: Rect2 in break_sequence:

@@ -16,6 +16,10 @@ enum Kind { CHAIR, BED }
 @export var sit_offset: Vector2 = Vector2(0, -10)
 ## Cardinal direction Neo faces while seated.
 @export var sit_facing: Vector2 = Vector2.DOWN
+## Neo's z_index while seated: 1 draws him over the furniture; 0 lets
+## y-sort decide, so a bench seen from behind (backrest towards the camera)
+## covers his legs when he sits just above its origin.
+@export var occupant_z: int = 1
 ## Optional Ari dialogue id played once per area when Neo sits here.
 @export var react_talk_id: String = ""
 ## World offset where Ari perches while Neo is seated here.
@@ -101,8 +105,15 @@ func ari_perch_position() -> Vector2:
 	return global_position + ari_perch_offset
 
 
+## Optional part of the furniture drawn over Neo while he sits (the seat edge
+## and front legs of a side-view bench), shown only while occupied.
+var front_overlay: CanvasItem
+
+
 func set_occupant(player: Player) -> void:
 	_occupant = player
+	if front_overlay != null and is_instance_valid(front_overlay):
+		front_overlay.visible = player != null
 	if player != null:
 		sat.emit(player)
 	else:

@@ -15,8 +15,13 @@ extends Node2D
 ## Ari's scene for this art scale (the 16 px levels use ari_r0.tscn).
 @export_file("*.tscn") var ari_scene: String = ARI_SCENE
 ## 16 px reboot levels (320x180 view): the 1080p-era HUD and pause menu
-## don't fit yet (R2), so they are hidden here and restored on exit.
+## are hidden and the level adds the small PixelHud and PixelPause instead.
 @export var pixel_view: bool = false
+## Shown in the area name banner when the level starts (16 px view).
+@export var area_name: String = ""
+
+var pixel_hud: PixelHud
+var pixel_pause: PixelPause
 
 const ARI_SCENE: String = "res://scenes/companions/ari.tscn"
 
@@ -28,6 +33,13 @@ func _ready() -> void:
 		HUD.visible = false
 		HUD.set_process(false)
 		PauseMenu.process_mode = Node.PROCESS_MODE_DISABLED
+		pixel_hud = PixelHud.new()
+		pixel_hud.name = "PixelHud"
+		add_child(pixel_hud)
+		pixel_pause = PixelPause.new()
+		pixel_pause.name = "PixelPause"
+		add_child(pixel_pause)
+		pixel_hud.show_area_name(area_name)
 	var player: Player = get_tree().get_first_node_in_group(&"player") as Player
 	if player == null:
 		return
@@ -46,6 +58,24 @@ func _exit_tree() -> void:
 		return
 	HUD.set_process(true)
 	PauseMenu.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Ground height at a level position, for enemies that keep to their own
+## ground: 0 = ground, 1+ = plateau tops, -1 = stairs, cliffs and water
+## (never walkable for them). Flat levels are all 0.
+func terrain_height(_pos: Vector2) -> int:
+	return 0
+
+
+## The land level a body is on: its own `ground_height` when it tracks one
+## (Neo), else its `home_height` (Peapods), else the terrain under it.
+## Enemies only see, shoot and touch Neo on their own level.
+func height_of(body: Node2D) -> int:
+	for key: StringName in [&"ground_height", &"home_height"]:
+		var h: Variant = body.get(key)
+		if h is int:
+			return h
+	return terrain_height(body.global_position)
 
 
 ## Adds Ari next to Neo (once she has joined, every level brings her along).
