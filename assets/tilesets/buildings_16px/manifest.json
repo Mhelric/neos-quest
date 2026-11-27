@@ -120,6 +120,86 @@
         66,
         14
       ]
+    },
+    "village_general_store": {
+      "file": "res://assets/tilesets/buildings_16px/village_general_store_16px.png",
+      "style": "Dawnhearth General Store w/ Striped Display Awning",
+      "size": [
+        144,
+        124
+      ],
+      "foot_y": 110,
+      "door_center_x": 38,
+      "door_inner_rect": [
+        28,
+        82,
+        20,
+        28
+      ],
+      "door_sprite_offset": [
+        24,
+        80
+      ],
+      "wall_rects": [
+        [
+          14,
+          56,
+          116,
+          54
+        ]
+      ],
+      "roof_rect": [
+        8,
+        12,
+        128,
+        46
+      ],
+      "doorstep_rect": [
+        25,
+        110,
+        26,
+        4
+      ]
+    },
+    "village_inn": {
+      "file": "res://assets/tilesets/buildings_16px/village_inn_16px.png",
+      "style": "The Rising Dawn - Two-Story Dawnhearth Inn & Tavern",
+      "size": [
+        160,
+        132
+      ],
+      "foot_y": 118,
+      "door_center_x": 80,
+      "door_inner_rect": [
+        70,
+        90,
+        20,
+        28
+      ],
+      "door_sprite_offset": [
+        66,
+        88
+      ],
+      "wall_rects": [
+        [
+          14,
+          74,
+          132,
+          44
+        ]
+      ],
+      "roof_rect": [
+        6,
+        12,
+        148,
+        40
+      ],
+      "doorstep_rect": [
+        67,
+        118,
+        26,
+        4
+      ]
     }
   },
   "shared_door": {

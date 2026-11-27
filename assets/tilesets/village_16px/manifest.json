@@ -1,0 +1,235 @@
+{
+  "pack": "village_16px",
+  "tile_size": 16,
+  "palette": "assets/palette/neos_quest_16px.hex",
+  "tileset": {
+    "file": "assets/tilesets/village_16px/village_paths_bridges_16px.png",
+    "size": [
+      192,
+      112
+    ],
+    "grid": [
+      12,
+      7
+    ],
+    "regions": {
+      "cobble_plaza_3x3": [
+        0,
+        0,
+        3,
+        3
+      ],
+      "cobble_inner_corners_2x2": [
+        3,
+        0,
+        2,
+        2
+      ],
+      "stepping_stones_a": [
+        5,
+        0
+      ],
+      "stepping_stones_b": [
+        6,
+        0
+      ],
+      "cobble_dirt_blend_h": [
+        5,
+        1
+      ],
+      "cobble_dirt_blend_v": [
+        6,
+        1
+      ],
+      "dawn_star_mosaic_2x2": [
+        7,
+        0,
+        2,
+        2
+      ],
+      "bridge_horiz_5x2": [
+        0,
+        3,
+        5,
+        2
+      ],
+      "bridge_vert_3x4": [
+        5,
+        3,
+        3,
+        4
+      ],
+      "stone_wall_horiz_3x1": [
+        0,
+        5,
+        3,
+        1
+      ],
+      "stone_pillar": [
+        3,
+        5
+      ],
+      "stone_mossy_cap": [
+        4,
+        5
+      ],
+      "stone_steps_3x1": [
+        0,
+        6,
+        3,
+        1
+      ],
+      "garden_soil_3x3": [
+        8,
+        2,
+        3,
+        3
+      ]
+    }
+  },
+  "static_props": {
+    "file": "assets/tilesets/village_16px/village_props_static_16px.png",
+    "size": [
+      256,
+      144
+    ],
+    "rects": {
+      "market_stall_red": [
+        2,
+        2,
+        48,
+        40
+      ],
+      "market_stall_blue": [
+        54,
+        2,
+        48,
+        40
+      ],
+      "stone_arch_gate": [
+        106,
+        2,
+        48,
+        44
+      ],
+      "wood_cart": [
+        158,
+        2,
+        36,
+        24
+      ],
+      "notice_board": [
+        198,
+        2,
+        26,
+        26
+      ],
+      "milepost_sign": [
+        228,
+        2,
+        20,
+        24
+      ],
+      "hay_bale_big": [
+        158,
+        30,
+        22,
+        18
+      ],
+      "hay_bale_small": [
+        184,
+        34,
+        16,
+        14
+      ],
+      "firewood_stack": [
+        204,
+        32,
+        22,
+        16
+      ],
+      "flower_pot_small": [
+        232,
+        34,
+        12,
+        14
+      ],
+      "flowerbed_planter": [
+        2,
+        52,
+        32,
+        16
+      ],
+      "veggie_patch_cabbage": [
+        38,
+        52,
+        24,
+        16
+      ],
+      "veggie_patch_carrot": [
+        66,
+        52,
+        24,
+        16
+      ],
+      "water_trough": [
+        94,
+        52,
+        24,
+        16
+      ]
+    }
+  },
+  "animated_props": {
+    "village_well": {
+      "file": "assets/tilesets/village_16px/anim_village_well_4f.png",
+      "cell_size": [
+        32,
+        40
+      ],
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "clothesline": {
+      "file": "assets/tilesets/village_16px/anim_clothesline_4f.png",
+      "cell_size": [
+        48,
+        28
+      ],
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "banner_post": {
+      "file": "assets/tilesets/village_16px/anim_banner_post_4f.png",
+      "cell_size": [
+        16,
+        36
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "chimney_smoke": {
+      "file": "assets/tilesets/village_16px/anim_chimney_smoke_4f.png",
+      "cell_size": [
+        16,
+        24
+      ],
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "lantern_post_hanging": {
+      "file": "assets/tilesets/village_16px/anim_lantern_post_hanging_4f.png",
+      "cell_size": [
+        20,
+        36
+      ],
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    }
+  }
+}
