@@ -135,7 +135,7 @@ Coordinate convention:
 | `WeaponRack` | `weapon_rack` | `[96, 2, 32, 28]` | Foot `(136, 44)` | `YSort` | `Rect2(-15, -12, 30, 12)` | North wall of East Workshop (`cols 7..9`) |
 | `WorkTable` | `work_table` | `[30, 2, 32, 26]` | Foot `(64, 92)` | `YSort` | `Rect2(-14, -14, 28, 14)` | Starlight Sword blueprint table over HearthRug |
 | `StoolLeft` | `stool` | `[238, 2, 14, 16]` | Foot `(42, 88)` | `YSort` | `Rect2(-6, -8, 12, 8)` | Interactive seat (facing `RIGHT` toward table) |
-| `ChairRight` | `chair` | `[158, 2, 16, 22]` | Foot `(86, 88)` | `YSort` | `Rect2(-7, -9, 14, 9)` | Interactive seat (facing `DOWN` or `LEFT`) |
+| `ChairRight` | `chair_side` (`flip_h = true`) | `[116, 44, 14, 22]` | Foot `(86, 88)` | `YSort` | `Rect2(-6, -9, 12, 9)` | Interactive side-view chair facing `LEFT` toward WorkTable (`chair` front view `[158, 2, 16, 22]` also available) |
 | `Anvil` | `anvil_stump` | `[132, 2, 22, 22]` | Foot `(174, 80)` | `YSort` | `Rect2(-10, -12, 20, 12)` | Placed directly in front of Arthur's hammer strike! |
 
 ---
