@@ -1,9 +1,9 @@
 # Neo's Quest: Art Direction Reboot (16 px, Moonshire × Minish Cap)
 
-Status: **R0 vibe test built, 2026-11-26** (branch `reboot/16px`). The 64 px demo is saved as the git tag `legacy-64px-demo`. The art direction is a **Moonshire × Minish Cap blend** (section 9). Next step: you play R0 and the blend preview, then decide the final Neo height and view size.
+Status: **R0 vibe test built, 2026-11-26** (branch `reboot/16px`). The 64 px demo is saved as the git tag `legacy-64px-demo`. The art direction is a **Moonshire × Minish Cap blend** (section 9), with **sprites drawn in Minish Cap style**. Current step: **Neo's sprite is being redone first** in Minish Cap style from his character sheet (section 11). Nothing else is drawn until he is approved.
 
 > [!IMPORTANT]
-> **Antigravity: read section 10 before any art or level task.** No new 64 px art. Every open 64 px order is paused.
+> **Antigravity: read sections 10 and 11 before any art or level task.** Neo comes first. No new 64 px art. Every open 64 px order is paused.
 
 ## 1. Why
 
@@ -40,7 +40,7 @@ We use it as a **reference for scale, readability and mood only**. We don't trac
 ## 3. Target look (pillars)
 
 1. **One pixel grid.** The whole game renders at **320×180** and is scaled up by whole numbers: ×4 at 720p, ×6 at 1080p, ×8 at 1440p and ×12 at 4K. Sprites, VFX, UI and text all share one pixel size.
-2. **Chibi readability.** Neo is about **16 px wide × 20 px tall** (two heads tall) in a **32×32** animation cell. Big eyes carry the face (16×22 under test, see section 9). He reads by silhouette: hair, cape and the Starlight sword.
+2. **Chibi readability.** Neo is about **16–18 px wide × 22–24 px tall** in a **32×32** animation cell, drawn in Minish Cap style: the head is about half his height and big eyes carry the face (section 11). He reads by silhouette: hair, cape and the Starlight sword.
 3. **One shared palette.** Pick 32–48 colours once and draw everything from them. Characters and props get outlines; terrain doesn't.
 4. **Juice over detail.** Squash and stretch, hit-stop, knockback, particles, screen shake and light do the work that 64 px of detail used to do. Most of these already exist in `Fx` and `HitMaterials`.
 5. **Quiet HUD.** Show only what matters, as small badges at the screen edge.
@@ -50,7 +50,7 @@ We use it as a **reference for scale, readability and mood only**. We don't trac
 | Thing | Old | New |
 |---|---|---|
 | Tile | 32×32 | **16×16** |
-| Hero and NPC cell | 64×64 | **32×32** (body about 16×20) |
+| Hero and NPC cell | 64×64 | **32×32** (body about 16–18 × 22–24) |
 | Small enemy cell | 64×64 | **32×32** or 16×16 |
 | Mini-boss cell | 96×96 | **48×48** |
 | Boss cell | 128×128 | **64×64** (or larger, as a one-off) |
@@ -140,11 +140,12 @@ Rough estimate: **about 75% of the code survives** (most of it untouched or with
 
 ## 7. Decisions (2026-11-26)
 
-1. **Neo's size: about 16×20 chibi (two heads tall) in a 32×32 cell.** It's the easiest of the three sizes to get from Gemini without it looking clunky (see section 8).
+1. **Neo's size: a chibi in a 32×32 cell.** First set at about 16×20, then changed to 16–18 × 22–24 with Minish Cap proportions (decision 6). A chibi is the easiest size to get from Gemini without it looking clunky (see section 8).
 2. **Game view: 320×180,** scaled by whole numbers.
 3. **UI: pixel UI inside the 320×180 view** with a pixel font.
 4. **Portraits: 48×48.**
-5. **Style: Moonshire × Minish Cap blend** (section 9). Neo's final height (16×20 or 16×22) and the view size (320×180 or 240×135) are chosen after the blend preview.
+5. **Style: Moonshire × Minish Cap blend** (section 9). The view size (320×180 or 240×135) is chosen after the blend preview.
+6. **Sprites are drawn in Minish Cap style, starting with Neo** (section 11, added later on 2026-11-26). Neo is about 16–18 px wide × 22–24 px tall, with a big head and big eyes. His design comes from his character sheet (`art_raw/sources/neo_concept.jpg`), not from the earlier pixel sprites. The first 16 px drafts (16×20 and 16×22 v1–v4) were rejected.
 
 ## 8. Making sprites with Gemini at this size
 
@@ -167,19 +168,19 @@ Gemini doesn't draw true pixel art. It paints a large picture that looks pixel-s
 
 Both games work at the same tile scale (16 px tiles), so they blend well. Moonshire gives restraint and readability. *The Legend of Zelda: The Minish Cap* gives a lush, lived-in world and characters with real expressions.
 
-**The rule: Minish Cap's detail on the world, Moonshire's restraint on colour and UI.**
+**The rule: Minish Cap for every sprite (characters, enemies, props, tiles); Moonshire for the HUD, the VFX and the calm overall mood.**
 
-| Take from Moonshire | Take from Minish Cap |
+| Take from Minish Cap | Take from Moonshire |
 |---|---|
-| Soft, muted palette (sage, dusty blue, sand, soft pink) | Lush ground: patterned grass, flower clusters, tile variety so no field looks copy-pasted |
-| Clean silhouettes and chunky outlines on characters and props | Expressive faces: big eyes with whites, a small mouth that changes with mood |
-| Chunky white VFX, hit-stop, knockback, screen shake | Bouncy animation: squash and stretch on walk, roll and landing |
-| Quiet HUD: small badges at the screen edge | Ambient life: butterflies, birds, swaying grass, water sparkles, chimney smoke |
-| Warm light around Neo in dark places | Round, characterful trees and houses with layered cliffs and depth |
+| Sprite craft: big heads, big eyes, near-black outlines, clear 3-tone colours (section 11) | A calm overall mood: no neon, and the ground stays lower in contrast than the characters |
+| Expressive faces: big eyes with whites, a small mouth for strong moods | Chunky white VFX, hit-stop, knockback, screen shake |
+| Lush ground: patterned grass, flower clusters, tile variety so no field looks copy-pasted | Quiet HUD: small badges at the screen edge |
+| Bouncy animation: squash and stretch on walk, roll and landing | Warm light around Neo in dark places |
+| Ambient life: butterflies, birds, swaying grass, water sparkles, chimney smoke | Clean silhouettes that read at a glance |
+| Round, characterful trees and houses with layered cliffs and depth | |
 
 **Still open (decided after the blend preview, in game):**
 
-- **Neo 16×20 vs 16×22.** The extra 2 rows go to the face (eye whites and a mouth), which is what Minish Cap characters use to emote. Same 32×32 cell either way.
 - **View 320×180 vs 240×135.** 240×135 is closer to the GBA feel: everything looks bigger, and it scales ×8 at 1080p and ×16 at 4K. At 720p it runs at ×5 and shows a little more world at the edges. 320×180 shows more of each room.
 - **World density.** The preview adds richer meadow tiles and ambient life to the vibe test, to see how much detail fits before it gets noisy.
 
@@ -199,9 +200,54 @@ Both games are **references only**. We match their scale, readability and mood. 
 6. **Code stays with Claude Code** (see the master plan's routing table). If an asset needs a code or scene change, write it in `PROGRESS.md` under "Next up".
 7. **Hand-off:** update `PROGRESS.md` at the end of every task. The user approves each asset in game.
 
-**R1 tasks for Antigravity** (start when the user gives the go after the blend preview):
+**R1 tasks for Antigravity, in this order.** Each step waits for the user's approval of the one before it.
 
-1. **Palette:** 32–48 colours in the blend style, delivered as a swatch PNG plus a `.hex` list in `assets/palette/`.
-2. **Neo model sheet:** front, back and side at **both** 16×20 and 16×22, in 32×32 cells, plus a size line-up with Ari, a Peapod, Arthur and a door on a 16 px grid.
-3. **Meadow tile sample:** grass with pattern variants, a dirt corner set, a water corner set and a cliff, in the same layout as `assets/r0_placeholder/overworld_16.png`, so it drops into the vibe test.
-4. **Mood board:** references only, kept in `art_raw/` (git-ignored).
+1. **Neo, in Minish Cap style.** Follow section 11 exactly. This is the only task until the user approves Neo's idle and walk in game.
+2. **Neo's other sheets:** swing, roll, block, sit and sleep (section 11, step 4).
+3. **Palette:** rebuilt from Neo's approved colours (section 11), delivered as a swatch PNG plus a `.hex` list in `assets/palette/`.
+4. **Size line-up:** Ari, a Peapod, Arthur and a door next to the approved Neo, on a 16 px grid.
+5. **Meadow tile sample:** grass with pattern variants, a dirt corner set, a water corner set and a cliff, in the same layout as `assets/r0_placeholder/overworld_16.png`, so it drops into the vibe test.
+6. **Mood board:** references only, kept in `art_raw/` (git-ignored).
+
+## 11. Neo's sprite: Minish Cap style (2026-11-26)
+
+The first 16 px Neo drafts (16×20, then 16×22 v1–v4) were rejected. They read as a detailed drawing shrunk down, not as a Minish Cap sprite. Neo is redone first. Nothing else (other characters, tiles, the mood board) starts until the user approves his idle and walk in game.
+
+**Design source:** `art_raw/sources/neo_concept.jpg`, his character sheet, is the **only** design reference. Don't start from the R0 placeholder, the 64 px sheets or the earlier 16 px drafts. *The Legend of Zelda: The Minish Cap* is the **style** reference: how the sprite is drawn, never what it looks like. Don't copy any Minish Cap character (no pointed ears, no cap).
+
+**What to keep from the character sheet, most important first.** At this size, items 1–5 must read. Item 6 can be 1–2 pixels each, or merge.
+
+1. Messy, shaggy ice-blue hair with bangs falling over the forehead. This is his silhouette.
+2. Big light-blue eyes.
+3. A dark navy scarf wrapped round the neck, with a small gold pin on his right collar.
+4. Silver shoulder plates and a silver chestplate over a dark navy tunic, with one brown strap across the chest.
+5. A long, tattered navy cape: seen at his sides from the front, and filling the back view.
+6. A brown belt, dark olive-brown trousers, silver knee guards, brown boots and dark gloves.
+
+The sword and shield are **not** drawn into the body. They come from the weapon sockets.
+
+**Minish Cap sprite rules (what makes it look right):**
+
+- **Size:** about 16–18 px wide × 22–24 px tall inside the 32×32 cell. Centre the body on x = 16 with the bottom outline on y = 29; the feet pivot is (16, 30).
+- **Proportions:** the head, hair included, is about **half** his height (11–13 px). The torso is about 6 px and the legs 3–4 px. Arms are short stubs with 2 px hands. Feet are two small boots with a 1 px gap.
+- **Eyes:** two big eyes, each about 2 px wide × 3 px tall (a dark pupil and a white highlight), set wide apart and low on the face, just under the bangs. The eyes are the face. Add a 1–2 px mouth only for strong expressions.
+- **Outline:** 1 px **near-black** around the whole silhouette. Lines inside the sprite (hair against face, armour against tunic) use the darkest tone of that material, not the outline colour.
+- **Colour:** 3 tones per material (highlight, base, shadow), clear and fairly saturated, with light from the top-left. Use about 12–16 colours for the whole sprite. No dithering, gradients or single stray pixels.
+- **Simplify:** one shape per part. Hair is a few big clumps with 1 px highlights, not strands. Armour is a light grey block with one highlight, not plates and rivets.
+- **No shadow in the sheet.** The game draws Neo's ground shadow.
+- **Checks:**
+  - At true size (1×) next to the R0 meadow, you can see the blue hair, the eyes and the navy cape.
+  - Filled solid black, the hair shape alone still says "Neo".
+
+**Palette:** the draft 44-colour palette in `assets/palette/` is set aside. Neo's approved colours start the new palette, which is clearer and brighter, as in Minish Cap. The ground stays a little calmer than the characters so they stand out.
+
+**Steps (Neo only):**
+
+1. **Gemini (the user):** attach `neo_concept.jpg` and use the Neo prompt in master plan section 7.B. Save the chosen result as `art_raw/sources/neo_minish_gemini.png`.
+2. **Antigravity, model sheet:** shrink the Gemini result into three 32×32 cells (front, back, right side) and clean it by hand to the rules above. Deliver:
+   - `assets/style_guide/neo_model_32x32.png` (96×32);
+   - a 4× preview, plus a 1× shot on the R0 meadow, in `art_raw/previews/`.
+
+   **Stop for the user's approval.**
+3. **Antigravity, idle and walk:** animate by moving pixels from the approved model. Idle is 4 frames (a 1 px breathing bob, the cape stirring). Walk is 4 frames (a bouncy step with a 1 px rise on the passing frames, arms swinging, the cape trailing). Both use 3 rows (down, up, right). They replace `assets/r0_placeholder/neo_idle_32x32.png` and `neo_walk_32x32.png`, with the same grid. **Stop for the user's approval in game.**
+4. **After approval:** swing (5 frames), roll (6 frames), then block, sit and sleep, the same way.

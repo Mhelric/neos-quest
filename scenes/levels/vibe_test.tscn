@@ -9,6 +9,8 @@ y_sort_enabled = true
 script = ExtResource("1_level")
 room_rect = Rect2(0, 0, 512, 352)
 area_id = &"vibe_test"
+ari_scene = "res://scenes/companions/ari_r0.tscn"
+pixel_view = true
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -10
@@ -19,3 +21,6 @@ position = Vector2(190, 184)
 
 [node name="start" type="Marker2D" parent="." groups=["spawn_point"]]
 position = Vector2(190, 184)
+
+[node name="from_house" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(176, 128)

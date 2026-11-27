@@ -87,11 +87,23 @@ func run() -> void:
 	var ground: TileMapLayer = current_scene.get_node("Ground")
 	check(ground.get_used_cells().size() == 32 * 22, "meadow covers 32x22 tiles")
 	check(ground.get_cell_atlas_coords(Vector2i(12, 11)) == Vector2i(7, 2), "clearing is full dirt")
-	check(ground.get_cell_atlas_coords(Vector2i(21, 16)) == Vector2i(0, 5), "pond centre is animated water")
+	var pond_td: TileData = ground.get_cell_tile_data(Vector2i(21, 16))
+	check(ground.get_cell_atlas_coords(Vector2i(21, 16)).y == 4 and pond_td != null and str(pond_td.get_custom_data("ground")) == "water",
+			"pond centre is lively animated water")
+	var life: Node = current_scene.get_node_or_null("WaterLife")
+	var life_sprites: int = 0
+	if life != null:
+		for c: Node in life.get_children():
+			if c is AnimatedSprite2D:
+				life_sprites += 1
+	check(life != null and life_sprites >= 6, "the pond has lily pads, leaves, fish and reeds (%d)" % life_sprites)
 	check(ground.get_cell_atlas_coords(Vector2i(24, 3)) == Vector2i(1, 7), "cliff plateau painted")
 	check(ground.get_cell_atlas_coords(Vector2i(24, 7)) == Vector2i(1, 10), "cliff face painted")
 	check(p.body_sprite.sprite_frames.has_animation(&"walk_right"), "placeholder Neo frames loaded")
 	await shot("spawn")
+	await put(Vector2(250, 248), Vector2.RIGHT)
+	await frames(30)
+	await shot("pond")
 
 	# --- Walk, footsteps ---
 	await put(Vector2(150, 184), Vector2.RIGHT)
@@ -125,6 +137,30 @@ func run() -> void:
 	await tap(&"roll")
 	await frames(24)
 	check(x0 - p.global_position.x > 20.0, "roll covers about 2 tiles (%.0f px)" % (x0 - p.global_position.x))
+
+	# --- Roll flows straight into walking / running (no slow-down dip) ---
+	for run_too: bool in [false, true]:
+		await put(Vector2(150, 184), Vector2.RIGHT)
+		ev(&"move_right", true)
+		if run_too:
+			ev(&"run", true)
+		await frames(14)
+		var cruise: float = p.velocity.length()
+		await tap(&"roll")
+		var slowest: float = INF
+		var moved_at: int = -1
+		for i in 36:
+			await physics_frame
+			slowest = minf(slowest, p.velocity.length())
+			if moved_at < 0 and p.state == p.State.MOVE:
+				moved_at = i
+		var label: String = "run" if run_too else "walk"
+		print("INFO roll->%s cruise %.0f slowest %.0f, MOVE after %d frames" % [label, cruise, slowest, moved_at])
+		check(slowest >= cruise * 0.95, "roll never drops below %s speed (%.0f vs %.0f)" % [label, slowest, cruise])
+		check(moved_at >= 0 and moved_at <= 20, "roll hands over to %s early (frame %d)" % [label, moved_at])
+		ev(&"move_right", false)
+		ev(&"run", false)
+		await frames(10)
 
 	# --- Swing cuts a bush ---
 	var bush: Node2D = find("Bush", Vector2(252, 128))
@@ -165,6 +201,12 @@ func run() -> void:
 	await frames(20)
 	check(tuft.is_broken, "sword cuts tall grass")
 	await shot("grass")
+	await put(Vector2(18, 254), Vector2.RIGHT)
+	ev(&"move_right", true)
+	await frames(80)
+	ev(&"move_right", false)
+	await frames(4)
+	check(p.global_position.x > 100.0, "Neo walks through the tall grass patch (x %.0f)" % p.global_position.x)
 
 	# --- Rock recoil ---
 	var rock: Node2D = find("Rock", Vector2(326, 134))

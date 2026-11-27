@@ -29,6 +29,11 @@ extends StaticBody2D
 	set(value):
 		flat_on_floor = value
 		_rebuild()
+## Mirror the art left-right (e.g. a side-view chair turned to face left).
+@export var flip_h: bool = false:
+	set(value):
+		flip_h = value
+		_rebuild()
 
 ## What the sword hits (data/hit_materials.json: wood, stone, metal, fabric,
 ## foliage, ceramic, grass, plaster). Empty = the sword passes through.
@@ -234,6 +239,7 @@ func _rebuild() -> void:
 	_sprite.texture = tex
 	_sprite.centered = false
 	_sprite.offset = Vector2(-region.size.x / 2.0, -region.size.y)
+	_sprite.flip_h = flip_h
 	if anim_sheet != null and not Engine.is_editor_hint():
 		if _anim_sprite == null:
 			_anim_sprite = AnimatedSprite2D.new()
@@ -247,6 +253,7 @@ func _rebuild() -> void:
 		_anim_sprite.sprite_frames = sf
 		_anim_sprite.centered = false
 		_anim_sprite.offset = Vector2(-cw / 2.0, -ch)
+		_anim_sprite.flip_h = flip_h
 		_anim_sprite.play(&"sway")
 		_anim_sprite.frame = randi() % maxi(1, anim_cols)
 		_anim_sprite.visible = true

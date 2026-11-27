@@ -23,6 +23,8 @@ enum Kind { CHAIR, BED }
 ## Size of the layer-8 interaction area around the furniture.
 @export var interact_size: Vector2 = Vector2(36, 32)
 @export var interact_offset: Vector2 = Vector2(0, -12)
+## How far above Neo's feet the "Hold E: Sleep" prompt floats (64 px Neo: 68, 16 px Neo: 34).
+@export var prompt_rise: float = 68.0
 
 var _prompt: SeatPrompt
 var _idle_prompt_pos: Vector2 = Vector2.ZERO
@@ -68,7 +70,7 @@ func _process(_delta: float) -> void:
 			_prompt.text = "Hold E: Sleep"
 			_prompt.sleep = true
 			_prompt.progress = _occupant.sleep_hold_progress()
-			_prompt.position = to_local(_occupant.global_position) + Vector2(0, -68)
+			_prompt.position = to_local(_occupant.global_position) + Vector2(0, -prompt_rise)
 			_prompt.visible = not Dialogue.is_talking()
 		else:
 			_prompt.visible = false
@@ -116,7 +118,7 @@ func get_prompt_text() -> String:
 
 
 func _setup_prompt() -> void:
-	_idle_prompt_pos = Vector2(0, interact_offset.y - interact_size.y * 0.5 - 10.0)
+	_idle_prompt_pos = Vector2(0, interact_offset.y - interact_size.y * 0.5 - minf(10.0, prompt_rise * 0.15))
 	_prompt = SeatPrompt.new()
 	_prompt.name = "SeatPrompt"
 	_prompt.visible = false

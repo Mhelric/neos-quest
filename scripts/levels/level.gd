@@ -12,6 +12,11 @@ extends Node2D
 @export var default_facing: Vector2 = Vector2.DOWN
 ## Story area id used by dialogue (`"when": {"area": ...}`), e.g. arthurs_house.
 @export var area_id: StringName = &""
+## Ari's scene for this art scale (the 16 px levels use ari_r0.tscn).
+@export_file("*.tscn") var ari_scene: String = ARI_SCENE
+## 16 px reboot levels (320x180 view): the 1080p-era HUD and pause menu
+## don't fit yet (R2), so they are hidden here and restored on exit.
+@export var pixel_view: bool = false
 
 const ARI_SCENE: String = "res://scenes/companions/ari.tscn"
 
@@ -19,6 +24,10 @@ const ARI_SCENE: String = "res://scenes/companions/ari.tscn"
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	if pixel_view:
+		HUD.visible = false
+		HUD.set_process(false)
+		PauseMenu.process_mode = Node.PROCESS_MODE_DISABLED
 	var player: Player = get_tree().get_first_node_in_group(&"player") as Player
 	if player == null:
 		return
@@ -32,12 +41,19 @@ func _ready() -> void:
 		spawn_ari(player)
 
 
+func _exit_tree() -> void:
+	if Engine.is_editor_hint() or not pixel_view:
+		return
+	HUD.set_process(true)
+	PauseMenu.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 ## Adds Ari next to Neo (once she has joined, every level brings her along).
 func spawn_ari(player: Player) -> AriCompanion:
 	var existing: Node = get_tree().get_first_node_in_group(&"companion")
 	if existing is AriCompanion:
 		return existing as AriCompanion
-	var ari: AriCompanion = (load(ARI_SCENE) as PackedScene).instantiate() as AriCompanion
+	var ari: AriCompanion = (load(ari_scene) as PackedScene).instantiate() as AriCompanion
 	add_child(ari)
 	ari.snap_to_player()
 	return ari

@@ -1,0 +1,23 @@
+{
+  "_notes": "16px lively water pack, code-drawn by Claude Code (art_raw/scripts/build_water_and_doors_16px.py) from assets/palette/neos_quest_16px.hex. Every tile and sprite is animated. Shown live in scenes/levels/water_preview.tscn; scripts/components/water_life.gd spawns the life and has the splash / ripple / wake helpers.",
+  "water_tileset": {
+    "file": "res://assets/tilesets/water_16px/water_lively_16.png",
+    "tile_size": [16, 16],
+    "size": [256, 80],
+    "frames_per_tile": 4,
+    "frame_duration": 0.32,
+    "layout": "Each tile's 4 frames sit side by side (TileSet animation_columns 4). Rows 0-3: 16-corner shoreline set, corner index i (bit 1 NW, 2 NE, 4 SW, 8 SE, same as vibe_test._corner_index) at atlas (i % 4 * 4, i / 4). Index 0 is plain grass, index 15 is open water A. Row 4: open water A (0,4), B sparkly (4,4), C calm (8,4), D choppy (12,4) - mix them at random.",
+    "ground_custom_data": "index 0 = grass, 1-14 = shore, 15 and row 4 = water",
+    "shore_style": "sand bank and a light grass rim on land; a pale foam line that laps over the 4 frames; a dark reflection band under north banks; glints that swell and fade at their own phase, plus sun sparkles"
+  },
+  "sprites": {
+    "anim_leaf_drift_4f.png": {"cell": [16, 16], "frames": 4, "rows": ["green leaf", "autumn leaf", "pink petal"], "pivot": [8, 8], "fps": 2.5, "loop": true},
+    "anim_lilypad_4f.png": {"cell": [16, 16], "frames": 4, "rows": ["lily pad", "lily pad with flower"], "pivot": [8, 8], "fps": 2.0, "loop": true},
+    "anim_ripple_6f.png": {"cell": [16, 16], "frames": 6, "pivot": [8, 8], "fps": 9.0, "loop": false},
+    "anim_splash_6f.png": {"cell": [32, 32], "frames": 6, "pivot": [16, 24], "fps": 14.0, "loop": false, "use": "Neo entering water (WaterLife.splash)"},
+    "anim_swim_wake_4f.png": {"cell": [32, 16], "frames": 4, "pivot": [16, 8], "fps": 6.0, "loop": true, "use": "under a swimmer (WaterLife.make_wake)"},
+    "anim_fish_shadow_4f.png": {"cell": [16, 16], "frames": 4, "pivot": [8, 8], "fps": 6.0, "loop": true, "faces": "right (flip_h for left)"},
+    "anim_reeds_4f.png": {"cell": [16, 24], "frames": 4, "pivot": [8, 21], "fps": 3.0, "loop": true, "use": "cattails on mostly-water shore tiles; y-sorts with Neo"},
+    "anim_sparkle_4f.png": {"cell": [8, 8], "frames": 4, "pivot": [4, 4], "fps": 8.0, "loop": false}
+  }
+}

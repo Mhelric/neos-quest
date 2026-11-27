@@ -16,6 +16,19 @@ const OPEN_RECT: Rect2 = Rect2(302, 40, 48, 56)
 ## Icons that pop out of the chest when it opens.
 @export var reward_icons: Array[Texture2D] = []
 
+@export_group("Art")
+## Optional opening strip (frame 0 closed ... last frame open), e.g. the 16 px
+## assets/tilesets/overworld_16px/anim_chest_open_4f.png. Empty = the 64 px
+## closed/open rects in arthurs_interior_props.png.
+@export var open_sheet: Texture2D
+@export var open_frames: int = 4
+@export var open_fps: float = 8.0
+## Sword hit box (local, foot at the origin).
+@export var hit_rect: Rect2 = Rect2(-20, -36, 40, 34)
+## How high the reward icons rise and how far apart they sit.
+@export var reward_rise: float = 64.0
+@export var reward_spacing: float = 22.0
+
 var is_open: bool = false
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -32,13 +45,13 @@ func _ready() -> void:
 	interact_area.body_entered.connect(_on_body_entered)
 	interact_area.body_exited.connect(_on_body_exited)
 	_set_open(GameState.has_flag(flag))
-	HitSurface.make(self, Rect2(-20, -36, 40, 34), &"wood", sprite)
+	HitSurface.make(self, hit_rect, &"wood", sprite)
 
 
 func interact(_player: Node) -> void:
 	if is_open:
 		return
-	_set_open(true)
+	_set_open(true, true)
 	prompt.visible = false
 	GameState.set_flag(flag)
 	if grants_sword:
@@ -49,11 +62,28 @@ func interact(_player: Node) -> void:
 	opened.emit()
 
 
-func _set_open(value: bool) -> void:
+func _set_open(value: bool, animate: bool = false) -> void:
 	is_open = value
+	if open_sheet == null:
+		var tex := AtlasTexture.new()
+		tex.atlas = PROPS
+		tex.region = OPEN_RECT if value else CLOSED_RECT
+		sprite.texture = tex
+		return
+	var last: int = maxi(open_frames - 1, 0)
+	if not value or not animate:
+		_show_sheet_frame(last if value else 0)
+		return
+	var tween: Tween = create_tween()
+	for f: int in range(1, open_frames):
+		tween.tween_callback(_show_sheet_frame.bind(f)).set_delay(1.0 / open_fps)
+
+
+func _show_sheet_frame(index: int) -> void:
+	var w: float = open_sheet.get_width() / float(maxi(open_frames, 1))
 	var tex := AtlasTexture.new()
-	tex.atlas = PROPS
-	tex.region = OPEN_RECT if value else CLOSED_RECT
+	tex.atlas = open_sheet
+	tex.region = Rect2(w * index, 0, w, open_sheet.get_height())
 	sprite.texture = tex
 
 
@@ -63,12 +93,12 @@ func _pop_rewards() -> void:
 		var icon := Sprite2D.new()
 		icon.texture = reward_icons[i]
 		icon.z_index = 20
-		icon.position = Vector2((i - (count - 1) / 2.0) * 22.0, -40.0)
+		icon.position = Vector2((i - (count - 1) / 2.0) * reward_spacing, -reward_rise * 0.625)
 		icon.modulate.a = 0.0
 		add_child(icon)
 		var tween: Tween = icon.create_tween()
 		tween.tween_property(icon, "modulate:a", 1.0, 0.15)
-		tween.parallel().tween_property(icon, "position:y", -64.0, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(icon, "position:y", -reward_rise, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tween.tween_interval(0.9)
 		tween.tween_property(icon, "modulate:a", 0.0, 0.3)
 		tween.tween_callback(icon.queue_free)

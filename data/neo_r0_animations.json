@@ -1,5 +1,5 @@
 {
-  "_notes": "R0 vibe-test placeholder Neo (docs/reboot_plan.md). Built by art_raw/scripts/build_r0_placeholders.py.",
+  "_notes": "16 px Neo (Option A, 18x24 in 32x32 cells, docs/reboot_plan.md section 11). Rows: down, up, right (left = flip_h).",
   "cell_size": [
     32,
     32
@@ -26,9 +26,9 @@
     },
     {
       "name": "run",
-      "sheet": "res://assets/r0_placeholder/neo_walk_32x32.png",
-      "cols": 4,
-      "fps": 12,
+      "sheet": "res://assets/r0_placeholder/neo_run_32x32.png",
+      "cols": 6,
+      "fps": 14,
       "loop": true
     },
     {
@@ -47,23 +47,49 @@
     },
     {
       "name": "block",
-      "sheet": "res://assets/r0_placeholder/neo_idle_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_block_32x32.png",
       "cols": 4,
       "frames": [
-        0
+        0,
+        1
       ],
-      "fps": 1,
+      "fps": 3,
       "loop": true
     },
     {
       "name": "parry",
-      "sheet": "res://assets/r0_placeholder/neo_idle_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_block_32x32.png",
       "cols": 4,
       "frames": [
-        0
+        2,
+        3
       ],
-      "fps": 1,
+      "fps": 10,
       "loop": false
+    },
+    {
+      "name": "shield_walk",
+      "sheet": "res://assets/r0_placeholder/neo_shield_walk_32x32.png",
+      "cols": 4,
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "name": "sit",
+      "sheet": "res://assets/r0_placeholder/neo_sit_32x32.png",
+      "cols": 4,
+      "fps": 3,
+      "loop": true
+    },
+    {
+      "name": "sleep",
+      "sheet": "res://assets/r0_placeholder/neo_sleep_32x32.png",
+      "cols": 4,
+      "directions": [
+        "down"
+      ],
+      "fps": 2,
+      "loop": true
     }
   ]
 }

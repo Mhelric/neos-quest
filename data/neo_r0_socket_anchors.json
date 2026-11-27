@@ -1,5 +1,5 @@
 {
-  "_notes": "R0 vibe-test placeholder anchors (32x32 cells).",
+  "_notes": "16 px Neo anchors (32x32 cells, feet pivot (16, 30)). block_shield_socket: [guard, parry] per direction; frame = shield_winged_star_r0.png column (0 front, 1 3/4 parry, 2 side).",
   "cell_size": [
     32,
     32
@@ -254,42 +254,42 @@
   "block_shield_socket": {
     "down": [
       {
-        "x": 20,
-        "y": 24,
+        "x": 17,
+        "y": 21,
         "z_index": 1,
         "frame": 0
       },
       {
-        "x": 21,
-        "y": 24,
+        "x": 17,
+        "y": 22,
         "z_index": 1,
         "frame": 1
       }
     ],
     "up": [
       {
-        "x": 20,
-        "y": 24,
-        "z_index": 1,
+        "x": 16,
+        "y": 17,
+        "z_index": -1,
         "frame": 0
       },
       {
-        "x": 21,
-        "y": 24,
-        "z_index": 1,
+        "x": 16,
+        "y": 16,
+        "z_index": -1,
         "frame": 1
       }
     ],
     "right": [
       {
-        "x": 20,
-        "y": 24,
+        "x": 22,
+        "y": 21,
         "z_index": 1,
-        "frame": 0
+        "frame": 2
       },
       {
-        "x": 21,
-        "y": 24,
+        "x": 24,
+        "y": 20,
         "z_index": 1,
         "frame": 1
       }

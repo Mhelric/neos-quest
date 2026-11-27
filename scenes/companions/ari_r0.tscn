@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/companions/ari.gd" id="1_ari"]
+
+[node name="Ari" type="Node2D"]
+script = ExtResource("1_ari")
+animations_path = "res://data/ari_r0_animations.json"
+follow_scale = 0.5
+shadow_size = Vector2i(8, 3)
+speech_enabled = false
+hover_height = 16.0
+bob_amount = 1.2
+dash_distance = 70.0
+enemy_near_range = 100.0
+prop_near_range = 36.0
+
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = -1
+
+[node name="Glow" type="PointLight2D" parent="."]
+color = Color(0.62, 0.92, 1, 1)
+energy = 0.3
+texture_scale = 0.3
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]

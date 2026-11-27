@@ -34,7 +34,8 @@ Suites that take screenshots need a rendered run, so don't pass `--headless`. `v
 | `verify_yard` | Blacksmith Yard layout, collisions, door, footsteps, garden grass, signpost, Peapods, Ari's arrival from the gate |
 | `verify_peapod` | Peapod AI, spit, parry and reflect, stun, death |
 | `verify_player` | Movement, roll, combo, shield, parry, hurt, sockets |
-| `verify_vibe` | R0 16 px reboot test (branch `reboot/16px`): 320×180 view, meadow layout, placeholder Neo walk/roll/swing, cutting, rock recoil, water and cliff collision, on-screen wobble while walking. Saves `vibe_*.png` at 4× |
+| `verify_vibe` | R0 16 px reboot test (branch `reboot/16px`): 320×180 view, meadow layout, placeholder Neo walk/roll/swing, roll flowing into walk and run without a speed dip, walking through tall grass, cutting, rock recoil, water and cliff collision, on-screen wobble while walking. Saves `vibe_*.png` at 4× |
+| `verify_house16` | 16 px Arthur's House (branch `reboot/16px`): house and swinging door in the meadow, walking in and out, interior tiles and props, walls, chest (sword + shield), shield walk, Arthur hammering (sparks, forge flare) and talking, table chairs (side-view, one mirrored), work stool and bed (hold-E sleep), crate smash. Saves `house16_*.png` at 4× |
 
 ## Writing a new suite
 

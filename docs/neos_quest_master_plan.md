@@ -4,7 +4,7 @@
 > This is the **complete, locked-in Master Plan** for *Neo's Quest*. It covers the core identity, scope guardrails, all 13 races of Philadeia, the **Prism of Dawn** & **The 5 Prismatic Regalia (Crowned Shards)**, the **5 Core Weapons + 5 Dungeon Gimmick Tools**, the **4 Defy Destiny Endings**, the **Godot 4.x low-res pixel art specs**, the **Roadmap**, and your **Claude Code + Antigravity + Gemini Web App** production workflow.
 
 > [!IMPORTANT]
-> **Art direction reboot (2026-11-26).** The game moved from 64×64 "HD-pixel" art to a **16 px low-res look** that blends **MOONSHIRE** (Challacade) and **The Legend of Zelda: The Minish Cap**. The whole game now renders at **320×180** with **16×16 tiles** and a **chibi Neo (about 16×20 px) in 32×32 cells**. Sections 1, 5, 6 and 7 describe the new standard.
+> **Art direction reboot (2026-11-26).** The game moved from 64×64 "HD-pixel" art to a **16 px low-res look** that blends **MOONSHIRE** (Challacade) and **The Legend of Zelda: The Minish Cap**. The whole game now renders at **320×180** with **16×16 tiles** and a **chibi Neo (about 16–18 × 22–24 px, Minish Cap proportions) in 32×32 cells**. Sections 1, 5, 6 and 7 describe the new standard.
 > - The story, races, systems, scope and most of the code are unchanged. Only the art scale and style changed.
 > - The 64 px demo is preserved as the git tag `legacy-64px-demo`. Do not make new 64 px art.
 > - Step-by-step plan, decisions and current status: [`reboot_plan.md`](reboot_plan.md). The work happens on branch `reboot/16px`.
@@ -29,9 +29,9 @@
   ```
 * **Visual & Audio Vibe:**
   * **Visuals: *MOONSHIRE* × *Zelda: The Minish Cap*.**
-    * **From Moonshire:** a soft, calm palette and light, clean chibi silhouettes that read at a glance, punchy combat effects (hit-stop, chunky smoke puffs, screen shake) and a quiet HUD.
-    * **From The Minish Cap:** a lush, detailed world (patterned grass, flowers, rounded layered cliffs, shingled roofs, big set pieces), expressive faces, bouncy animation that winds up before each move, and lots of ambient life (butterflies, sparkling water, swaying flowers, falling leaves).
-    * **Blend rule:** Minish Cap's detail on the world, Moonshire's restraint on colour and UI. Keep the ground calm and low-contrast so Neo, enemies and pickups always stand out.
+    * **From The Minish Cap:** the sprite craft itself, with big heads, big expressive eyes, near-black outlines and clear 3-tone colours. Also a lush, detailed world (patterned grass, flowers, rounded layered cliffs, shingled roofs, big set pieces), bouncy animation that winds up before each move, and lots of ambient life (butterflies, sparkling water, swaying flowers, falling leaves).
+    * **From Moonshire:** a calm overall mood, clean silhouettes that read at a glance, punchy combat effects (hit-stop, chunky smoke puffs, screen shake) and a quiet HUD.
+    * **Blend rule:** Minish Cap for every sprite (characters, enemies, props, tiles); Moonshire for the HUD, the VFX and the calm mood. Keep the ground a little calmer than the characters so Neo, enemies and pickups always stand out.
     * **One pixel grid:** the whole game renders at a **320×180** viewport scaled up by whole numbers, so sprites, effects and UI all share one pixel size.
     * **Lighting:** `PointLight2D` (Ari's Whisp glow, torches, Prism beams) and a dynamic **Day/Night lighting cycle** (`CanvasModulate`).
     * Both games are **style references only**. Never trace or copy their sprites.
@@ -231,13 +231,11 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
   * **Pixel snapping:** `rendering/2d/snap/snap_2d_transforms_to_pixel = true` and `snap_2d_vertices_to_pixel = true`.
   * **Pixel Art Scale:**
     * `16 × 16` world tiles (`TileMapLayer`). The view shows about 20×11 tiles.
-    * **`32 × 32` character cells:** chibi Neo is about `16 × 20` px, two heads tall and about 1.25 tiles tall.
+    * **`32 × 32` character cells:** chibi Neo is about `16–18 × 22–24` px in Minish Cap proportions (the head is about half his height), about 1.5 tiles tall.
     * `48 × 48` mini-boss frames and `64 × 64` (or larger one-off) boss frames.
     * `48 × 48` dialogue portraits.
   * **Camera Setup:** `Camera2D` with `zoom = Vector2(1, 1)`. Never zoom a pixel viewport; change the viewport size instead. `position_smoothing_enabled = true` (`speed = 8.0`).
-  * **Under test** (the Minish Cap blend preview, [`reboot_plan.md`](reboot_plan.md)):
-    * a slightly taller Neo, about `16 × 22`, so his face has room for eye whites and a mouth;
-    * a closer `240 × 135` view (×8 at 1080p, ×16 at 4K) that frames the world more like *Minish Cap*.
+  * **Under test** (the blend preview, [`reboot_plan.md`](reboot_plan.md)): a closer `240 × 135` view (×8 at 1080p, ×16 at 4K) that frames the world more like *Minish Cap*.
   * **Legacy:** the 64 px demo used a 1920×1080 `canvas_items` viewport, 32×32 tiles, 64×64 cells and camera zoom 2.5–3. It is kept only in the git tag `legacy-64px-demo`.
 * **Layered Weapon-Socket Player Architecture (Saves ~85% of Sprite Work):**
   * Weapons and tools are **never** baked into Neo's body sheets. Inside `Player (CharacterBody2D)`:
@@ -254,7 +252,7 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
     ```
   * Sockets keep `z_index = 0`. Front/behind is set by their child order around `BodySprite` (`Player._layer_socket`), so held weapons still Y-sort with Neo behind props.
   * The `Player` script is shared by every scale. Its art files (animations JSON, anchors JSON, VFX sheets and shadow size) are `@export`s, so the 16 px Neo is a different scene, not a different script.
-  * Held weapons are drawn deliberately **oversized** next to the chibi body, Moonshire-style. For example, the Starlight Sword is about 9×17 px against a 16×20 Neo.
+  * Held weapons are drawn deliberately **oversized** next to the chibi body, Moonshire-style. For example, the Starlight Sword is about 9×17 px against a Neo about 23 px tall.
   * **Universal Body Pose Reuse:** Only **4 core combat/exploration poses** (`Idle/Walk`, `Swing_Slash`, `Thrust_Aim`, `Block_Parry`) plus compact traversal poses (`Roll`, `Ledge Hop`, `Swim`, `Dive`) power all **5 Core Weapons (× 3 Forge Tiers) + Shield + 5 Dungeon Tools**. When Arthur upgrades a weapon to Tier 2 or Tier 3, GDScript swaps only a single standalone weapon PNG and VFX tint—zero body re-animation!
 * **Collision Layer Standard (Bitmask Spec):**
   * `Layer 1`: World / Walls / Obstacles
@@ -300,11 +298,11 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
 ### Phase 1R: 16 px Reboot (in progress)
 Full plan and status: [`reboot_plan.md`](reboot_plan.md).
 * **R0 — Vibe test (done):** `scenes/levels/vibe_test.tscn` is a 16 px meadow at 320×180 with placeholder art and a 32×32 placeholder Neo who can walk, run, roll, swing and cut.
-* **R1 — Style guide (next):**
-  * the shared palette and outline rules;
-  * Neo's final model sheet;
+* **R1 — Style guide (in progress, Neo first):**
+  * **Neo's sprite in Minish Cap style**, from his character sheet (`reboot_plan.md` section 11): model sheet, then idle and walk. Nothing else starts until the user approves him in game.
+  * the shared palette (built from Neo's approved colours) and outline rules;
   * tile style rules;
-  * the Moonshire × Minish Cap blend preview, which settles Neo at 16×20 or 16×22 and the view at 320×180 or 240×135.
+  * the blend preview, which settles the view at 320×180 or 240×135.
 * **R2 — Port the core:**
   * new Neo sheets and anchors, plus the Peapod, pea and Ari at 16 px;
   * a retune of `Fx` and the hit materials;
@@ -366,8 +364,10 @@ The rule is: **generate big → shrink → snap to the palette → clean by hand
   * Terrain transitions (dirt, water, sand, …) are 16-variant **corner sets** (see Section 5).
   * Cliffs are a plateau-top 3×3 set plus 2 rows of rock face below it.
 * **Hero & humanoid NPC sprites (Neo, Arthur, Ira, tribal NPCs):**
-  * **Frame cell:** **`32 × 32`**. The body is about `16 × 20`, two heads tall and centred on x = 16. The bottom outline sits at y = 29, and the pivot (feet) is `(16, 30)`.
-  * **Faces:** big head, eyes as the main feature. If the blend preview settles on `16 × 22`, the extra rows go to eye whites and a small mouth (Minish Cap expressiveness).
+  * **Frame cell:** **`32 × 32`**. The body is about `16–18 × 22–24`, centred on x = 16. The bottom outline sits at y = 29, and the pivot (feet) is `(16, 30)`.
+  * **Minish Cap proportions:** the head, hair included, is about half the height. The torso is small, the arms are short stubs with 2 px hands, and the legs are 3–4 px with small boots.
+  * **Faces:** two big eyes, each about 2 × 3 px (a dark pupil and a white highlight), wide apart and just under the bangs. Add a 1–2 px mouth only for strong expressions.
+  * **Design source:** the character's concept sheet in `art_raw/sources/` (for Neo, `neo_concept.jpg`), never an older pixel sprite. The full Neo spec is in `reboot_plan.md` section 11.
   * **3-row layout:** `Row 0 = Facing Down`, `Row 1 = Facing Up`, `Row 2 = Facing Right`. Godot flips (`flip_h`) for **Left**.
   * **Body sheets** (weapons are never drawn in; they come from the sockets). Frame counts are the R0 placeholder counts, and R1 confirms the final ones:
     * `neo_idle_32x32.png`: 4 frames @ 4 FPS (breathing bob).
@@ -386,35 +386,63 @@ The rule is: **generate big → shrink → snap to the palette → clean by hand
 * **Props & buildings:** drawn at native density. The **foot = bottom-centre** of the image (where `AtlasProp` puts its origin). Add every region to the asset manifest.
 
 #### 2. Palette, Outlines & Light
-* **One shared palette** of 32–48 colours, chosen once in R1 and used by every asset. Until then, the R0 placeholder palette in `art_raw/scripts/build_r0_placeholders.py` is the working reference.
-* **Outline:** 1 px, dark plum-grey (`#2a2433` in R0, softer than black).
-  * Characters, props and buildings get outlines.
-  * Ground tiles don't; they use soft shading and a lighter rim where grass meets dirt, water or a cliff edge.
-* **Light:** always from the **top-left**. Use clustered shading (2–4 tones per material), no gradients, no dithering noise, and no semi-transparent pixels except ground shadows.
+* **One shared palette** of 32–48 colours, used by every asset. It is built in R1 from Neo's approved colours: clear and fairly saturated, as in Minish Cap. The earlier 44-colour draft in `assets/palette/` is set aside.
+* **Outline:** 1 px **near-black** around each character, prop and building silhouette (replacing R0's `#2a2433`).
+  * Lines inside a sprite use the darkest tone of that material, not the outline colour.
+  * Ground tiles have no outline; they use soft shading and a lighter rim where grass meets dirt, water or a cliff edge.
+* **Light:** always from the **top-left**. Use 3 tones per material (highlight, base, shadow), with no gradients, no dithering noise, and no semi-transparent pixels except ground shadows. A character uses about 12–16 colours.
 * **Shadows:** a flat dark ellipse under every standing object.
 * **Readability test:** fill a sprite solid black. If you can still tell who or what it is from the silhouette plus one or two signature colours, it works.
 
 #### 3. Division of Labor
 * **Gemini Web App:**
-  1. Character and race **concept / model sheets**: chibi, two heads tall, front / back / side.
+  1. Character and race **model sheets** in Minish Cap sprite style (front, back, right side), made from the character's concept sheet as an attached image.
   2. Building and set-piece concepts (houses, giant trees, shrines).
   3. Title-screen and ending key-art concepts.
 * **Antigravity:**
   1. **Shrink + palette-snap scripts:** scale the Gemini art down to target size, then snap every colour to the shared palette.
-  2. **Hand cleanup:** a 1 px outline, 1–2 px eyes, and no stray pixels.
+  2. **Hand cleanup** to the Minish Cap rules above: a near-black 1 px outline, big 2 × 3 px eyes, 3 tones per material, and no stray pixels.
   3. **Animation:** move pixels from the cleaned idle frame. Never regenerate each frame.
   4. **Tilesets:** 16-variant corner sets, cliffs, plus props and buildings with exact regions in the manifest.
   5. **QA before delivery:** size and grid check, palette check, silhouette test, no stray semi-alpha, and feet on the pivot line. Then Godot-ready PNGs plus the animations / anchors JSON.
 * **Claude Code:** wiring, code, levels and test suites (`tests/verify_*.gd`).
 * **The user:** approves every asset in game before it counts as done.
 
-#### 4. Ready-to-Use Prompt Templates (concepts only; final art is shrunk and cleaned)
+#### 4. Ready-to-Use Gemini Prompts (concepts only; final art is shrunk and cleaned)
 
-* **Neo — model sheet:**
-  > *"Chibi pixel-art character model sheet for a top-down 3/4 action-adventure game, two heads tall, three views in a row: front, back, right side. Style: soft pastel palette and clean readable silhouette like MOONSHIRE, with the expressive big-eyed faces of The Legend of Zelda: The Minish Cap. Flat colours, thick dark plum outline, light from the top-left, no gradients, no anti-aliasing, plain flat #FF00FF background. Character: Neo, 17-year-old hero with big spiky ice-blue hair, light-blue eyes, dark navy cloak with a small gold charm on the right collar, silver chestplate, brown belt, dark boots, unarmed hands relaxed at sides."*
+Attach the character's concept sheet from `art_raw/sources/` to every character prompt. Don't attach screenshots from Minish Cap or other games: Gemini tends to copy the character it sees instead of borrowing the style. The words below describe the style.
 
-* **Peapod enemy — model sheet:**
-  > *"Chibi pixel-art enemy model sheet for a top-down 3/4 action-adventure game, front / back / right side views. Soft pastel palette like MOONSHIRE, Minish Cap-style cartoon expression. Flat colours, thick dark plum outline, light from the top-left, plain flat #FF00FF background. Creature: 'Peapod', a mischievous plant monster with a round green pea-pod head, a leafy crest and a puckered spitting mouth, standing on 4 short thorny spider-like vine legs."*
+* **Neo — model sheet** (attach `art_raw/sources/neo_concept.jpg`):
+  > *"Use the attached character sheet as the design reference. Redraw this same character, Neo, as a sprite for a top-down action-adventure game, in the pixel-art style of The Legend of Zelda: The Minish Cap (Game Boy Advance).*
+  >
+  > *Layout: three sprites side by side on one plain, flat, solid #FF00FF magenta background, with nothing else in the image: front view (facing the camera), back view, and right side view (facing right). All three are the same height, with their feet on the same line and even spacing.*
+  >
+  > *Pixel style:*
+  > *- True low-resolution pixel art. Each sprite is about 18 pixels wide and 24 pixels tall on a 32×32 pixel grid, scaled up so every pixel is a crisp, equal-sized square. No anti-aliasing, blur or half pixels.*
+  > *- Chibi proportions: the head and hair take up about half of the sprite's height. Small body, short stubby arms with tiny hands, short legs and two small boots.*
+  > *- Big expressive eyes: each eye is about 2 pixels wide and 3 pixels tall, with a dark pupil and a white highlight, set wide apart just under the bangs.*
+  > *- A 1-pixel near-black outline around the whole sprite. Lines inside the sprite use a darker shade of that colour, not black.*
+  > *- Clear, bright, fairly saturated colours with 3 shades per material (light, base, shadow), lit from the top-left. About 12–16 colours in total. No gradients, dithering, noise or texture.*
+  > *- Simple shapes: the hair is a few big clumps with small highlights, and the armour is simple silver shapes with one highlight each.*
+  >
+  > *Keep his design from the character sheet, simplified:*
+  > *- messy, shaggy ice-blue hair with bangs over the forehead (his most recognisable feature)*
+  > *- big light-blue eyes*
+  > *- a dark navy scarf wrapped around his neck, with a small gold pin on his right collar*
+  > *- silver shoulder plates and a silver chestplate over a dark navy tunic, with one brown strap across the chest*
+  > *- a long, tattered dark navy cape behind him: visible at his sides in the front view, covering his back in the back view*
+  > *- a brown belt, dark olive-brown trousers, silver knee guards, brown boots and dark gloves*
+  >
+  > *He stands idle, relaxed, with empty hands at his sides. Leave out the sword, the shield, any text or labels, the ground shadow and any scenery. He is an original character: no pointed cap, no pointed ears, no green tunic."*
 
-* **Dawnhearth / Arthur's Yard tiles & props (16×16 grid):**
-  > *"Top-down 3/4 pixel-art tileset concept on a strict 16x16 grid, lush detailed world in the style of The Legend of Zelda: The Minish Cap with a soft calm MOONSHIRE palette. Include: patterned meadow grass, dirt path with soft grass edges, pond water with a sandy bank, a rounded cliff with a layered rock face, cuttable bush and tall grass (whole and cut), boulders, wildflowers, a round leafy oak, a pine, a wooden fence. Light from the top-left, outlines on objects only, flat solid background."*
+* **Neo — reroll lines** (send in the same Gemini chat when a result is close but off):
+  * Too detailed: *"Simpler and chunkier: bigger head and eyes, fewer colours, fewer small details. Keep everything else the same."*
+  * Not crisp: *"Make it true pixel art: every pixel a clean, equal square on a strict grid, with no soft edges or anti-aliasing."*
+  * Hair drifting: *"Keep his hair ice-blue and shaggy like the character sheet, in 4–5 big clumps with bangs over the forehead."*
+  * Looks like another game's hero: *"Follow the character sheet's design only. Remove anything that looks like a different game character."*
+
+* **Peapod enemy — model sheet** (attach `art_raw/sources/peapod_concept.jpg`; used after Neo is approved):
+  > *"Use the attached concept as the design reference. Redraw this creature as a sprite for a top-down action-adventure game, in the pixel-art style of The Legend of Zelda: The Minish Cap (Game Boy Advance). Three views side by side (front, back, right side) on a plain, flat, solid #FF00FF background. True low-resolution pixel art, about 20 pixels tall on a 32×32 grid, every pixel a crisp square, no anti-aliasing. 1-pixel near-black outline, 3 shades per colour, lit from the top-left, no gradients or dithering, no shadow. Creature: 'Peapod', a mischievous plant monster with a round green pea-pod head, a leafy crest and a puckered spitting mouth, on 4 short thorny spider-like vine legs."*
+
+* **Dawnhearth / Arthur's Yard tiles & props** (used after Neo is approved):
+  > *"Top-down pixel-art tileset concept on a strict 16×16 grid, in the style of The Legend of Zelda: The Minish Cap (Game Boy Advance): lush and detailed, with clear colours, and the ground a little calmer than the characters. Include patterned meadow grass, a dirt path with soft grass edges, pond water with a sandy bank, a rounded cliff with a layered rock face, a cuttable bush and tall grass (whole and cut), boulders, wildflowers, a round leafy oak, a pine and a wooden fence. Light from the top-left. Near-black outlines on objects only, none on ground tiles. Plain, flat, solid background."*

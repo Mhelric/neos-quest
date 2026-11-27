@@ -59,8 +59,14 @@ const DIAGONAL_THRESHOLD: float = 0.3
 
 @export_group("Roll")
 @export var roll_speed: float = 260.0
-## Speed multiplier at the end of the roll (eases from 1.0 down to this).
+## Share of the roll spent at full speed before it eases toward its exit speed.
+@export_range(0.0, 1.0) var roll_hold: float = 0.45
+## Exit speed with no direction held, as a share of the roll speed. With a
+## direction held, the roll eases toward walk or run speed instead.
 @export var roll_end_speed_scale: float = 0.35
+## From this share of the roll on, a held direction ends it early (as does
+## attack, shield or roll), so Neo flows straight into walking or running.
+@export_range(0.0, 1.0) var roll_cancel_point: float = 0.8
 @export var roll_iframe_time: float = 0.35
 @export var roll_cooldown: float = 0.12
 
@@ -76,6 +82,8 @@ const DIAGONAL_THRESHOLD: float = 0.3
 ## 0 = Neo plants his feet while shielding and the d-pad only turns him.
 ## Raise it once a shield-walk animation exists (otherwise he glides).
 @export var shield_move_speed: float = 0.0
+## Body sprite shift while asleep in bed (when the sheet has `sleep_down`).
+@export var sleep_sprite_offset: Vector2 = Vector2(0, -4.0)
 @export var parry_window: float = 0.3
 ## Minimum dot(facing, direction to attacker) for the shield to cover a hit.
 @export var shield_cover_dot: float = 0.35
@@ -156,7 +164,11 @@ func _ready() -> void:
 
 	_setup_vfx()
 	_setup_shadow()
-	shield_sprite.offset = Vector2(16, 16) - _vec2(_anchors.get("shield_pivot", [16, 16]))
+	# Centred sprite: shift so the shield's pivot (grip) sits on the socket.
+	var shield_frame: Vector2 = Vector2(32, 32)
+	if shield_sprite.texture != null:
+		shield_frame = shield_sprite.texture.get_size() / Vector2(shield_sprite.hframes, shield_sprite.vframes)
+	shield_sprite.offset = shield_frame / 2.0 - _vec2(_anchors.get("shield_pivot", [16, 16]))
 	apply_weapon(weapon)
 
 	GameState.equipment_changed.connect(_on_equipment_changed)
@@ -349,7 +361,7 @@ func _enter_state(s: State) -> void:
 		State.SLEEP:
 			velocity = Vector2.ZERO
 			var has_sleep: bool = body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sleep_down")
-			body_sprite.offset = _base_sprite_offset + (Vector2(0, -4.0) if has_sleep else Vector2(0, 6.0))
+			body_sprite.offset = _base_sprite_offset + (sleep_sprite_offset if has_sleep else Vector2(0, 6.0))
 			z_index = 1
 	_play_state_animation(true)
 	if s == State.RECOIL:
@@ -374,9 +386,7 @@ func _physics_free_move(delta: float) -> void:
 	if _try_start_action():
 		return
 	if _input_dir != Vector2.ZERO:
-		var speed: float = move_speed
-		if is_running:
-			speed = dash_speed if _dash_left > 0.0 else run_speed
+		var speed: float = _move_target_speed()
 		velocity = velocity.move_toward(_input_dir * speed, acceleration * (2.0 if _dash_left > 0.0 else 1.0) * delta)
 		_update_facing(_input_dir)
 		if state != State.MOVE:
@@ -390,7 +400,31 @@ func _physics_free_move(delta: float) -> void:
 func _physics_roll() -> void:
 	var duration: float = _animation_length(&"roll")
 	var t: float = clampf(_state_time / duration, 0.0, 1.0) if duration > 0.0 else 1.0
-	velocity = _roll_dir * roll_speed * _roll_boost * lerpf(1.0, roll_end_speed_scale, t)
+	var start_speed: float = roll_speed * _roll_boost
+	# Full speed, then ease toward walk/run speed (direction held) or a stop,
+	# so there's no slow-down dip before Neo moves on.
+	var exit_speed: float = _move_target_speed() if _input_dir != Vector2.ZERO else start_speed * roll_end_speed_scale
+	velocity = _roll_dir * lerpf(start_speed, exit_speed, smoothstep(roll_hold, 1.0, t))
+	if t < roll_cancel_point:
+		return
+	if _try_start_action():
+		return
+	if _input_dir != Vector2.ZERO:
+		_roll_into_move()
+
+
+## Ends a roll straight into walking or running in the held direction,
+## keeping the roll's speed if it's still faster.
+func _roll_into_move() -> void:
+	var carry: float = maxf(velocity.length(), _move_target_speed())
+	_change_state(State.MOVE)
+	velocity = _input_dir.normalized() * carry
+
+
+func _move_target_speed() -> float:
+	if is_running:
+		return dash_speed if _dash_left > 0.0 else run_speed
+	return move_speed
 
 
 func _physics_slash(delta: float) -> void:
@@ -430,6 +464,9 @@ func _physics_shield_hold(delta: float) -> void:
 	else:
 		# Strafe: facing stays locked while the shield is up.
 		velocity = velocity.move_toward(_input_dir * shield_move_speed, acceleration * delta)
+	# Switch between the planted guard and the shield-walk sheet (if any).
+	if _state_animation_base() != StringName(String(body_sprite.animation).rsplit("_", true, 1)[0]):
+		_play_state_animation(true)
 
 
 func _physics_recoil(delta: float) -> void:
@@ -513,7 +550,10 @@ func _try_start_action() -> bool:
 func _on_body_animation_finished() -> void:
 	match state:
 		State.ROLL:
-			_change_state(State.MOVE if _input_dir != Vector2.ZERO else State.IDLE)
+			if _input_dir != Vector2.ZERO:
+				_roll_into_move()
+			else:
+				_change_state(State.IDLE)
 		State.RECOIL:
 			_change_state(State.IDLE)
 		State.SLASH:
@@ -708,6 +748,8 @@ func _state_animation_base() -> StringName:
 		State.SLASH, State.RECOIL:
 			return &"swing"
 		State.SHIELD_HOLD:
+			if shield_move_speed > 0.0 and _input_dir != Vector2.ZERO and body_sprite.sprite_frames != null 					and body_sprite.sprite_frames.has_animation(StringName("shield_walk_%s" % _dir_name())):
+				return &"shield_walk"
 			return &"block"
 		State.SHIELD_PARRY:
 			return &"parry"

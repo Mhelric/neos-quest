@@ -12,6 +12,10 @@ signal broken
 @export var broken_region: Rect2 = Rect2()
 @export var hits_to_break: int = 1
 @export var drop_table: StringName = &""
+## Optional in-between frames played after the hit (e.g. the middle frames
+## of a 4-frame smash strip) before settling on `broken_region`.
+@export var break_sequence: Array[Rect2] = []
+@export var break_fps: float = 12.0
 
 var is_broken: bool = false
 var _hits: int = 0
@@ -60,6 +64,24 @@ func break_apart(source_position: Vector2) -> void:
 		hit_surface = null
 	base_size = Vector2.ZERO  # remnants never block
 	disable_foliage_motion()
+	if not break_sequence.is_empty():
+		var tween: Tween = create_tween()
+		for r: Rect2 in break_sequence:
+			tween.tween_callback(_show_region.bind(r))
+			tween.tween_interval(1.0 / break_fps)
+		tween.tween_callback(_settle_broken)
+	else:
+		_settle_broken()
+	if drop_table != &"":
+		_spawn_drop.call_deferred(scene, global_position + Vector2(0, -1), drop_table)
+	broken.emit()
+
+
+func _show_region(r: Rect2) -> void:
+	region = r
+
+
+func _settle_broken() -> void:
 	if broken_region.size != Vector2.ZERO:
 		region = broken_region
 		# Stubble, shards and planks are low: they lie flat under Neo
@@ -67,9 +89,6 @@ func break_apart(source_position: Vector2) -> void:
 		flat_on_floor = true
 	else:
 		visible = false
-	if drop_table != &"":
-		_spawn_drop.call_deferred(scene, global_position + Vector2(0, -1), drop_table)
-	broken.emit()
 
 
 func _spawn_drop(scene: Node, pos: Vector2, table: StringName) -> void:

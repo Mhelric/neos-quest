@@ -10,12 +10,18 @@ extends Node2D
 
 signal arrived
 
-const ANIMATIONS_PATH: String = "res://data/ari_whisp_animations.json"
 const DIALOGUE_PATH: String = "res://data/dialogue/ari.json"
 const SPEAKER_ID: String = "ari"
 
 enum Mode { FOLLOW, SCRIPTED }
 
+@export_file("*.json") var animations_path: String = "res://data/ari_whisp_animations.json"
+## Scales her shoulder-follow offsets (1 = 64 px Neo, about 0.5 for the 16 px Neo).
+@export var follow_scale: float = 1.0
+@export var shadow_size: Vector2i = Vector2i(16, 5)
+## Off for the 16 px build until the pixel dialogue box exists (R2): the
+## 1080p bubbles would cover the 320x180 view. She reacts with a mood instead.
+@export var speech_enabled: bool = true
 @export var hover_height: float = 30.0
 @export var bob_amount: float = 2.5
 @export var follow_sharpness: float = 4.0
@@ -50,9 +56,9 @@ var _hop: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"companion")
-	sprite.sprite_frames = SpriteSheetLoader.build_directional(ANIMATIONS_PATH)
+	sprite.sprite_frames = SpriteSheetLoader.build_directional(animations_path)
 	sprite.animation_finished.connect(_on_animation_finished)
-	shadow.texture = ShadowTexture.get_ellipse(Vector2i(16, 5))
+	shadow.texture = ShadowTexture.get_ellipse(shadow_size)
 	glow.texture = _glow_texture()
 	_last_pos = global_position
 	_play("idle")
@@ -99,10 +105,13 @@ func _process(delta: float) -> void:
 func interact(player: Player) -> void:
 	if Dialogue.is_talking() or mode != Mode.FOLLOW:
 		return
+	player.face(global_position - player.global_position)
+	if not speech_enabled:
+		_set_mood("happy")
+		return
 	var lines: Array = book.pick_talk(context())
 	if lines.is_empty():
 		return
-	player.face(global_position - player.global_position)
 	Dialogue.talk(self, lines, SPEAKER_ID)
 
 
@@ -143,7 +152,7 @@ func context() -> Dictionary:
 
 
 func bark(event: StringName) -> bool:
-	if not Settings.ari_chatter or Dialogue.is_talking() or mode != Mode.FOLLOW:
+	if not speech_enabled or not Settings.ari_chatter or Dialogue.is_talking() or mode != Mode.FOLLOW:
 		return false
 	var b: Dictionary = book.pick_bark(String(event), context())
 	if b.is_empty():
@@ -261,7 +270,7 @@ func _follow_target() -> Vector2:
 			offset = Vector2(24, -10)
 		_:
 			offset = Vector2(-22, -14)
-	return _player.global_position + offset
+	return _player.global_position + offset * follow_scale
 
 
 func _update_animation(moved: Vector2, speed: float) -> void:
@@ -323,7 +332,7 @@ func _bind_player() -> void:
 
 
 func _on_player_sat(seat: Node) -> void:
-	if mode != Mode.FOLLOW or Dialogue.is_talking() or seat == null:
+	if not speech_enabled or mode != Mode.FOLLOW or Dialogue.is_talking() or seat == null:
 		return
 	var talk_name: String = String(seat.get(&"react_talk_id"))
 	if talk_name == "":

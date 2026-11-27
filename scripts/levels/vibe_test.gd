@@ -48,12 +48,23 @@ const TREES: Array = [
 	["blossom", 96, 126], ["oak", 64, 214], ["pine", 330, 190],
 ]
 const BUSHES: Array[Vector2] = [
-	Vector2(126, 118), Vector2(142, 112), Vector2(252, 128), Vector2(266, 138),
+	Vector2(110, 150), Vector2(98, 160), Vector2(252, 128), Vector2(266, 138),
 	Vector2(176, 246), Vector2(192, 252), Vector2(240, 210), Vector2(412, 192),
 ]
 const ROCKS: Array = [["rock_big", 326, 134], ["rock_small", 452, 140], ["rock_small", 232, 300], ["rock_big", 104, 300]]
 ## Tall grass patch (south-west): top-left of the patch, columns x rows.
 const GRASS_PATCH: Rect2 = Rect2(30, 236, 6, 4)
+
+## Arthur's house (assets/tilesets/buildings_16px/manifest.json): its foot
+## line sits at HOUSE_FOOT, facing the clearing. The image's foot point is
+## (72, 102); the door cell's top-left is (30, 72).
+const HOUSE_TEX: Texture2D = preload("res://assets/tilesets/buildings_16px/arthurs_house_16px.png")
+const HOUSE_FOOT: Vector2 = Vector2(204, 112)
+const HOUSE_IMAGE_FOOT: Vector2 = Vector2(72, 102)
+const HOUSE_SCENE: String = "res://scenes/levels/arthurs_house_16.tscn"
+
+## Sandbox only: Ari tags along when the vibe test is started directly.
+@export var ari_in_sandbox: bool = true
 
 
 func _ready() -> void:
@@ -62,23 +73,20 @@ func _ready() -> void:
 		_paint_ground(ground)
 	if Engine.is_editor_hint():
 		return
+	if ground != null:
+		_paint_lively_water(ground)
 	_build_props()
+	_build_house()
 	_build_bounds()
 	_build_water_and_cliff_collision()
-	GameState.has_sword = true
-	GameState.has_shield = false
-	# The 64 px-era HUD and pause menu don't fit a 320x180 view yet (R2).
-	HUD.visible = false
-	HUD.set_process(false)
-	PauseMenu.process_mode = Node.PROCESS_MODE_DISABLED
+	var started_here: bool = SceneTransition.last_spawn_id == &""
+	if started_here:
+		# Straight into the sandbox: sword in hand, shield still in the chest.
+		GameState.has_sword = true
+		GameState.has_shield = false
+		if ari_in_sandbox:
+			GameState.set_flag(&"ari_joined")
 	super._ready()
-
-
-func _exit_tree() -> void:
-	if Engine.is_editor_hint():
-		return
-	HUD.set_process(true)
-	PauseMenu.process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 # --------------------------------------------------------------- ground
@@ -107,6 +115,30 @@ func _paint_ground(layer: TileMapLayer) -> void:
 			else:
 				atlas = Vector2i(c, 9 + (y - PLATEAU.end.y))
 			layer.set_cell(Vector2i(x, y), SRC, atlas)
+
+
+## Swaps the pond to the code-drawn lively water (assets/tilesets/water_16px/)
+## and brings it to life with a WaterLife node. Runtime only: the editor keeps
+## the placeholder water so r0_overworld.tres is never touched.
+func _paint_lively_water(layer: TileMapLayer) -> void:
+	var ts: TileSet = layer.tile_set.duplicate() as TileSet
+	var src: int = WaterLife.add_lively_source(ts)
+	layer.tile_set = ts
+	for y: int in H_TILES:
+		for x: int in W_TILES:
+			var cell := Vector2i(x, y)
+			var idx: int = _corner_index(cell, WATER_VERTS)
+			if idx > 0:
+				layer.set_cell(cell, src, WaterLife.tile_for(idx, cell))
+	if get_node_or_null(^"WaterLife") != null:
+		return
+	var life := WaterLife.new()
+	life.name = "WaterLife"
+	life.lily_pads = 4
+	life.leaves = 3
+	life.fish = 2
+	add_child(life)
+	life.layer_path = life.get_path_to(layer)
 
 
 ## Which of the cell's 4 corners lie in `verts`: TL | TR<<1 | BL<<2 | BR<<3.
@@ -168,11 +200,57 @@ func _build_props() -> void:
 	for gy: int in int(GRASS_PATCH.size.y):
 		for gx: int in int(GRASS_PATCH.size.x):
 			var pos: Vector2 = GRASS_PATCH.position + Vector2(gx * 14 + rng.randi_range(-2, 2) + (gy % 2) * 7, gy * 12 + rng.randi_range(-1, 1))
-			Breakable.make(self, "TallGrass", PROPS, _rect(regions["grass"]), _rect(regions["grass_cut"]), &"grass", pos, Vector2(8, 4))
+			# No base: Neo walks through tall grass (it bends and rustles) and cuts it.
+			var tuft: Breakable = Breakable.make(self, "TallGrass", PROPS, _rect(regions["grass"]), _rect(regions["grass_cut"]), &"grass", pos, Vector2.ZERO)
+			tuft.bend_on_touch = true
 
 
 func _rect(v: Array) -> Rect2:
 	return Rect2(float(v[0]), float(v[1]), float(v[2]), float(v[3]))
+
+
+# --------------------------------------------------------------- house
+
+## Arthur's house with its swinging door; walking into the doorway enters
+## arthurs_house_16.tscn (spawn `from_yard`). Coming back out lands on the
+## `from_house` marker in front of the door.
+func _build_house() -> void:
+	var house := StaticBody2D.new()
+	house.name = "ArthursHouse"
+	house.collision_layer = 1
+	house.collision_mask = 0
+	house.position = HOUSE_FOOT
+	add_child(house)
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = HOUSE_TEX
+	sprite.centered = false
+	sprite.offset = -HOUSE_IMAGE_FOOT
+	house.add_child(sprite)
+	# Wall base (image rect x 16-136, y 70-100) with the doorway (x 34-54) left open.
+	for r: Rect2 in [Rect2(16, 70, 18, 30), Rect2(54, 70, 82, 30), Rect2(34, 70, 20, 18)]:
+		var shape := CollisionShape2D.new()
+		var box := RectangleShape2D.new()
+		box.size = r.size
+		shape.shape = box
+		shape.position = r.get_center() - HOUSE_IMAGE_FOOT
+		house.add_child(shape)
+	var door := BuildingDoor.new()
+	door.name = "Door"
+	door.position = Vector2(30, 72) - HOUSE_IMAGE_FOOT
+	house.add_child(door)
+	var trigger := DoorTrigger.new()
+	trigger.name = "FrontDoor"
+	trigger.target_scene = HOUSE_SCENE
+	trigger.target_spawn = &"from_yard"
+	trigger.arrive_facing = Vector2.UP
+	trigger.position = Vector2(44, 95) - HOUSE_IMAGE_FOOT
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(16, 10)
+	cs.shape = rect
+	trigger.add_child(cs)
+	house.add_child(trigger)
 
 
 # --------------------------------------------------------------- collision

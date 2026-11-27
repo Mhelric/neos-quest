@@ -1,0 +1,25 @@
+{
+  "_notes": "Interior doors, code-drawn by Claude Code (art_raw/scripts/build_water_and_doors_16px.py) from assets/palette/neos_quest_16px.hex. 5 frames per row: closed, 25, 50, 70, 90 degrees open. Play a row forwards to open, backwards to close. Shown live in scenes/levels/water_preview.tscn.",
+  "door_interior_front_5f.png": {
+    "cell": [32, 48],
+    "size": [160, 96],
+    "rows": ["open inward (swings away, into the far room)", "open outward (swings toward the viewer, into this room)"],
+    "use": "A door in a wall face you see from the front (the 2-tile north wall face).",
+    "pivot": [16, 36],
+    "pivot_note": "The doorway's bottom centre (the floor line). Cell y 4..36 covers the 32 px wall face; the outward swing reaches down to y 45.",
+    "opening": {"x": [7, 25], "y": [10, 36], "size": [18, 26]},
+    "fps": 12.0
+  },
+  "door_interior_side_5f.png": {
+    "cell": [64, 64],
+    "size": [320, 128],
+    "rows": ["swing east (right)", "swing west (left)"],
+    "use": "A door in a cutaway side wall (16 px wide wall top with a 32 px gap, like the divider in arthurs_house_16). For a door in a room's east wall, east = outward and west = inward.",
+    "gap_in_cell": {"x": [24, 40], "y": [30, 62]},
+    "hinges": [[32, 31], [32, 61]],
+    "leaf": "a pair of half-leaves, 15 px long, 2 px thick and 7 px tall each (low and thin, like the cutaway walls that show no height); open, each sticks out ~15 px",
+    "in_game": "scripts/components/interior_side_door.gd (InteriorSideDoor), used for the divider doorway in arthurs_house_16",
+    "placement": "position the cell so its gap (24, 30) lands on the wall gap's top-left corner",
+    "fps": 12.0
+  }
+}
