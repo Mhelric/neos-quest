@@ -1,6 +1,7 @@
 # Dawnhearth Field — Layout Blueprint (16 px)
 
-> **Status: built and playable** (`scenes/levels/dawnhearth_field.tscn`, `scripts/levels/dawnhearth_field.gd`, tested by `tests/verify_field.gd`).
+> **Status: v1 built and playable on `main`** (`scenes/levels/dawnhearth_field.tscn`, `scripts/levels/dawnhearth_field.gd`, tested by `tests/verify_field.gd`).  
+> **v2 Cliff-Valley Overhaul Planned:** See [`overworld_terrain_architecture.md`](overworld_terrain_architecture.md) for the approved *Moonshire × Minish Cap* 2-tier cliff-wall, solid forest canopy, waterfall, front-only stairs, and enterable starter cliff grotto redesign that will replace v1's rectangular plateaus and tree-ring border.
 > Antigravity drew the first version of this layout (8 zones, 68 × 44 tiles). Claude Code polished it into this blueprint and built it in the game. **The constants at the top of `dawnhearth_field.gd` are the source of truth.** When the layout changes, change them, rerun `verify_field` (it re-renders the map below) and update this file.
 
 ![Dawnhearth field, rendered from the game at 1:1](images/dawnhearth_field_map.png)

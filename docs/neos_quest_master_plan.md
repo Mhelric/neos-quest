@@ -4,10 +4,10 @@
 > This is the **complete, locked-in Master Plan** for *Neo's Quest*. It covers the core identity, scope guardrails, all 13 races of Philadeia, the **Prism of Dawn** & **The 5 Prismatic Regalia (Crowned Shards)**, the **5 Core Weapons + 5 Dungeon Gimmick Tools**, the **4 Defy Destiny Endings**, the **Godot 4.x low-res pixel art specs**, the **Roadmap**, and your **Claude Code + Antigravity + Gemini Web App** production workflow.
 
 > [!IMPORTANT]
-> **Art direction reboot (2026-11-26).** The game moved from 64×64 "HD-pixel" art to a **16 px low-res look** that blends **MOONSHIRE** (Challacade) and **The Legend of Zelda: The Minish Cap**. The whole game now renders at **320×180** with **16×16 tiles** and a **chibi Neo (about 16–18 × 22–24 px, Minish Cap proportions) in 32×32 cells**. Sections 1, 5, 6 and 7 describe the new standard.
+> **Art direction reboot (2026-11-26) — merged to `main`.** The game moved from 64×64 "HD-pixel" art to a **16 px low-res look** that blends **MOONSHIRE** (Challacade) and **The Legend of Zelda: The Minish Cap**. The whole game now renders at **320×180** with **16×16 tiles** and a **chibi Neo (about 16–18 × 22–24 px, Minish Cap proportions) in 32×32 cells**. Sections 1, 5, 6 and 7 describe the current standard.
 > - The story, races, systems, scope and most of the code are unchanged. Only the art scale and style changed.
 > - The 64 px demo is preserved as the git tag `legacy-64px-demo`. Do not make new 64 px art.
-> - Step-by-step plan, decisions and current status: [`reboot_plan.md`](reboot_plan.md). The work happens on branch `reboot/16px`.
+> - Step-by-step reboot plan: [`reboot_plan.md`](reboot_plan.md). Overworld cliff-wall & terrain standard for all 6 regions: [`overworld_terrain_architecture.md`](overworld_terrain_architecture.md).
 
 ---
 
@@ -29,8 +29,8 @@
   ```
 * **Visual & Audio Vibe:**
   * **Visuals: *MOONSHIRE* × *Zelda: The Minish Cap*.**
-    * **From The Minish Cap:** the sprite craft itself, with big heads, big expressive eyes, near-black outlines and clear 3-tone colours. Also a lush, detailed world (patterned grass, flowers, rounded layered cliffs, shingled roofs, big set pieces), bouncy animation that winds up before each move, and lots of ambient life (butterflies, sparkling water, swaying flowers, falling leaves).
-    * **From Moonshire:** a calm overall mood, clean silhouettes that read at a glance, punchy combat effects (hit-stop, chunky smoke puffs, screen shake) and a quiet HUD.
+    * **From The Minish Cap:** the sprite craft itself, with big heads, big expressive eyes, near-black outlines and clear 3-tone colours. Also a lush, detailed world (patterned grass, flowers, rounded layered cliffs, solid overlapping forest canopies, shingled roofs, big set pieces), interconnected "outdoor room" exploration loops, bouncy animation that winds up before each move, and lots of ambient life (butterflies, sparkling water, waterfalls, swaying flowers, falling leaves).
+    * **From Moonshire:** cliffs used directly as organic overworld walls and carved valleys (with caves punched into cliff faces), a calm overall mood, clean silhouettes that read at a glance, punchy combat effects (hit-stop, chunky smoke puffs, screen shake) and a quiet HUD.
     * **Blend rule:** Minish Cap for every sprite (characters, enemies, props, tiles); Moonshire for the HUD, the VFX and the calm mood. Keep the ground a little calmer than the characters so Neo, enemies and pickups always stand out.
     * **One pixel grid:** the whole game renders at a **320×180** viewport scaled up by whole numbers, so sprites, effects and UI all share one pixel size.
     * **Lighting:** `PointLight2D` (Ari's Whisp glow, torches, Prism beams) and a dynamic **Day/Night lighting cycle** (`CanvasModulate`).
@@ -79,7 +79,7 @@
   * **Roll (Available from Start):** Quick dodge burst with brief invincibility frames (i-frames) to evade attacks or roll into trees/obstacles.
   * **Run (Available from Start):** Shift / L3 (toggle by default, hold in Settings). Free, no Energy cost.
   * **Dash (Unlocked with 1st Prismatic Regalia in Dungeon 1):** An upgrade to the run. Every run starts with a high-speed burst that costs a little Energy, lets Neo cross gap hazards and chains aggressive combat dodges.
-  * **Contextual One-Way Ledge Hopping (Available from Start):** When Neo stands facing a one-way cliff/ledge edge, a subtle contextual prompt appears; pressing the **Interact / A button (`action_interact`)** hops Neo cleanly down the ledge with a crisp jump arc and shadow (zero extra buttons needed on PC/Android, and prevents accidental cliff fall-offs during combat!). Climbing back up uses stairs, elevation paths, **Vine-Hookshot** anchors, or **Spear** vaults.
+  * **Contextual One-Way Ledge Hopping & Orthogonal Front Stairs (Available from Start):** When Neo stands facing a clear south-facing cliff/ledge edge, a subtle contextual prompt appears; pressing the **Interact / A button (`action_interact`)** hops Neo cleanly down the ledge with a crisp jump arc and shadow (zero extra buttons needed on PC/Android, and prevents accidental cliff fall-offs during combat!). Climbing back up uses strictly **orthogonal front-facing (north–south) carved cliff stairs** (no diagonal stair slopes), **Vine-Hookshot** anchors, or **Spear** vaults.
   * **Water Traversal & Energy-Limited Swimming:**
     * **Shallow Water (Ankle-Deep):** Neo wades slightly slower with water-splash particles and retains full combat & tool usage.
     * **Deep Calm Water (Available from Start):** Neo swims while continuously draining his **Auto-Recharging Energy Bar**; hitting `0` Energy sputters/drowns him for `½ Heart` and resets him safely to the last dry bank. Weapons and tools are stowed while swimming (making water risky!), leaving movement and a quick **Swim-Dash burst** (costs extra Energy). Expanding the Energy Bar with **Prism Vessels** naturally unlocks longer swims and early semi-open hub shortcuts!
@@ -263,10 +263,10 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
   * `Layer 6`: Enemy Hurtbox (`Area2D`)
   * `Layer 7`: Enemy Attack / Projectile Hitbox (`Area2D` — e.g. Peapod seeds)
   * `Layer 8`: Interactables / Chests / Statues / Doors / Push-Blocks / One-Way Ledge Triggers
-* **Terrain Transitions (16-variant corner sets):**
-  * Dirt, water, sand and similar ground types each come as a set of 16 tiles. The map marks which tile **corners** belong to the terrain, and each tile picks its variant from its 4 corners (index = TL | TR<<1 | BL<<2 | BR<<3).
-  * The edges blend into grass inside the tile art, so tiles never need hand-picking. See `scripts/levels/vibe_test.gd` and `art_raw/scripts/build_r0_placeholders.py`.
-  * Every tile also carries `ground` custom data (`grass`, `dirt`, `stone`, `wood`, `water`) for footstep dust.
+* **Overworld Terrain & Cliff-Wall Architecture (`OverworldTerrain`, full spec in [`overworld_terrain_architecture.md`](overworld_terrain_architecture.md)):**
+  * **Carved-Valley & "Outdoor Room" Grammar:** Every overworld zone uses smooth continuous camera scrolling inside natural terrain walls—**2-tier stepped cliffs** (`0` = valley floor, `1` = walkable terrace/cliff rim, `2` = high scenic cliff wall) paired with **solid overlapping forest-canopy walls**, organic curved water basins, **animated cliff waterfalls**, and **cliff-face caves** (enterable grottos + cracked Axe/Bomb walls).
+  * **Readable 2D Terrain-Grid Authoring:** Instead of building maps from rectangular `Rect2i` arrays or opaque `.tscn` tile bytes, zones author `HEIGHT_MAP` (`0`/`1`/`2`/`T`), `SURFACE_MAP` (`.`, `d`, `~`, `c`), and `FEATURE_MAP` (`S` front stairs, `W` waterfall, `G` cave grotto, `X` cracked wall, `B` bridge). A reusable `OverworldTerrain` builder resolves all convex + concave (inner) corners, 2-tier stacked faces, canopy overhangs, Layer 1 collisions, `LedgeEdge` hop zones, and multi-tier `terrain_height(pos)` automatically across all 6 regions (while preserving editor-painted `TileMapLayer` overrides).
+  * **Terrain Transitions (16-variant corner sets):** Dirt, water, sand and similar ground types each come as a set of 16 tiles. The map marks which tile **corners** belong to the terrain, and each tile picks its variant from its 4 corners (index = `TL | TR<<1 | BL<<2 | BR<<3`). Every tile carries `ground` custom data (`grass`, `dirt`, `stone`, `wood`, `water`) for footstep dust.
 * **TileMapLayer Custom Data & Traversal States (Godot 4):**
   * **Terrain Custom Data Layers:** Tag water tiles with `water_type` (`shallow`, `deep`, `current`) and cliff edges with `ledge_dir` (`Vector2i`, e.g. `DOWN`/`LEFT`/`RIGHT`) so Neo's controller knows when to trigger the contextual `A / Interact` hop prompt, splash particles, or Energy-draining swim state without spawning hundreds of extra Area2Ds.
   * **Expanded Player State Machine:** Phase 1 core (`IDLE`, `MOVE`, `ROLL`, `SLASH`, `SHIELD_HOLD`, `SHIELD_PARRY`, `HURT`) expands cleanly in Phases 2–3 with `LEDGE_HOP` (briefly disables Layer 1 collision during the parabolic jump arc + shadow offset), `SWIM`, `SWIM_DASH`, `DIVE` (temporary invulnerability + passes under water grates), and `DROWN_RESPAWN` (resets Neo to `last_safe_pos` for `½ Heart`).
@@ -295,20 +295,14 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
      * Holding Shield blocks the seed; pressing Shield within a `0.3s` parry window reflects the seed back at `1.8×` speed (`is_reflected = true`), putting the Peapod into a `STUNNED` state for Neo to rush in and finish with Sword slashes.
   5. **Scene 2 — Blacksmith Front Yard (`blacksmith_yard.tscn`):** Fenced garden with cuttable grass tufts (dropping Sols/hearts) and 2–3 Peapods.
 
-### Phase 1R: 16 px Reboot (in progress)
-Full plan and status: [`reboot_plan.md`](reboot_plan.md).
-* **R0 — Vibe test (done):** `scenes/levels/vibe_test.tscn` is a 16 px meadow at 320×180 with placeholder art and a 32×32 placeholder Neo who can walk, run, roll, swing and cut.
-* **R1 — Style guide (in progress, Neo first):**
-  * **Neo's sprite in Minish Cap style**, from his character sheet (`reboot_plan.md` section 11): model sheet, then idle and walk. Nothing else starts until the user approves him in game.
-  * the shared palette (built from Neo's approved colours) and outline rules;
-  * tile style rules;
-  * the blend preview, which settles the view at 320×180 or 240×135.
-* **R2 — Port the core:**
-  * new Neo sheets and anchors, plus the Peapod, pea and Ari at 16 px;
-  * a retune of `Fx` and the hit materials;
-  * a pixel HUD, dialogue box and pause menu at 320×180 with a pixel font;
-  * every test suite passing.
-* **R3 — Rebuild the Phase 1 slice:** Arthur's House and the Blacksmith Yard on 16 px tiles, with the chest, cottage, props and the Ari intro.
+### Phase 1R: 16 px Reboot (Core Slice Merged to `main`; Overworld Cliff-Wall Upgrade Next)
+Full reboot history: [`reboot_plan.md`](reboot_plan.md). Overworld cliff-wall blueprint: [`overworld_terrain_architecture.md`](overworld_terrain_architecture.md).
+* **R0 — Vibe test (done):** `scenes/levels/vibe_test.tscn` at `320×180` with `16×16` tiles and `32×32` Neo.
+* **R1 — Style guide & core cast/tiles (done):** Approved Option A Minish Cap Neo (all 9 sheets + weapons), 45-colour Option A palette, Ari (Whisp), 4 Peapod variants, Arthur, Princess Ira (Human), General Andres, Dawnhearth houses/village/interior packs, and lively water.
+* **R2 — Port the core (done):** Retuned `Player` (run, roll, shield-walk, parry, sit, sleep, ledge hop), Peapod, Ari, `Fx`, hit materials, and 16 px Pixel HUD / Dialogue Box / Pause Menu (`verify_ui16`, `verify_house16`, `verify_field`).
+* **R3 — Rebuild Phase 1 slice (v1 merged; Cliff-Valley v2 next):**
+  * Spacious `20×12` L-shaped **Arthur's House** (`arthurs_house_16.tscn`) and initial **Dawnhearth Field** (`dawnhearth_field.tscn`) merged to `main`.
+  * **Next (R3.5 — Overworld Cliff-Wall Architecture Template):** Build the 16 px Overworld Wall Art Kit (convex+concave 2-tier cliffs, animated waterfall, open/cracked cliff caves, solid forest canopy), implement the reusable `OverworldTerrain` 2D grid autotiler, and rebuild **Dawnhearth Field** into a cliff-carved valley with an enterable starter cliff grotto (`dawnhearth_cave_16.tscn`) as the blueprint for Regions 1–6.
 
 ### Phase 2: Core Loop & Region 1 Mini-Dungeon
 * **Scope:** Pixel HUD at 320×180 (4 Hearts, Auto-Recharging Energy Bar, Equipped Weapon/Tool slots, Sols counter; quiet like Moonshire), **Contextual A-Button One-Way Ledge Hopping**, **Shallow Wading & Energy-Limited Calm-Water Swimming (+ Swim-Dash / Drown Reset)**, Princess Ira Whisp companion (light + controllable grate-squeeze puzzle mode), **Overgrown Vine Shrine (Dungeon 1)**, **Vine-Hookshot** tool chest, **Mother Peapod** boss fight, and **The Verdant Regalia (Crowned Shard #1) + Dash** unlock.
@@ -362,7 +356,11 @@ The rule is: **generate big → shrink → snap to the palette → clean by hand
 
 * **Environment tiles:** `16 × 16` on `TileMapLayer`.
   * Terrain transitions (dirt, water, sand, …) are 16-variant **corner sets** (see Section 5).
-  * Cliffs are a plateau-top 3×3 set plus 2 rows of rock face below it.
+  * **Overworld Wall Art Kit** (full atlas specs in [`overworld_terrain_architecture.md`](overworld_terrain_architecture.md)):
+    * `overworld_cliffs_16px.png` (`192 × 128`, `12 × 8` tiles): outer + **concave inner** plateau rims, 2-row cliff faces with inner-turn joints, **2-tier stackable** rock seams, and strictly orthogonal **front-facing (N/S) carved stairs** (`1`/`2`/`3`-wide).
+    * `anim_cliff_waterfall_4f.png` (`32 × 32` × 4f @ 8 FPS) + `anim_waterfall_splash_4f.png` (`32 × 16` × 4f @ 8 FPS) for cliff-face waterfalls.
+    * `cliff_caves_16px.png` (`144 × 32`): `48 × 32` cliff-face stamps for open arched grottos, cracked bombable/axe-breakable rock walls, and blasted openings.
+    * `overworld_canopy_16px.png` (`128 × 96`, `8 × 6` tiles): *ALttP* / *Minish Cap* solid overlapping forest-canopy walls with outer + concave inner corners and south trunk-shadow skirts.
 * **Hero & humanoid NPC sprites (Neo, Arthur, Ira, tribal NPCs):**
   * **Frame cell:** **`32 × 32`**. The body is about `16–18 × 22–24`, centred on x = 16. The bottom outline sits at y = 29, and the pivot (feet) is `(16, 30)`.
   * **Minish Cap proportions:** the head, hair included, is about half the height. The torso is small, the arms are short stubs with 2 px hands, and the legs are 3–4 px with small boots.
