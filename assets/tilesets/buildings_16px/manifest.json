@@ -123,82 +123,82 @@
     },
     "village_general_store": {
       "file": "res://assets/tilesets/buildings_16px/village_general_store_16px.png",
-      "style": "Dawnhearth General Store w/ Striped Display Awning",
+      "style": "Dawnhearth General Store (Twin-Wing Bell-Cast Roof + Striped Awning + Embedded Chimney)",
       "size": [
         144,
         124
       ],
       "foot_y": 110,
-      "door_center_x": 38,
+      "door_center_x": 44,
       "door_inner_rect": [
-        28,
+        34,
         82,
         20,
         28
       ],
       "door_sprite_offset": [
-        24,
+        30,
         80
       ],
       "wall_rects": [
         [
-          14,
-          56,
-          116,
-          54
+          16,
+          70,
+          113,
+          40
         ]
       ],
       "roof_rect": [
-        8,
-        12,
-        128,
-        46
+        6,
+        11,
+        132,
+        60
       ],
       "doorstep_rect": [
-        25,
-        110,
-        26,
-        4
+        31,
+        111,
+        28,
+        8
       ]
     },
     "village_inn": {
       "file": "res://assets/tilesets/buildings_16px/village_inn_16px.png",
-      "style": "The Rising Dawn - Two-Story Dawnhearth Inn & Tavern",
+      "style": "The Rising Dawn Inn (Two-Story Steep Gable + Twin Hip Roof + Embedded Chimney)",
       "size": [
         160,
-        132
+        138
       ],
-      "foot_y": 118,
+      "foot_y": 122,
       "door_center_x": 80,
       "door_inner_rect": [
         70,
-        90,
+        94,
         20,
         28
       ],
       "door_sprite_offset": [
         66,
-        88
+        92
       ],
       "wall_rects": [
         [
-          14,
-          74,
-          132,
-          44
+          16,
+          62,
+          128,
+          60
         ]
       ],
       "roof_rect": [
         6,
-        12,
+        7,
         148,
-        40
+        57
       ],
       "doorstep_rect": [
-        67,
-        118,
-        26,
-        4
+        58,
+        123,
+        47,
+        9
       ]
     }
   },

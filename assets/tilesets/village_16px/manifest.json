@@ -230,6 +230,224 @@
       "frames": 4,
       "fps": 6,
       "loop": true
+    },
+    "cliff_rope_bridge_h": {
+      "file": "assets/tilesets/village_16px/anim_cliff_rope_bridge_h_4f.png",
+      "cell_size": [
+        96,
+        40
+      ],
+      "frames": 4,
+      "fps": 10,
+      "loop": true,
+      "idle_frame": 0,
+      "notes": "Seamless cliff-top anchor decks (16px each end) + 4f subtle walk-sway flex when player crosses!"
+    },
+    "cliff_rope_bridge_v": {
+      "file": "assets/tilesets/village_16px/anim_cliff_rope_bridge_v_4f.png",
+      "cell_size": [
+        48,
+        64
+      ],
+      "frames": 4,
+      "fps": 10,
+      "loop": true,
+      "idle_frame": 0,
+      "notes": "Vertical cliff-to-cliff suspension bridge with subtle walk-sway flex!"
+    }
+  },
+  "stone_arch_walls": {
+    "file": "assets/tilesets/village_16px/village_stone_walls_16px.png",
+    "size": [
+      144,
+      64
+    ],
+    "tile_size": 16,
+    "notes": "32px-tall dressed slate-stone perimeter walls matching stone_arch_gate's piers (align wall_y = arch_y + 10; left wall ends at arch_x + 3 and right wall starts at arch_x + 45 under the roof overhang, layering arch_gate on top).",
+    "regions": {
+      "wall_h_end_left": [
+        0,
+        0,
+        16,
+        32
+      ],
+      "wall_h_mid_a": [
+        16,
+        0,
+        16,
+        32
+      ],
+      "wall_h_mid_b_mossy": [
+        32,
+        0,
+        16,
+        32
+      ],
+      "wall_h_join_arch_left": [
+        48,
+        0,
+        16,
+        32
+      ],
+      "wall_h_join_arch_right": [
+        64,
+        0,
+        16,
+        32
+      ],
+      "wall_h_end_right": [
+        80,
+        0,
+        16,
+        32
+      ],
+      "pillar_tall": [
+        96,
+        0,
+        16,
+        32
+      ],
+      "wall_h_crumbled": [
+        112,
+        0,
+        16,
+        32
+      ],
+      "wall_h_torch_ring": [
+        128,
+        0,
+        16,
+        32
+      ],
+      "wall_vert_west": [
+        0,
+        32,
+        16,
+        16
+      ],
+      "wall_vert_east": [
+        16,
+        32,
+        16,
+        16
+      ],
+      "corner_nw": [
+        32,
+        32,
+        16,
+        32
+      ],
+      "corner_ne": [
+        48,
+        32,
+        16,
+        32
+      ],
+      "corner_sw": [
+        64,
+        32,
+        16,
+        32
+      ],
+      "corner_se": [
+        80,
+        32,
+        16,
+        32
+      ]
+    }
+  },
+  "bridges_and_pillars": {
+    "file": "assets/tilesets/village_16px/village_bridges_kit_16px.png",
+    "size": [
+      256,
+      144
+    ],
+    "regions": {
+      "stone_arch_bridge_h": [
+        2,
+        2,
+        80,
+        36
+      ],
+      "stone_arch_bridge_v": [
+        88,
+        2,
+        48,
+        48
+      ],
+      "log_creek_bridge_h": [
+        2,
+        44,
+        64,
+        28
+      ],
+      "log_creek_bridge_v": [
+        72,
+        44,
+        32,
+        48
+      ],
+      "wood_pillar_cap": [
+        144,
+        4,
+        16,
+        16
+      ],
+      "wood_pillar_shaft": [
+        164,
+        4,
+        16,
+        16
+      ],
+      "wood_pillar_water_base": [
+        184,
+        4,
+        16,
+        16
+      ],
+      "wood_pillar_cliff_base": [
+        204,
+        4,
+        16,
+        16
+      ],
+      "stone_pier_cap": [
+        144,
+        28,
+        16,
+        16
+      ],
+      "stone_pier_shaft": [
+        164,
+        28,
+        16,
+        16
+      ],
+      "stone_pier_water_base": [
+        184,
+        28,
+        16,
+        16
+      ],
+      "stone_pier_cliff_base": [
+        204,
+        28,
+        16,
+        16
+      ],
+      "wood_pillar_tall_3tile": [
+        144,
+        56,
+        16,
+        44
+      ],
+      "stone_pier_tall_3tile": [
+        168,
+        56,
+        16,
+        44
+      ]
     }
   }
 }
