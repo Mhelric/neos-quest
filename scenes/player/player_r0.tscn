@@ -36,11 +36,12 @@ friction = 900.0
 run_speed = 108.0
 dash_speed = 165.0
 roll_speed = 135.0
+roll_bounce_distance = 16.0
 weapon = ExtResource("2_sword")
 slash_lunge_speed = 40.0
 recoil_push = 45.0
 hurt_knockback = 110.0
-shield_move_speed = 30.0
+shield_move_speed = 43.0
 sleep_sprite_offset = Vector2(0, 4)
 
 [node name="ShadowSprite" type="Sprite2D" parent="."]

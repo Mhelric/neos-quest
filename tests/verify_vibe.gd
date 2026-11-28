@@ -162,6 +162,122 @@ func run() -> void:
 		ev(&"run", false)
 		await frames(10)
 
+	# --- Neo v2 idle: hold 2.5-4 s, blink 80 + 50 ms, fidget every 3rd (C3) ---
+	var sf: SpriteFrames = p.body_sprite.sprite_frames
+	var idle_tex: AtlasTexture = sf.get_frame_texture(&"idle_down", 0)
+	var walk_tex: AtlasTexture = sf.get_frame_texture(&"walk_down", 0)
+	check(idle_tex.atlas.resource_path.ends_with("neo_idle_v2_32x32.png") and walk_tex.atlas.resource_path.ends_with("neo_walk_v2_32x32.png")
+			and sf.has_animation(&"idle_fidget_right"), "Neo uses the v2 idle, idle_fidget and walk sheets")
+	await put(Vector2(150, 184), Vector2.DOWN)
+	var held: float = 0.0
+	while p.body_sprite.frame == 0 and p.state == p.State.IDLE and held < 5.0:
+		await physics_frame
+		held += 1.0 / Engine.physics_ticks_per_second
+	held += 12.0 / Engine.physics_ticks_per_second  # put() waited 12 frames already
+	var blink_ms: Array[int] = []
+	var t_start: int = Time.get_ticks_msec()
+	var seen: int = p.body_sprite.frame
+	for i in 30:
+		await physics_frame
+		if p.body_sprite.frame != seen:
+			blink_ms.append(Time.get_ticks_msec() - t_start)
+			t_start = Time.get_ticks_msec()
+			seen = p.body_sprite.frame
+		if seen == 0:
+			break
+	print("INFO idle hold %.2f s, blink frame times %s ms" % [held, blink_ms])
+	check(held >= 2.4 and held <= 4.3, "idle holds the pose 2.5-4 s (%.2f s)" % held)
+	check(blink_ms.size() == 2 and absi(blink_ms[0] - 80) <= 25 and absi(blink_ms[1] - 50) <= 25,
+			"then blinks for about 80 + 50 ms (%s)" % [blink_ms])
+	p.idle_hold_min = 0.2
+	p.idle_hold_max = 0.25
+	await put(Vector2(150, 184), Vector2.DOWN)
+	var fidget_at: int = -1
+	var holds_before: int = 0
+	var back_to_idle: bool = false
+	for i in 240:
+		await physics_frame
+		var a: String = String(p.body_sprite.animation)
+		if fidget_at < 0 and a.begins_with("idle_fidget"):
+			fidget_at = i
+			holds_before = p._idle_holds
+		if fidget_at >= 0 and a == "idle_down" and p.body_sprite.frame == 0:
+			back_to_idle = true
+			break
+	check(fidget_at >= 0 and holds_before == 3, "the 3rd idle cycle plays idle_fidget (hold #%d)" % holds_before)
+	check(back_to_idle, "after the fidget Neo returns to the held idle pose")
+	p.idle_hold_min = 2.5
+	p.idle_hold_max = 4.0
+
+	# --- Roll is driven by its animation events (RT-MOV-03) ---
+	await put(Vector2(190, 184), Vector2.LEFT)
+	x0 = p.global_position.x
+	ev(&"roll", true)
+	await physics_frame
+	for i in 5:
+		if p.state == p.State.ROLL:
+			break
+		await physics_frame
+	ev(&"roll", false)
+	var roll_speeds: Dictionary = {}
+	var iframe_frames: Dictionary = {}
+	while p.state == p.State.ROLL:
+		var f: int = p.body_sprite.frame
+		roll_speeds[f] = maxf(float(roll_speeds.get(f, 0.0)), p.velocity.length())
+		if p.is_invulnerable():
+			iframe_frames[f] = true
+		await physics_frame
+	await frames(20)
+	var roll_dist: float = x0 - p.global_position.x
+	print("INFO roll peak speed per frame: ", roll_speeds, " i-frames on: ", iframe_frames.keys(), " distance %.0f" % roll_dist)
+	check(absf(float(roll_speeds.get(0, 0.0)) - 110.0) < 3.0 and absf(float(roll_speeds.get(2, 0.0)) - 180.0) < 3.0,
+			"roll speed follows the frames: 110 then a 180 burst")
+	check(iframe_frames.has(1) and iframe_frames.has(3) and not iframe_frames.has(0) and not iframe_frames.has(5),
+			"roll i-frames come from the events (frames 1-3 only)")
+	check(roll_dist > 40.0 and roll_dist < 70.0, "roll covers about 3 tiles (%.0f px)" % roll_dist)
+
+	# --- Roll into a wall bounces Neo back about a tile (RT-MOV-04) ---
+	var bounce_at: Array = []
+	var on_bounce := func(c: Vector2) -> void: bounce_at.append(c)
+	p.bounced.connect(on_bounce)
+	await put(Vector2(380, 150), Vector2.UP)
+	ev(&"roll", true)
+	await physics_frame
+	ev(&"roll", false)
+	var saw_bounce: bool = false
+	for i in 50:
+		await physics_frame
+		if p.state == p.State.BOUNCE:
+			saw_bounce = true
+	await frames(5)
+	var back: float = p.global_position.y - (bounce_at[0].y if not bounce_at.is_empty() else p.global_position.y)
+	print("INFO bounce contact ", bounce_at, " ended %.1f px back" % back)
+	check(saw_bounce and bounce_at.size() == 1, "rolling into the cliff face bounces Neo")
+	check(back >= 12.0 and back <= 24.0, "the bounce pushes him back about a tile (%.0f px)" % back)
+	check(p.state == p.State.IDLE, "he's free to act after the bounce")
+	bounce_at.clear()
+	await put(Vector2(150, 184), Vector2.RIGHT)
+	await tap(&"roll")
+	await frames(30)
+	check(bounce_at.is_empty(), "an open-ground roll doesn't bounce")
+	p.bounced.disconnect(on_bounce)
+
+	# --- Shield walk at 60 % of walk speed (RT-MOV-02) ---
+	gs.has_shield = true
+	await put(Vector2(150, 184), Vector2.RIGHT)
+	ev(&"shield", true)
+	await frames(10)
+	ev(&"move_right", true)
+	await frames(20)
+	var shield_speed: float = p.velocity.length()
+	var shield_anim: String = String(p.body_sprite.animation)
+	ev(&"move_right", false)
+	ev(&"shield", false)
+	await frames(10)
+	gs.has_shield = false
+	check(absf(shield_speed - 43.0) < 1.5 and shield_anim.begins_with("shield_walk"),
+			"shield walk moves at 43 px/s with the shield-walk sheet (%.1f, %s)" % [shield_speed, shield_anim])
+
 	# --- Swing cuts a bush ---
 	var bush: Node2D = find("Bush", Vector2(252, 128))
 	await put(bush.global_position + Vector2(-12, 0), Vector2.RIGHT)

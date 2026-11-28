@@ -23,8 +23,13 @@ signal interacted(target: Node)
 signal sat_down(seat: Node)
 signal stood_up(seat: Node)
 signal slept(seat: Node)
+## A body-sheet frame flag from the animation JSON "events" (hit_on,
+## iframes_on, speed:1.5, footstep, ...) fired as that frame starts.
+signal animation_event(event: String, frame: int)
+## A roll hit a wall head-on and Neo bounced back (RT-MOV-04).
+signal bounced(contact: Vector2)
 
-enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL, SIT, SLEEP }
+enum State { IDLE, MOVE, ROLL, SLASH, SHIELD_HOLD, SHIELD_PARRY, HURT, RECOIL, SIT, SLEEP, BOUNCE }
 enum HitResult { IGNORED, HIT, BLOCKED, PARRIED }
 
 ## Swing frames where the blade can hit (anchors with a visible slash arc).
@@ -47,6 +52,14 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export var acceleration: float = 1400.0
 @export var friction: float = 1800.0
 
+@export_group("Idle")
+## An idle frame flagged `hold` in the animation JSON (16 px v2 idle) is
+## held for a random time in this range before the blink plays.
+@export var idle_hold_min: float = 2.5
+@export var idle_hold_max: float = 4.0
+## Every Nth hold plays `idle_fidget` instead (0 = never).
+@export var idle_fidget_every: int = 3
+
 @export_group("Run")
 ## Shift / L3 (Settings.run_mode: toggle or hold). Running is free.
 @export var run_speed: float = 210.0
@@ -58,6 +71,10 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export var roll_run_bonus: float = 1.12
 
 @export_group("Roll")
+## Base roll speed. When the roll animation has JSON "events" (16 px Neo),
+## its `speed:x` flags scale this per frame, `iframes_on/off` set the
+## i-frame window and `ease` starts the hand-over (RT-MOV-03). Without
+## events the time-based roll_hold / roll_iframe_time below are used.
 @export var roll_speed: float = 260.0
 ## Share of the roll spent at full speed before it eases toward its exit speed.
 @export_range(0.0, 1.0) var roll_hold: float = 0.45
@@ -69,6 +86,12 @@ const DIAGONAL_THRESHOLD: float = 0.3
 @export_range(0.0, 1.0) var roll_cancel_point: float = 0.8
 @export var roll_iframe_time: float = 0.35
 @export var roll_cooldown: float = 0.12
+## Rolling head-on into a wall bounces Neo back this far (0 = off).
+@export var roll_bounce_distance: float = 0.0
+@export var roll_bounce_time: float = 0.25
+## How head-on the wall hit must be: -dot(roll direction, wall normal).
+@export_range(0.0, 1.0) var roll_bounce_dot: float = 0.7
+@export var roll_bounce_shake: float = 1.5
 
 @export_group("Sword")
 @export var weapon: WeaponData
@@ -140,8 +163,29 @@ var _leaving_seat: bool = false
 var _waking: bool = false
 var _hop_tween: Tween
 
+## Roll driven by the roll animation's frame events (see roll_speed).
+var _roll_events: bool = false
+var _roll_speed_scale: float = 1.0
+var _roll_iframes: bool = false
+var _roll_easing: bool = false
+var _roll_ease_at: float = 0.0
+var _roll_ease_from: float = 0.0
+var _bounce_decel: float = 0.0
+## "<animation>:<frame>" whose events last fired, so a frame fires once.
+var _last_event_key: String = ""
+## Idle hold + blink: time left on the held pose, and holds since IDLE began.
+var _idle_hold_left: float = 0.0
+var _idle_holds: int = 0
+
 ## Hold `interact` this long while seated on a bed to fall asleep.
 const SLEEP_HOLD_TIME: float = 0.6
+
+## Speed table stubs for later states (RT-MOV-02, TMC ratios of walk
+## speed). Wire each into `_speed_for_state()` when its state exists.
+const SPEED_SCALE_CHARGE: float = 0.7
+const SPEED_SCALE_TOOL_AIM: float = 0.4
+const SPEED_SCALE_WADE: float = 0.8
+const SPEED_SCALE_SWIM: float = 0.6
 
 @onready var feet_collision: CollisionShape2D = $FeetCollision
 
@@ -173,6 +217,7 @@ func _ready() -> void:
 	_base_sprite_offset = _cell_size / 2.0 - _pivot_foot
 	body_sprite.offset = _base_sprite_offset
 	body_sprite.frame_changed.connect(_apply_sockets)
+	body_sprite.frame_changed.connect(_fire_frame_events)
 	_layer_socket(back_socket, -1)
 	_layer_socket(hand_socket, 1)
 	body_sprite.animation_finished.connect(_on_body_animation_finished)
@@ -221,6 +266,8 @@ func _physics_process(delta: float) -> void:
 			_physics_sit(delta)
 		State.SLEEP:
 			velocity = Vector2.ZERO
+		State.BOUNCE:
+			_physics_bounce(delta)
 
 	if state != State.SIT and state != State.SLEEP:
 		var raw: Vector2 = velocity
@@ -228,6 +275,8 @@ func _physics_process(delta: float) -> void:
 		if on_stairs:
 			velocity = stairs.guide(self, velocity, _input_dir)
 		move_and_slide()
+		if state == State.ROLL and not on_stairs:
+			_check_roll_bounce()
 		# On the steps, keep his own (unslanted) velocity for next frame's
 		# acceleration, so the slant never builds up into drift.
 		if on_stairs and stairs != null:
@@ -240,7 +289,7 @@ func _physics_process(delta: float) -> void:
 
 ## Called by enemy attacks and projectiles. See the hit conventions at the top.
 func receive_hit(damage: int, source_position: Vector2, knockback: float = -1.0) -> HitResult:
-	if GameState.is_dead() or _invulnerable_left > 0.0:
+	if GameState.is_dead() or is_invulnerable():
 		return HitResult.IGNORED
 	# Asleep (fading out, healing, waking): nothing can reach Neo.
 	if state == State.SLEEP:
@@ -271,7 +320,7 @@ func receive_hit(damage: int, source_position: Vector2, knockback: float = -1.0)
 
 
 func is_invulnerable() -> bool:
-	return _invulnerable_left > 0.0
+	return _invulnerable_left > 0.0 or _roll_iframes
 
 
 func apply_weapon(data: WeaponData) -> void:
@@ -427,7 +476,12 @@ func _change_state(new_state: State) -> void:
 	_exit_state(old_state)
 	state = new_state
 	_state_time = 0.0
+	_last_event_key = ""
+	_idle_hold_left = 0.0
+	_idle_holds = 0
 	_enter_state(new_state)
+	# Frame 0's events fire even when play() doesn't emit frame_changed.
+	_fire_frame_events()
 	if old_state != new_state:
 		state_changed.emit(old_state, new_state)
 
@@ -438,7 +492,16 @@ func _enter_state(s: State) -> void:
 			_roll_boost = roll_run_bonus if is_running else 1.0
 			_roll_dir = _input_dir.normalized() if _input_dir != Vector2.ZERO else facing
 			_update_facing(_roll_dir)
-			_invulnerable_left = maxf(_invulnerable_left, roll_iframe_time)
+			_roll_speed_scale = 1.0
+			_roll_iframes = false
+			_roll_easing = false
+			_roll_events = SpriteSheetLoader.has_events(body_sprite.sprite_frames, StringName("roll_%s" % _dir_name()))
+			if not _roll_events:
+				_invulnerable_left = maxf(_invulnerable_left, roll_iframe_time)
+		State.BOUNCE:
+			var speed: float = 2.0 * roll_bounce_distance / maxf(roll_bounce_time, 0.01)
+			velocity = -_roll_dir * speed
+			_bounce_decel = speed / maxf(roll_bounce_time, 0.01)
 		State.SLASH:
 			_combo_step += 1
 			_combo_queued = false
@@ -478,6 +541,7 @@ func _exit_state(s: State) -> void:
 	match s:
 		State.ROLL:
 			_roll_cooldown_left = roll_cooldown
+			_roll_iframes = false
 		State.HURT:
 			body_sprite.self_modulate = Color.WHITE
 		State.SIT, State.SLEEP:
@@ -489,7 +553,7 @@ func _physics_free_move(delta: float) -> void:
 	if _try_start_action():
 		return
 	if _input_dir != Vector2.ZERO:
-		var speed: float = _move_target_speed()
+		var speed: float = _speed_for_state()
 		velocity = velocity.move_toward(_input_dir * speed, acceleration * (2.0 if _dash_left > 0.0 else 1.0) * delta)
 		_update_facing(_input_dir)
 		if state != State.MOVE:
@@ -498,9 +562,36 @@ func _physics_free_move(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 		if state != State.IDLE:
 			_change_state(State.IDLE)
+		elif _idle_hold_left > 0.0:
+			_idle_hold_left -= delta
+			if _idle_hold_left <= 0.0:
+				body_sprite.play()
+
+
+## Idle frame flagged `hold`: pause on the pose for a random while (the
+## blink frames follow), and every Nth time play the fidget instead.
+func _idle_hold() -> void:
+	_idle_holds += 1
+	var fidget := StringName("idle_fidget_%s" % _dir_name())
+	if idle_fidget_every > 0 and _idle_holds % idle_fidget_every == 0 \
+			and body_sprite.sprite_frames.has_animation(fidget):
+		body_sprite.play(fidget)
+		return
+	_idle_hold_left = randf_range(idle_hold_min, idle_hold_max)
+	body_sprite.pause()
+
+
+## The fidget finished: back to the idle pose, which holds again.
+func _end_idle_fidget() -> void:
+	_play_state_animation(true)
+	_last_event_key = ""
+	_fire_frame_events()
 
 
 func _physics_roll() -> void:
+	if _roll_events:
+		_physics_roll_events()
+		return
 	var duration: float = _animation_length(&"roll")
 	var t: float = clampf(_state_time / duration, 0.0, 1.0) if duration > 0.0 else 1.0
 	var start_speed: float = roll_speed * _roll_boost
@@ -516,6 +607,72 @@ func _physics_roll() -> void:
 		_roll_into_move()
 
 
+## RT-MOV-03: the roll animation's frame events set the speed (`speed:x`
+## times roll_speed) until `ease`, then the roll eases toward walk/run speed
+## (direction held) or a near stop, and may hand over to the next action.
+func _physics_roll_events() -> void:
+	var base: float = roll_speed * _roll_boost
+	if not _roll_easing:
+		velocity = _roll_dir * base * _roll_speed_scale
+		return
+	var duration: float = _animation_length(&"roll")
+	var span: float = maxf(duration - _roll_ease_at, 0.001)
+	var t: float = clampf((_state_time - _roll_ease_at) / span, 0.0, 1.0)
+	var exit_speed: float = _move_target_speed() if _input_dir != Vector2.ZERO else base * roll_end_speed_scale
+	velocity = _roll_dir * lerpf(_roll_ease_from, exit_speed, smoothstep(0.0, 1.0, t))
+	if _try_start_action():
+		return
+	if _input_dir != Vector2.ZERO:
+		_roll_into_move()
+
+
+## Applies one roll frame event (see `_fire_frame_events`).
+func _roll_event(event: String) -> void:
+	if event == "iframes_on":
+		_roll_iframes = true
+	elif event == "iframes_off":
+		_roll_iframes = false
+	elif event == "ease":
+		_roll_easing = true
+		_roll_ease_at = _state_time
+		_roll_ease_from = roll_speed * _roll_boost * _roll_speed_scale
+	elif event.begins_with("speed:"):
+		_roll_speed_scale = event.get_slice(":", 1).to_float()
+
+
+## RT-MOV-04: a roll that meets a wall head-on bounces Neo back about a tile.
+## Grazing a wall, enemies and fences-at-an-angle just slide as before.
+func _check_roll_bounce() -> void:
+	if roll_bounce_distance <= 0.0:
+		return
+	for i: int in get_slide_collision_count():
+		var hit: KinematicCollision2D = get_slide_collision(i)
+		var col: Object = hit.get_collider()
+		if col is Node and (col as Node).is_in_group(&"enemy"):
+			continue
+		if -hit.get_normal().dot(_roll_dir) >= roll_bounce_dot:
+			_start_bounce(hit.get_position())
+			return
+
+
+func _start_bounce(contact: Vector2) -> void:
+	_change_state(State.BOUNCE)
+	Fx.burst(get_parent(), contact + Vector2(0, -2), {
+		"amount": 6, "speed": Vector2(15.0, 35.0), "direction": -_roll_dir + Vector2.UP * 0.5,
+		"spread": 70.0, "lifetime": 0.35, "size": Vector2(1, 2), "damping": 60.0,
+		"colors": footstep_colors(),
+	})
+	Fx.impact(get_parent(), contact + Vector2(0, -6), "star")
+	Fx.shake(get_tree(), roll_bounce_shake, 0.12)
+	bounced.emit(contact)
+
+
+func _physics_bounce(delta: float) -> void:
+	velocity = velocity.move_toward(Vector2.ZERO, _bounce_decel * delta)
+	if _state_time >= roll_bounce_time:
+		_change_state(State.IDLE)
+
+
 ## Ends a roll straight into walking or running in the held direction,
 ## keeping the roll's speed if it's still faster.
 func _roll_into_move() -> void:
@@ -528,6 +685,19 @@ func _move_target_speed() -> float:
 	if is_running:
 		return dash_speed if _dash_left > 0.0 else run_speed
 	return move_speed
+
+
+## RT-MOV-02: one table for how fast Neo may move in each state. Later
+## states use the SPEED_SCALE_* stubs above (charge, tool aim, wade, swim).
+func _speed_for_state() -> float:
+	match state:
+		State.IDLE, State.MOVE:
+			return _move_target_speed()
+		State.SHIELD_HOLD:
+			return shield_move_speed
+		State.ROLL:
+			return roll_speed * _roll_boost * _roll_speed_scale
+	return 0.0
 
 
 func _physics_slash(delta: float) -> void:
@@ -566,7 +736,7 @@ func _physics_shield_hold(delta: float) -> void:
 			face(_input_dir)
 	else:
 		# Strafe: facing stays locked while the shield is up.
-		velocity = velocity.move_toward(_input_dir * shield_move_speed, acceleration * delta)
+		velocity = velocity.move_toward(_input_dir * _speed_for_state(), acceleration * delta)
 	# Switch between the planted guard and the shield-walk sheet (if any).
 	if _state_animation_base() != StringName(String(body_sprite.animation).rsplit("_", true, 1)[0]):
 		_play_state_animation(true)
@@ -629,7 +799,7 @@ func _play_once(anim: StringName, backwards: bool) -> float:
 		body_sprite.play_backwards(anim)
 	else:
 		body_sprite.play(anim)
-	return frames.get_frame_count(anim) / frames.get_animation_speed(anim)
+	return SpriteSheetLoader.animation_length(frames, anim)
 
 
 func _do_sleep(bed: Node, lie_time: float = 0.0) -> void:
@@ -687,6 +857,9 @@ func _on_body_animation_finished() -> void:
 		_play_state_animation(true)
 		return
 	match state:
+		State.IDLE:
+			if anim.begins_with("idle_fidget"):
+				_end_idle_fidget()
 		State.ROLL:
 			if _input_dir != Vector2.ZERO:
 				_roll_into_move()
@@ -706,7 +879,7 @@ func _on_body_animation_finished() -> void:
 
 func _update_run(delta: float) -> void:
 	var was: bool = is_running
-	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL, State.SIT, State.SLEEP]
+	var blocked: bool = not input_enabled or _dialogue_blocks() or state in [State.SLASH, State.SHIELD_HOLD, State.SHIELD_PARRY, State.HURT, State.RECOIL, State.SIT, State.SLEEP, State.BOUNCE]
 	# Toggle mode: Shift is the only thing that switches running on or off.
 	# Stopping, attacking, blocking, rolling, talking and doors just pause it;
 	# Neo runs again as soon as he moves.
@@ -962,6 +1135,9 @@ func _play_state_animation(restart: bool = false) -> void:
 		var progress: float = body_sprite.frame_progress
 		body_sprite.play(anim)
 		body_sprite.set_frame_and_progress(frame, progress)
+	# States borrowing the idle pose (hurt, bounce) hold it still: no blinks.
+	if base == &"idle" and state != State.IDLE:
+		body_sprite.pause()
 	if state == State.HURT:
 		body_sprite.self_modulate = Color(1.0, 0.45, 0.45)
 	_apply_sockets()
@@ -973,10 +1149,27 @@ func _same_base(a: StringName, b: StringName) -> bool:
 
 func _animation_length(base: StringName) -> float:
 	var anim: StringName = StringName("%s_%s" % [base, _dir_name()])
-	var frames: SpriteFrames = body_sprite.sprite_frames
-	if frames == null or not frames.has_animation(anim):
-		return 0.0
-	return frames.get_frame_count(anim) / frames.get_animation_speed(anim)
+	return SpriteSheetLoader.animation_length(body_sprite.sprite_frames, anim)
+
+
+## Fires the JSON "events" of the body sheet's current frame, once per frame.
+## Roll flags drive the roll; every flag is also re-emitted as `animation_event`
+## (hit_on / hit_off / footstep listeners hook in there).
+func _fire_frame_events() -> void:
+	if body_sprite == null or body_sprite.sprite_frames == null:
+		return
+	var anim: StringName = body_sprite.animation
+	var frame: int = body_sprite.frame
+	var key: String = "%s:%d" % [anim, frame]
+	if key == _last_event_key:
+		return
+	_last_event_key = key
+	for event: String in SpriteSheetLoader.frame_events(body_sprite.sprite_frames, anim, frame):
+		if state == State.ROLL and String(anim).begins_with("roll"):
+			_roll_event(event)
+		elif state == State.IDLE and event == "hold" and String(anim).begins_with("idle_"):
+			_idle_hold()
+		animation_event.emit(event, frame)
 
 
 # --------------------------------------------------------------- layered sockets

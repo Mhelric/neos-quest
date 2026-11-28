@@ -1,0 +1,33 @@
+{
+  "_notes": "Test fixture for tests/verify_anim_events.gd (animation JSON v2: durations + events).",
+  "cell_size": [32, 32],
+  "directions": ["down", "up", "right"],
+  "animations": [
+    {
+      "name": "swing",
+      "sheet": "res://assets/r0_placeholder/neo_swing_32x32.png",
+      "cols": 5,
+      "fps": 25,
+      "loop": false,
+      "durations": [1.0, 0.75, 0.75, 1.5, 2.5],
+      "events": { "2": ["hit_on"], "3": ["hit_off", "speed:1.5"] }
+    },
+    {
+      "name": "parry",
+      "sheet": "res://assets/r0_placeholder/neo_block_32x32.png",
+      "cols": 4,
+      "frames": [2, 3],
+      "fps": 10,
+      "loop": false,
+      "durations": [2.0],
+      "events": { "1": "footstep" }
+    },
+    {
+      "name": "walk",
+      "sheet": "res://assets/r0_placeholder/neo_walk_32x32.png",
+      "cols": 4,
+      "fps": 8,
+      "loop": true
+    }
+  ]
+}

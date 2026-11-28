@@ -383,10 +383,72 @@
     - Colour count: **`16`** opaque colours, `0` off-palette, `0` semi-alpha, `0` open-outline holes, `24.9%` sel-out (`50/201`).
     - Readability & saturation: mean HSV saturation **`0.456`** (higher than Option A `0.414`, Arthur `0.438`, Andres `0.412`, Ira `0.371`, Ari `0.300`); filled-black silhouette clearly reads as Neo; pops on meadow at `1×` and `4×` and against grass luminance (`139.4`).
     - `python art_raw/scripts/style_ref_check.py assets/style_guide/neo_model_v2_32x32.png`: **PASS**.
+- **R1.5 Task A2 — Neo v2 idle (hold + blink), idle fidget, and walk (Antigravity, 2026-11-28, branch `art/neo-v2-model`; waiting for approval in game):**
+  - Derived strictly by moving pixels from approved [neo_model_v2_32x32.png](assets/style_guide/neo_model_v2_32x32.png) using only the 16 exact slots in [neo_slots.json](assets/palette/neo_slots.json) (via `art_raw/scripts/build_neo_v2_idle_walk.py`):
+    - **`assets/r0_placeholder/neo_idle_v2_32x32.png`** (`96×96`, `3×3` @ `32×32`, rows `down`/`up`/`right`): f0 = approved v2 model pose, f1 = half-blink, f2 = blink (`up` holds model pose). `16` colours, `0` semi-alpha, `height=24`, feet on `y=29`.
+    - **`assets/r0_placeholder/neo_idle_fidget_v2_32x32.png`** (`128×96`, `4×3` @ `32×32`): 4-frame breathing + cape breeze re-built on v2 model (head pixel-identical to v2 model, `dy=+1` on exhale f2/f3 with boots locked on `y=29`), `16` colours, `0` semi-alpha, heights `23–24`.
+    - **`assets/r0_placeholder/neo_walk_v2_32x32.png`** (`128×96`, `4×3` @ `32×32`): 4-frame `step A / pass +1 px / step B / pass +1 px` walk (head pixel-identical in all 12 cells, bob `-1 px` on passing frames, alternating near/far legs & arm opposition in `down`, `up`, and `right`, stride `36 px` per cycle @ `8 fps` matching *Minish Cap* & *Moonstone* bob/arm-foot timing). `16` colours, `0` semi-alpha, heights `24–25`, feet on `y=29`.
+  - **Previews:** `art_raw/previews/neo_idle_v2_8x.gif`, `art_raw/previews/neo_idle_fidget_v2_8x.gif`, `art_raw/previews/neo_walk_v2_8x.gif`, `art_raw/previews/neo_v2_idle_walk_sheets_4x.png`, and `art_raw/previews/neo_v2_idle_walk_meadow_1x_4x.png`.
+  - **`style_ref_check.py`:** **PASS** on `neo_idle_v2_32x32.png`, `neo_idle_fidget_v2_32x32.png`, and `neo_walk_v2_32x32.png`.
 - **Next up (16 px reboot, branch `reboot/16px`; Neo first):**
   - **Section 7 decided (2026-11-28):** keep 320×180; every character ≤ 20 colours in fixed slots (Neo's 16 slots plus 4 spare, the gold pin shares slot 7); sel-out on lit hair and shoulder edges; idle = hold + blink with `idle_fidget` every 3rd cycle; animation JSON gets `durations` + `events`; no near-black on ground; `CanopyOverlay` holds crowns, eaves and rails, and a crown fades to 60 % while Neo is under it; a fixed atlas slot layout per terrain family.
-  - **Antigravity:** A1 (`assets/style_guide/neo_model_v2_32x32.png`) is approved as the new Neo model; ready to start **R1.5 task A2** (Neo v2 idle hold+blink and walk, `docs/agent_prompts_r1_5.md` A2) when prompted. Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
-  - **Claude Code:** C1 (per-frame `durations` and `events` in `SpriteSheetLoader`) can start now; it doesn't depend on art.
+  - **The user / Antigravity:** review Task A2 (`neo_idle_v2_32x32.png`, `neo_idle_fidget_v2_32x32.png`, `neo_walk_v2_32x32.png` + `art_raw/previews/neo_*_v2_8x.gif`). Only after A2 is approved, start **R1.5 task A3** (remap remaining Neo sheets to v2 slots). Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
+  - **Claude Code (proposed `data/neo_r0_animations.json` timing for C1 / C3 once A2 is approved):**
+    - `idle` hold `2.5–4.0 s` randomized in code, blink `80 ms + 50 ms`; `idle_fidget` every 3rd idle cycle; `walk` `8 fps`. Socket anchors in `data/neo_r0_socket_anchors.json` remain valid (`32×32`, foot pivot `(16, 30)`).
+    ```json
+    {
+      "name": "idle",
+      "sheet": "res://assets/r0_placeholder/neo_idle_v2_32x32.png",
+      "cols": 3,
+      "fps": 20,
+      "loop": true,
+      "durations": [50.0, 1.6, 1.0],
+      "events": { "1": ["blink"] }
+    },
+    {
+      "name": "idle_fidget",
+      "sheet": "res://assets/r0_placeholder/neo_idle_fidget_v2_32x32.png",
+      "cols": 4,
+      "fps": 4,
+      "loop": false
+    },
+    {
+      "name": "walk",
+      "sheet": "res://assets/r0_placeholder/neo_walk_v2_32x32.png",
+      "cols": 4,
+      "fps": 8,
+      "loop": true,
+      "events": { "0": ["footstep"], "2": ["footstep"] }
+    }
+    ```
+  - ~~**Claude Code:** C1, C2, C3~~ (done 2026-11-28; see below). Next for Claude Code: C4 (overworld layers + animated tiles), after the A4 tile kit.
+  - **The user:** test in F5 (`vibe_test.tscn`). Check:
+    - the idle: stand still for a hold and blink, and a fidget every 3rd cycle;
+    - the v2 walk;
+    - the roll: the burst, then flowing into a walk or run;
+    - rolling into the cliff face north of the clearing, which should bounce you back;
+    - the shield walk at 43 px/s (the vibe test gives no shield: try it in Dawnhearth Field, where F6 starts with sword and shield, or after the house chest).
+    Approving A2 in game confirms the v2 idle/walk wiring.
+- **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
+  - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
+  - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
+    - `_speed_for_state()` table: walk 72 kept; shield walk 43 (`shield_walk` 9 fps); stubs for charge, tool aim, wade and swim.
+    - The 16 px roll is driven by its JSON events. Speed is a multiple of `roll_speed` 135: 110 → 135 → 180 → 180, then `ease` on frame 4. I-frames run on frames 1–3. The hand-over into walk/run is kept.
+    - A head-on roll into a wall goes to the new `State.BOUNCE`: about 16 px back (19 measured), dust, a star mark and a 1.5 px shake, 0.25 s. Exports `roll_bounce_*`; it's off for the 64 px Neo. There's no thud sound yet (no audio system), but the `bounced` signal is the hook.
+    - The 64 px Neo keeps the time-based roll, because its JSON has no events.
+  - **C3:** `data/neo_r0_animations.json` uses `neo_idle_v2_32x32.png` (3f @ 20 fps, `durations` [1, 1.6, 1] = blink 80 + 50 ms, frame 0 flagged `hold`), the new `idle_fidget` (`neo_idle_fidget_v2_32x32.png`, 4f @ 4 fps) and `neo_walk_v2_32x32.png` (8 fps, `footstep` on frames 0 and 2).
+    - `Player` holds the idle pose a random `idle_hold_min`–`idle_hold_max` (2.5–4 s) and plays the fidget every `idle_fidget_every` (3rd) hold.
+    - Hurt and bounce freeze on the idle pose, so there are no blinks mid-hit.
+    - The other Neo sheets stay Option A until A3. The socket anchors are unchanged and valid (the sheathed sword stays hidden at 16 px).
+  - **Tests:** all 16 px suites pass:
+    - `verify_anim_events` 14/14;
+    - `verify_field` 75/75;
+    - `verify_ui16` 17/17;
+    - `verify_house16` 80/80;
+    - `verify_vibe` 39/39 (adds the roll curve, i-frames, bounce, shield walk, v2 sheets, hold 2.5–4 s, blink 80 + 50 ms and fidget checks);
+    - `verify_water` 24/24.
+
+    One run flaked on the existing render-frame-based walk check, "walks at ~72 px/s" (39 px vs > 40). It passed on re-run, and the check is unrelated to these changes.
   - **The user:** test Option A Neo, weapons, the new 16 px overworld tiles & props in game (**F5** in `vibe_test.tscn`), and review Arthur's House + bidirectional door preview.
   - **The user:** walk into Arthur's house from the meadow and try the chest, shield walk, Arthur, the table chairs, the work stool and bed (hold E to sleep) and the crate; also the new roll feel and walking through tall grass. Say what feels off (sizes, prop spots, the bed sleep pose, the shield position, roll distance).
   - **Claude Code (for `vibe_test.tscn` / R2–R3 wiring):**

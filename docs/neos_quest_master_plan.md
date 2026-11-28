@@ -472,8 +472,9 @@ Attach the character's concept sheet from `art_raw/sources/` to every character 
 ### B. Proposal index
 | ID | Area | Technique (source) | Suggested for Neo | Phase | Decision |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| RT-MOV-02 | Movement | Per-state speed table: shield, charge, tool, swim (TMC) | One `_speed_for_state()` table in `Player` | 1R/2 | *pending* |
-| RT-MOV-03 | Movement | Roll speed and i-frames set per animation frame (TMC) | `speed_scale` / `iframes` per frame in the animations JSON | 1R/2 | *pending* |
+| RT-MOV-02 | Movement | Per-state speed table: shield, charge, tool, swim (TMC) | One `_speed_for_state()` table in `Player` | 1R/2 | **Decided 2026-11-28, built (C2):** the table is in; walk stays 72, shield walk 43 px/s (60 %) with `shield_walk` at 9 fps; charge/tool/wade/swim are stubs |
+| RT-MOV-03 | Movement | Roll speed and i-frames set per animation frame (TMC) | `speed_scale` / `iframes` per frame in the animations JSON | 1R/2 | **Decided 2026-11-28, built (C2):** Option A. Roll events give 110 → 135 → 180 → ease, with i-frames on frames 1–3. The hand-over into walk/run is kept |
+| RT-MOV-04 | Movement | Roll interruptions; bounce off walls (TMC `PlayerBounce`) | Bounce back about 1 tile with dust, a star and a shake | 1R/2 | **Decided 2026-11-28, built (C2):** `roll_bounce_distance` 16 on head-on wall hits only |
 | RT-MOV-05 | Movement | Tile surface types: ice, swamp, conveyor, ladder, pit, slope (TMC) | Extend `ground` custom data into a `surface` enum | 1R/2 | *pending* |
 | RT-TRV-01 | Traversal | Auto ledge-hop after a short push (TMC) | Keep `[E]`, auto-hop, or **both** (recommended) | 2 | *pending* |
 | RT-TRV-02 | Traversal | Pits, including pits that drop to the floor below (TMC) | `surface = pit` + optional `pit_exit` | 2 | *pending* |

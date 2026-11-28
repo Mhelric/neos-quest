@@ -520,12 +520,12 @@ The current values in `player_r0.tscn` already sit between the two references (s
 
 | Value | Now | Target (proposal) | Reference |
 |---|---|---|---|
-| Walk | 72 px/s | **72** (try 75 in a playtest) **(ask)** | TMC 75 |
+| Walk | 72 px/s | **72** (decided 2026-11-28) | TMC 75 |
 | Accel / friction | 720 / 900 | keep (0.1 s to top speed, 0.08 s stop) | Moonstone 0.1 s; TMC instant |
 | Run / dash | 108 / 165 | keep | — |
 | Roll | 135 px/s, ends at 35 % | **per-frame curve:** 110 → 135 → 180 (burst) → 0, with i-frames on frames 1–3 | TMC 120 → 180, stops dead |
 | Roll into a wall | — | bounce back 1 tile with a thud + small shake (RT-MOV-04) | TMC `PlayerBounce` |
-| Shield walk | 30 | **43 (60 %)** **(ask)** | TMC 45 |
+| Shield walk | 30 | **43 (60 %)**, `shield_walk` at 9 fps (decided 2026-11-28, built in C2) | TMC 45 |
 | Sword charge (later) | — | 50 (70 %) | TMC 52.5 |
 | Tool aiming (later) | — | 29 (40 %) | TMC Gust Jar 30 |
 | Wade / swim (Phase 2) | — | 58 / 43, stroke burst 90 decaying over 0.4 s | TMC 45 / 90 |
