@@ -8,6 +8,7 @@
 > - The story, races, systems, scope and most of the code are unchanged. Only the art scale and style changed.
 > - The 64 px demo is preserved as the git tag `legacy-64px-demo`. Do not make new 64 px art.
 > - Step-by-step reboot plan: [`reboot_plan.md`](reboot_plan.md). Overworld cliff-wall & terrain standard for all 6 regions: [`overworld_terrain_architecture.md`](overworld_terrain_architecture.md).
+> - **Reference techniques (proposals, not decided):** section 8 below and [`reference_techniques_tmc_moonstone.md`](reference_techniques_tmc_moonstone.md) break down how *The Minish Cap* and *Moonstone Island* build their worlds, dungeons, movement, traversal, enemies and tools. Agents must ask the user before adopting any of them.
 
 ---
 
@@ -235,7 +236,7 @@ The endings hinge on **three Keys** and one choice in the final phase of Andres'
     * `48 × 48` mini-boss frames and `64 × 64` (or larger one-off) boss frames.
     * `48 × 48` dialogue portraits.
   * **Camera Setup:** `Camera2D` with `zoom = Vector2(1, 1)`. Never zoom a pixel viewport; change the viewport size instead. `position_smoothing_enabled = true` (`speed = 8.0`).
-  * **Under test** (the blend preview, [`reboot_plan.md`](reboot_plan.md)): a closer `240 × 135` view (×8 at 1080p, ×16 at 4K) that frames the world more like *Minish Cap*.
+  * **Under test** (the blend preview, [`reboot_plan.md`](reboot_plan.md)): a closer `240 × 135` view (×8 at 1080p, ×16 at 4K) that frames the world more like *Minish Cap*. Reboot plan decision 7 (proposed 2026-11-28) recommends **keeping 320 × 180**. Neo already fills 13.3 % of the view height there, the same as Link's 13.8 % on the GBA. Waiting on the user.
   * **Legacy:** the 64 px demo used a 1920×1080 `canvas_items` viewport, 32×32 tiles, 64×64 cells and camera zoom 2.5–3. It is kept only in the git tag `legacy-64px-demo`.
 * **Layered Weapon-Socket Player Architecture (Saves ~85% of Sprite Work):**
   * Weapons and tools are **never** baked into Neo's body sheets. Inside `Player (CharacterBody2D)`:
@@ -388,7 +389,7 @@ The rule is: **generate big → shrink → snap to the palette → clean by hand
 * **Outline:** 1 px **near-black** around each character, prop and building silhouette (replacing R0's `#2a2433`).
   * Lines inside a sprite use the darkest tone of that material, not the outline colour.
   * Ground tiles have no outline; they use soft shading and a lighter rim where grass meets dirt, water or a cliff edge.
-* **Light:** always from the **top-left**. Use 3 tones per material (highlight, base, shadow), with no gradients, no dithering noise, and no semi-transparent pixels except ground shadows. A character uses about 12–16 colours.
+* **Light:** always from the **top-left**. Use 3 tones per material (highlight, base, shadow), with no gradients, no dithering noise, and no semi-transparent pixels except ground shadows. A character uses about 12–16 colours, **at most 20** in fixed palette slots (reboot plan decision 8, 2026-11-28).
 * **Shadows:** a flat dark ellipse under every standing object.
 * **Readability test:** fill a sprite solid black. If you can still tell who or what it is from the silhouette plus one or two signature colours, it works.
 
@@ -444,3 +445,70 @@ Attach the character's concept sheet from `art_raw/sources/` to every character 
 
 * **Dawnhearth / Arthur's Yard tiles & props** (used after Neo is approved):
   > *"Top-down pixel-art tileset concept on a strict 16×16 grid, in the style of The Legend of Zelda: The Minish Cap (Game Boy Advance): lush and detailed, with clear colours, and the ground a little calmer than the characters. Include patterned meadow grass, a dirt path with soft grass edges, pond water with a sandy bank, a rounded cliff with a layered rock face, a cuttable bush and tall grass (whole and cut), boulders, wildflowers, a round leafy oak, a pine and a wooden fence. Light from the top-left. Near-black outlines on objects only, none on ground tiles. Plain, flat, solid background."*
+
+---
+
+## 8. Reference Techniques Library — *Minish Cap* × *Moonstone Island* (PROPOSALS, NOT DECIDED)
+
+> [!WARNING]
+> **Nothing in this section is final.** It lists techniques found by analysing *The Legend of Zelda: The Minish Cap* (decompiled source) and *Moonstone Island* (shipped game data), with options for Neo's Quest. **Claude Code and Antigravity: before building any `RT-…` item, ask the user which option they want, suggest your pick and why, and wait for the answer.** When the user decides, fill in the *Decision* column below and note it in `PROGRESS.md`. If an item conflicts with sections 1–7, sections 1–7 win until the user says otherwise.
+>
+> Full analysis with measured numbers, sources and confidence tags: [`reference_techniques_tmc_moonstone.md`](reference_techniques_tmc_moonstone.md). Both games are **technique and feel references only**; never copy their code, maps, sprites or text.
+
+### A. Key measured numbers (for tuning, not targets)
+| Value | *Minish Cap* (60 fps) | *Moonstone Island* | Neo 16 px today |
+| :--- | :--- | :--- | :--- |
+| Walk | 75 px/s | 100 px/s (on a 640×400 view), top speed in 0.1 s | 72 px/s |
+| Shield / Bow walk | 45 px/s (60 %) | — | 30 px/s |
+| Sword charge walk | 52.5 px/s (70 %) | — | — |
+| Gust Jar walk | 30 px/s (40 %) | — | — |
+| Roll | 120 → 180 px/s burst, speed and i-frames set per animation frame | — | 135 px/s |
+| Swim / stroke burst | 45 / 90 px/s (decays) | Flippers needed | planned |
+| Dive | 2.0 s timed toggle on B | — | planned (Region 3) |
+| Ledge jump | automatic after pushing ~83 ms (instant while dashing) | `upLedge` / climb | `[E]` contextual |
+| Pit / drown penalty | respawn at last safe tile, −¼ heart, 0.53 s i-frames | faint at 0 Stamina | drown: −½ heart |
+| Enemy sight | home-box leash + same collision layer | 140 px chase, 360° | same-height rule exists |
+
+### B. Proposal index
+| ID | Area | Technique (source) | Suggested for Neo | Phase | Decision |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| RT-MOV-02 | Movement | Per-state speed table: shield, charge, tool, swim (TMC) | One `_speed_for_state()` table in `Player` | 1R/2 | *pending* |
+| RT-MOV-03 | Movement | Roll speed and i-frames set per animation frame (TMC) | `speed_scale` / `iframes` per frame in the animations JSON | 1R/2 | *pending* |
+| RT-MOV-05 | Movement | Tile surface types: ice, swamp, conveyor, ladder, pit, slope (TMC) | Extend `ground` custom data into a `surface` enum | 1R/2 | *pending* |
+| RT-TRV-01 | Traversal | Auto ledge-hop after a short push (TMC) | Keep `[E]`, auto-hop, or **both** (recommended) | 2 | *pending* |
+| RT-TRV-02 | Traversal | Pits, including pits that drop to the floor below (TMC) | `surface = pit` + optional `pit_exit` | 2 | *pending* |
+| RT-TRV-03 | Traversal | Swim stroke burst + 2 s dive toggle (TMC) | Tune `SWIM`, `SWIM_DASH`, `DIVE` | 2–3 | *pending* |
+| RT-TRV-04 | Traversal | One "respawn at last safe tile" routine for pits, water and lava (TMC) | `Player.respawn_safe(damage)` | 1R/2 | *pending* |
+| RT-TRV-05 | Traversal | Wind affects movement and flight (Moonstone) | `WindZone` in Region 4 (or weather everywhere) | 3 | *pending* |
+| RT-TRV-06 | Traversal | Limited fast travel that is upgraded to unlimited (Moonstone) | Keep Skavian unlimited (recommended) | 3 | *pending* |
+| RT-TRV-07 | Traversal | Player-placed bridges (Moonstone) | Florakin vine-bridges on marked gaps | 3 | *pending* |
+| RT-TRV-08 | Traversal | The following companion gives a passive perk (Moonstone) | Ari perks from Racial Bonds, one active slot | 3 | *pending* |
+| RT-WLD-01 | World | Tile entities for chests, bomb walls, drop tables, hints (TMC) | `TileMarker` + one shared loader | 1R/2 | *pending* |
+| RT-WLD-02 | World | Two collision layers for bridges over paths (TMC) | Formalise `ground` / `raised` layers | 2 | *pending* |
+| RT-WLD-03 | World | Identical atlas layout across biomes and seasons (Moonstone) | Fixed slot layout for all region atlases; swap tilesets | 3 | *pending* |
+| RT-WLD-04 | World | Hand-made templates placed procedurally on a grid (Moonstone) | Hand-made main path; optional procedural side caves | 3 | *pending* |
+| RT-WLD-05 | World | Flag-driven room state changes (TMC) | `Level._apply_story_state()` | 2–3 | *pending* |
+| RT-WLD-06 | World | Animated tiles from a data table (Moonstone) | JSON table driving `OverworldTerrain` animation | 1R/2 | *pending* |
+| RT-WLD-07 | World | Difficulty by distance from home (Moonstone) | Difficulty by number of Regalia held | 3 | *pending* |
+| RT-DGN-01 | Dungeons | Tool found mid-dungeon, then used 3 ways, then the boss (TMC) | Checklist per dungeon | 2–3 | *pending* |
+| RT-DGN-02 | Dungeons | Dungeons grow 20 → 60 rooms (TMC) | 12 → 30 rooms, or a flat 12–16 | 2–3 | *pending* |
+| RT-DGN-03 | Dungeons | Single-screen rooms on a grid, one gimmick per dungeon (Moonstone) | 20×11-tile room templates; snapping camera? | 2 | *pending* |
+| RT-DGN-04 | Dungeons | Reusable puzzle parts (both games) | Switch, doors, cracked wall, spikes, darts, platforms, teleports… | 2 | *pending* |
+| RT-DGN-05 | Dungeons | Doors seal until the room is clear (TMC `fightManager`) | `FightRoom` script | 2 | *pending* |
+| RT-ENM-01 | Enemies | 6-slot handler table per enemy (TMC) | `EnemyBase` with tick, hit, knockback, death, stun and tool-grab hooks | 1R/2 | *pending* |
+| RT-ENM-02 | Enemies | Home-box leash + same-layer targeting (TMC) | `home_rect` + `target_in_reach()` | 1R/2 | *pending* |
+| RT-ENM-03 | Enemies | Variant tables per type (TMC) | `EnemyData.tres` per variant | 2 | *pending* |
+| RT-ENM-04 | Enemies | Always stop, face Neo and wind up before attacking (TMC) | ≥ 0.35 s readable tell rule | 2 | *pending* |
+| RT-ENM-05 | Enemies | Sight radius, "!" alert, food lures, stealth perks (Moonstone) | Light stealth? | 3 | *pending* |
+| RT-TOOL-01 | Tools | Every item has a combat, puzzle and traversal use (TMC) | Audit all 10 weapons and tools | 2 | *pending* |
+| RT-TOOL-02 | Tools | Tools strip enemy defences (TMC Gust Jar vs Peahat) | One counter-enemy per tool | 2–3 | *pending* |
+| RT-TOOL-03 | Tools | Movement penalty while using a tool (TMC) | 70 / 60 / 40 % speeds | 2 | *pending* |
+| RT-TOOL-04 | Tools | Radial Quick Wheel (Moonstone) | Hold for the wheel, tap to cycle | 3 | *pending* |
+| RT-TOOL-05 | Tools | Tween-driven throws such as the boomerang (Moonstone) | Curves for the boomerang, ember cores and hookshot | 3 | *pending* |
+| RT-SYS-01 | Systems | Loot as `[chance %, min, max]` (Moonstone) | Same format in `drop_tables.json` | 2 | *pending* |
+| RT-SYS-02 | Systems | Single strings table (Moonstone) | `data/strings.json` for UI text | 2 | *pending* |
+| RT-SYS-03 | Systems | Companion hint zones (TMC `ezloHintManager`) | `HintZone` → Ari lines | 2 | *pending* |
+| RT-SYS-04 | Systems | Layered paper-doll + recolour keys (Moonstone) | Crownhaven crowd NPCs | 3 | *pending* |
+
+### C. Questions to settle with the user first
+Ledge-drop style · shield-walk speed · pits and drop-down floors · dungeon camera (snap or scroll) · dungeon size budget · Ari perks versus the no-charms guardrail · procedural side caves · order-adaptive difficulty · light stealth · Quick Wheel · wind scope · player-made shortcuts · paper-doll crowd NPCs. The full wording is in section 8 of the reference file.

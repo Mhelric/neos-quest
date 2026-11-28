@@ -4,8 +4,17 @@ This file is for Claude Code and Antigravity. It is a 2D top-down action-adventu
 
 > [!IMPORTANT]
 > **Art direction reboot in progress (2026-11-26).** The game is moving from 64 px art to 16 px tiles, a 32×32 chibi Neo and a 320×180 view, in a Moonshire × Minish Cap style. The work happens on the branch `reboot/16px`, and the 64 px demo is frozen at the tag `legacy-64px-demo`.
-> - **Antigravity:** read `docs/reboot_plan.md` (section 10 is your brief, section 11 is Neo's sprite spec) and master plan section 7.B before any art or level task. Make **no new 64 px art**; every open 64 px order (Dawnhearth Houses Order #2, the yard art, the rework queue) is paused.
-> - **Neo first:** Neo's sprite is being redone in *Minish Cap* style from his character sheet (`art_raw/sources/neo_concept.jpg`), not from any earlier pixel sprite. No other character, tile or prop art starts until the user approves his idle and walk in game.
+> - **Antigravity:** read `docs/reboot_plan.md` and master plan section 7.B before any art or level task. In the reboot plan:
+>   - section 10 is your brief;
+>   - section 11 is Neo's sprite spec;
+>   - sections 12–15 are the sprite-structure, movement, overworld and QA rules, measured from *Minish Cap* and *Moonstone Island*.
+>
+>   Make **no new 64 px art**; every open 64 px order (Dawnhearth Houses Order #2, the yard art, the rework queue) is paused.
+> - **R1.5 style polish (2026-11-28), Neo first:**
+>   - Option A Neo and the R1 packs are approved.
+>   - The next step is a v2 polish pass on Neo (reboot plan section 11.4), then one "perfect" overworld screen (section 14).
+>   - v2 changes are proposals: write `_v2` files with before/after previews, and replace approved files only after the user says yes.
+>   - Design comes only from the concept sheets in `art_raw/sources/`.
 > - The 64 px numbers further down this file (engine settings, cell sizes, camera zoom, socket anchors) describe the legacy demo until R2–R3 port the game. `docs/reboot_plan.md` and the master plan's section 5 have the new numbers.
 > - Placeholder 16 px art lives in `assets/r0_placeholder/`. Final art replaces it file for file (same name, grid and frame count).
 
@@ -13,6 +22,7 @@ Read these before you start a task:
 - `docs/reboot_plan.md` is the 16 px reboot plan: why, sizes, the salvage audit, the R0–R3 roadmap and the Moonshire × Minish Cap style blend.
 - `docs/neos_quest_master_plan.md` is the design source of truth: scope, races, items, technical specs and roadmap.
 - `docs/neos_quest_full_story.md` is the narrative bible. `docs/neos_quest_story_short.md` is its summary.
+- `docs/reference_techniques_tmc_moonstone.md` (summary in master plan section 8) breaks down *Minish Cap* and *Moonstone Island* techniques for movement, traversal, world and dungeon building, enemies and tools. **Everything in it is a proposal, not a decision:** before building any `RT-…` item, ask the user which option they want, suggest your pick, and record their answer in master plan section 8B.
 - `docs/phase1_assets_manifest.md` lists exact sprite sheet grids, FPS, socket anchors and tileset coordinates for the legacy 64 px demo.
 - `PROGRESS.md` is the baton-pass file. Update it at the end of every task.
 

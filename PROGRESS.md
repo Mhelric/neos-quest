@@ -3,7 +3,10 @@
 > [!IMPORTANT]
 > **Current focus (2026-11-26): the 16 px art direction reboot** on the branch `reboot/16px` (Moonshire × Minish Cap style; plan in `docs/reboot_plan.md`). The 64 px demo is frozen at the tag `legacy-64px-demo`. Make no new 64 px art; every open 64 px order is paused. The live task list is under "Next up" further down. Antigravity's brief is `docs/reboot_plan.md` section 10.
 >
-> **Neo first:** his sprite is being redone in *Minish Cap* style from his character sheet (`docs/reboot_plan.md` section 11). Nothing else is drawn until the user approves his idle and walk in game.
+> **R1.5 style polish (2026-11-28), Neo first:** `docs/reboot_plan.md` was rewritten around measured *Minish Cap* sprite craft and *Moonstone Island* world structure.
+> - Neo's v2 polish list is in section 11.4.
+> - The sprite and animation rules are in section 12, movement in section 13, and the overworld look and screen recipe in section 14.
+> - v2 changes to approved art are proposals: deliver `_v2` files and previews, and the user approves before anything is replaced.
 
 ## Completed in last session
 - Initialized the Godot 4.7 project (`project.godot`, viewport, Nearest filter, 8 collision layers, input map, folder structure, `docs/`, `CLAUDE.md`).
@@ -349,7 +352,41 @@
   - **3. Side slopes' outline behind:** the plank overlay that hides Neo behind a flight now also copies the green caps and dark outline within 3 px of the planks (`StairSlope._build_planks` edge pass), so the slope's edge stays drawn over him instead of being cut away.
   - **4. Boots stay on the side slopes' planks:** along the flight the lane's bottom rises from +13 to +5 px below the diagonal (`StairSlope.FLIGHT_BOTTOM`, `lane_bottom()`), so Neo's boots never stand out over the green lip or the cliff under the planks. Stepping on works at any height as before: stepping on low at the foot, he's lifted onto the planks across the apron (`LIFT_SPEED`). The top is unchanged from before: the plateau keeps the full lane, and over the top plank the bottom follows that plank's flat lip (`TOP_EASE_START`..`TOP_EASE_END`); walking back up along it, his feet follow it down to where he left the plateau (`TOP_FOLLOW_LOW`). Preview: `docs/previews/fix_slope_edge/fix_slope_edge.md`.
   - **Tests:** `bash tests/run_tests.sh` now runs only the 16 px suites (field, ui16, house16, vibe, water); the 64 px ones run with `bash tests/run_tests.sh legacy`. `verify_field` freezes the Peapods through the cliff and stairs checks so peas can't knock Neo off his line.
+- **Reference techniques library (Claude Code, 2026-11-28; docs only, no code changed):** added `docs/reference_techniques_tmc_moonstone.md` and master plan section 8. It analyses *The Minish Cap* (decompiled source) and *Moonstone Island* (shipped data) for movement numbers, traversal methods, overworld and dungeon construction, enemy AI patterns and tool design, as `RT-…` proposals mapped to Neo's systems. **Nothing is decided:** agents must ask the user before adopting any item and record the decision in master plan section 8B. Open questions are in section 8 of the reference file.
+- **Reboot plan rewrite (Claude Code, 2026-11-28; docs only, no code or art changed):** `docs/reboot_plan.md` now sets the R1.5 "style v2" target. It's based on measurements of the local REA extractions:
+  - **Link:** 17–18×22 px, 15 colours, a black outline with about 27 % sel-out edges, uneven frame timing, idle = hold + blink.
+  - **Moonstone player:** 4-frame walk at 10 fps, origin at the feet, a separate shadow, outline-free ground, one shared atlas layout, animated tiles from a table.
+  - **Neo:** 24/180 = 13.3 % of the view height, the same as Link's 13.8 % on the GBA.
+
+  New sections:
+  - 11.3 Neo palette slots;
+  - 11.4 Option A → v2 polish list;
+  - 12 sprite structure and animation timing, with a per-frame `durations`/`events` JSON proposal;
+  - 13 movement table;
+  - 14 overworld look, layers and the screen recipe (it defers to `overworld_terrain_architecture.md` on structure);
+  - 15 QA checklists.
+
+  Proposals 7–14 in section 7 were **decided on 2026-11-28** (see section 7).
+- **R1.5 Task A1 — Neo v2 model sheet (Antigravity, 2026-11-28, branch `art/neo-v2-model`) — APPROVED by user:**
+  - **Branch note:** `reboot/16px` is at older commit `6d5d211` behind `main` (`32b38fd`) and `docs/overworld-terrain-spec` (`c738cce`, where the uncommitted R1.5 docs lived); branched `art/neo-v2-model` from `docs/overworld-terrain-spec` without touching `main` or overwriting approved `assets/style_guide/neo_model_32x32.png`.
+  - **Craft differences fixed (comparing Option A next to `tmc/STUDY_link_front_8x_grid.png` and `moonstone/STUDY_player_front_8x_grid.png` at 8×):**
+    1. **Pale cyan crown washout → saturated steel-ice hair:** Option A filled a large top dome with near-white `#d6f3ff` over `#86cef5`. Replaced hair base with darker, more saturated `#6cb0de` (+ `#4a88c4` shadow, `#34639c` deep), keeping `#d6f3ff` only as 2 px top-left crown highlights.
+    2. **Smooth helmet silhouette → shaggy hair clumps & nape locks:** Both study sheets break up head edges with stepped clusters; Option A's back view was a smooth dome with a flat bottom. Cut crown clump notches into top/sides, added 2 bang locks dipping between the eyes in front, and added 3 pointed nape locks over the collar in back.
+    3. **Full near-black cage → lit-edge sel-out:** Unlike Link's coloured top/left outline (~27% sel-out), Option A used 100% `#1b1926`. Applied `#34639c` sel-out on the lit top/left hair edge and `#3c4559` on lit shoulder plates, keeping `#1b1926` on bottom/right edges, boots, and cape hem (`50/201` = `24.9%` sel-out).
+    4. **Pasted-on face → 1 px brow shadow under bangs:** Both references tuck the face under a continuous 1 px skin shadow below the hair. Added a continuous 1 px `#bd7b5a` brow shadow row under the bangs in front and side views.
+    5. **Noisy torso confetti → single readable armor block:** Option A mixed 5 colours pixel-by-pixel across a 6 px chest. Simplified to a 2 px navy scarf + 1 px collar pin → one clean `#9aaac4` silver chestplate with one `#e2ebf5` highlight → one continuous 1 px `#9e6b44` diagonal strap → brown belt.
+    6. **Cape melting into outline → lifted mid-navy + lit rim:** Option A filled most of the cape with `#212e4f` right beside `#1b1926` and notched the sides. Lifted main cape body to `#364a78` with a 1 px `#586885` top-left rim, reserved `#212e4f` for deep folds, and kept ragged notches strictly at the hem.
+    7. **Unslotted colours → exact 16-slot palette:** Mapped all pixels to the 16 ordered slots (`0..15`, leaving `16..19` spare) in `assets/palette/neo_slots.json`, using only colours from `assets/palette/neos_quest_16px.hex` (slot 7 `#ffffff` shared by eye sparkle, collar pin, and pauldron glint).
+  - **Deliverables:** `assets/style_guide/neo_model_v2_32x32.png` (unchanged Option A preserved at `neo_model_32x32.png`), `assets/palette/neo_slots.json`, `art_raw/scripts/build_neo_v2_model.py`, `art_raw/previews/neo_v2_vs_optionA_8x.png`, `art_raw/previews/neo_v2_meadow_1x_4x.png`, and `art_raw/previews/neo_v2_silhouette_8x.png`.
+  - **QA & checks:**
+    - Grid & size: `96×32` (`32×32` cells: Front `18×24` at `x=7..24`, Back `18×24` at `x=7..24`, Right `16×24` at `x=7..22`), feet on `y=29`, pivot `(16, 30)`.
+    - Colour count: **`16`** opaque colours, `0` off-palette, `0` semi-alpha, `0` open-outline holes, `24.9%` sel-out (`50/201`).
+    - Readability & saturation: mean HSV saturation **`0.456`** (higher than Option A `0.414`, Arthur `0.438`, Andres `0.412`, Ira `0.371`, Ari `0.300`); filled-black silhouette clearly reads as Neo; pops on meadow at `1×` and `4×` and against grass luminance (`139.4`).
+    - `python art_raw/scripts/style_ref_check.py assets/style_guide/neo_model_v2_32x32.png`: **PASS**.
 - **Next up (16 px reboot, branch `reboot/16px`; Neo first):**
+  - **Section 7 decided (2026-11-28):** keep 320×180; every character ≤ 20 colours in fixed slots (Neo's 16 slots plus 4 spare, the gold pin shares slot 7); sel-out on lit hair and shoulder edges; idle = hold + blink with `idle_fidget` every 3rd cycle; animation JSON gets `durations` + `events`; no near-black on ground; `CanopyOverlay` holds crowns, eaves and rails, and a crown fades to 60 % while Neo is under it; a fixed atlas slot layout per terrain family.
+  - **Antigravity:** A1 (`assets/style_guide/neo_model_v2_32x32.png`) is approved as the new Neo model; ready to start **R1.5 task A2** (Neo v2 idle hold+blink and walk, `docs/agent_prompts_r1_5.md` A2) when prompted. Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
+  - **Claude Code:** C1 (per-frame `durations` and `events` in `SpriteSheetLoader`) can start now; it doesn't depend on art.
   - **The user:** test Option A Neo, weapons, the new 16 px overworld tiles & props in game (**F5** in `vibe_test.tscn`), and review Arthur's House + bidirectional door preview.
   - **The user:** walk into Arthur's house from the meadow and try the chest, shield walk, Arthur, the table chairs, the work stool and bed (hold E to sleep) and the crate; also the new roll feel and walking through tall grass. Say what feels off (sizes, prop spots, the bed sleep pose, the shield position, roll distance).
   - **Claude Code (for `vibe_test.tscn` / R2–R3 wiring):**
