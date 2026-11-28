@@ -383,7 +383,7 @@
     - Colour count: **`16`** opaque colours, `0` off-palette, `0` semi-alpha, `0` open-outline holes, `24.9%` sel-out (`50/201`).
     - Readability & saturation: mean HSV saturation **`0.456`** (higher than Option A `0.414`, Arthur `0.438`, Andres `0.412`, Ira `0.371`, Ari `0.300`); filled-black silhouette clearly reads as Neo; pops on meadow at `1×` and `4×` and against grass luminance (`139.4`).
     - `python art_raw/scripts/style_ref_check.py assets/style_guide/neo_model_v2_32x32.png`: **PASS**.
-- **R1.5 Task A2 — Neo v2 idle (hold + blink), idle fidget, and walk (Antigravity, 2026-11-28, branch `art/neo-v2-model`; waiting for approval in game):**
+- **R1.5 Task A2 — Neo v2 idle (hold + blink), idle fidget, and walk (Antigravity, 2026-11-28, branch `art/neo-v2-model`) — ✅ APPROVED by the user (2026-11-28); wired in game (C3) and merged to `main`:**
   - Derived strictly by moving pixels from approved [neo_model_v2_32x32.png](assets/style_guide/neo_model_v2_32x32.png) using only the 16 exact slots in [neo_slots.json](assets/palette/neo_slots.json) (via `art_raw/scripts/build_neo_v2_idle_walk.py`):
     - **`assets/r0_placeholder/neo_idle_v2_32x32.png`** (`96×96`, `3×3` @ `32×32`, rows `down`/`up`/`right`): f0 = approved v2 model pose, f1 = half-blink, f2 = blink (`up` holds model pose). `16` colours, `0` semi-alpha, `height=24`, feet on `y=29`.
     - **`assets/r0_placeholder/neo_idle_fidget_v2_32x32.png`** (`128×96`, `4×3` @ `32×32`): 4-frame breathing + cape breeze re-built on v2 model (head pixel-identical to v2 model, `dy=+1` on exhale f2/f3 with boots locked on `y=29`), `16` colours, `0` semi-alpha, heights `23–24`.
@@ -392,7 +392,7 @@
   - **`style_ref_check.py`:** **PASS** on `neo_idle_v2_32x32.png`, `neo_idle_fidget_v2_32x32.png`, and `neo_walk_v2_32x32.png`.
 - **Next up (16 px reboot, branch `reboot/16px`; Neo first):**
   - **Section 7 decided (2026-11-28):** keep 320×180; every character ≤ 20 colours in fixed slots (Neo's 16 slots plus 4 spare, the gold pin shares slot 7); sel-out on lit hair and shoulder edges; idle = hold + blink with `idle_fidget` every 3rd cycle; animation JSON gets `durations` + `events`; no near-black on ground; `CanopyOverlay` holds crowns, eaves and rails, and a crown fades to 60 % while Neo is under it; a fixed atlas slot layout per terrain family.
-  - **The user / Antigravity:** review Task A2 (`neo_idle_v2_32x32.png`, `neo_idle_fidget_v2_32x32.png`, `neo_walk_v2_32x32.png` + `art_raw/previews/neo_*_v2_8x.gif`). Only after A2 is approved, start **R1.5 task A3** (remap remaining Neo sheets to v2 slots). Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
+  - **Antigravity: A2 is APPROVED by the user (2026-11-28).** `neo_idle_v2_32x32.png`, `neo_idle_fidget_v2_32x32.png` and `neo_walk_v2_32x32.png` are the live Neo idle, fidget and walk (wired in C3, on `main`). **Start R1.5 task A3** when prompted (`docs/agent_prompts_r1_5.md` A3: remap run, swing, roll, block, shield_walk, sit, sleep and the transitions to the v2 slots as `*_v2_32x32.png`). Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
   - **Claude Code (proposed `data/neo_r0_animations.json` timing for C1 / C3 once A2 is approved):**
     - `idle` hold `2.5–4.0 s` randomized in code, blink `80 ms + 50 ms`; `idle_fidget` every 3rd idle cycle; `walk` `8 fps`. Socket anchors in `data/neo_r0_socket_anchors.json` remain valid (`32×32`, foot pivot `(16, 30)`).
     ```json
@@ -428,7 +428,7 @@
     - the roll: the burst, then flowing into a walk or run;
     - rolling into the cliff face north of the clearing, which should bounce you back;
     - the shield walk at 43 px/s (the vibe test gives no shield: try it in Dawnhearth Field, where F6 starts with sword and shield, or after the house chest).
-    Approving A2 in game confirms the v2 idle/walk wiring.
+    A2 is approved (2026-11-28), so the v2 idle/walk wiring stays.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
