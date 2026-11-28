@@ -1,0 +1,251 @@
+{
+  "character": "neo",
+  "version": "v2",
+  "source_palette": "assets/palette/neos_quest_16px.hex",
+  "max_character_slots": 20,
+  "used_slots": 16,
+  "spare_slots": [
+    16,
+    17,
+    18,
+    19
+  ],
+  "slots": [
+    {
+      "slot": 0,
+      "name": "outline",
+      "hex": "#1b1926",
+      "rgb": [
+        27,
+        25,
+        38
+      ],
+      "uses": [
+        "outer_outline",
+        "eye_pupil"
+      ]
+    },
+    {
+      "slot": 1,
+      "name": "hair_deep",
+      "hex": "#34639c",
+      "rgb": [
+        52,
+        99,
+        156
+      ],
+      "uses": [
+        "hair_deep_shadow",
+        "hair_nape_shadow",
+        "hair_sel_out"
+      ]
+    },
+    {
+      "slot": 2,
+      "name": "hair_shadow",
+      "hex": "#4a88c4",
+      "rgb": [
+        74,
+        136,
+        196
+      ],
+      "uses": [
+        "hair_shadow",
+        "bangs",
+        "iris_upper"
+      ]
+    },
+    {
+      "slot": 3,
+      "name": "hair_base",
+      "hex": "#6cb0de",
+      "rgb": [
+        108,
+        176,
+        222
+      ],
+      "uses": [
+        "hair_base",
+        "iris_lower"
+      ]
+    },
+    {
+      "slot": 4,
+      "name": "hair_highlight",
+      "hex": "#d6f3ff",
+      "rgb": [
+        214,
+        243,
+        255
+      ],
+      "uses": [
+        "hair_crown_highlight_1_2px"
+      ]
+    },
+    {
+      "slot": 5,
+      "name": "skin_shadow",
+      "hex": "#bd7b5a",
+      "rgb": [
+        189,
+        123,
+        90
+      ],
+      "uses": [
+        "bang_cast_shadow",
+        "jaw_chin_tuck",
+        "ear_shadow"
+      ]
+    },
+    {
+      "slot": 6,
+      "name": "skin_base",
+      "hex": "#ffdbb8",
+      "rgb": [
+        255,
+        219,
+        184
+      ],
+      "uses": [
+        "face_base",
+        "cheeks"
+      ]
+    },
+    {
+      "slot": 7,
+      "name": "sparkle",
+      "hex": "#ffffff",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "uses": [
+        "eye_white_sparkle",
+        "gold_collar_pin",
+        "metal_highlight_glint"
+      ]
+    },
+    {
+      "slot": 8,
+      "name": "silver_shadow",
+      "hex": "#3c4559",
+      "rgb": [
+        60,
+        69,
+        89
+      ],
+      "uses": [
+        "armor_shadow",
+        "arm_seam",
+        "pauldron_sel_out"
+      ]
+    },
+    {
+      "slot": 9,
+      "name": "silver_base",
+      "hex": "#9aaac4",
+      "rgb": [
+        154,
+        170,
+        196
+      ],
+      "uses": [
+        "pauldrons",
+        "chestplate",
+        "knee_guards"
+      ]
+    },
+    {
+      "slot": 10,
+      "name": "silver_highlight",
+      "hex": "#e2ebf5",
+      "rgb": [
+        226,
+        235,
+        245
+      ],
+      "uses": [
+        "armor_highlight"
+      ]
+    },
+    {
+      "slot": 11,
+      "name": "navy_deep",
+      "hex": "#212e4f",
+      "rgb": [
+        33,
+        46,
+        79
+      ],
+      "uses": [
+        "cape_deep_fold",
+        "cape_underside"
+      ]
+    },
+    {
+      "slot": 12,
+      "name": "navy_base",
+      "hex": "#364a78",
+      "rgb": [
+        54,
+        74,
+        120
+      ],
+      "uses": [
+        "cape_body",
+        "scarf",
+        "tunic"
+      ]
+    },
+    {
+      "slot": 13,
+      "name": "navy_light",
+      "hex": "#586885",
+      "rgb": [
+        88,
+        104,
+        133
+      ],
+      "uses": [
+        "cape_top_left_rim",
+        "scarf_highlight"
+      ]
+    },
+    {
+      "slot": 14,
+      "name": "brown_shadow",
+      "hex": "#544132",
+      "rgb": [
+        84,
+        65,
+        50
+      ],
+      "uses": [
+        "trousers",
+        "gloves",
+        "boot_soles"
+      ]
+    },
+    {
+      "slot": 15,
+      "name": "brown_base",
+      "hex": "#9e6b44",
+      "rgb": [
+        158,
+        107,
+        68
+      ],
+      "uses": [
+        "baldric_strap",
+        "belt",
+        "boots"
+      ]
+    }
+  ],
+  "notes": [
+    "Olive trousers and dark gloves borrow slot 14 (#544132 brown_shadow).",
+    "Gold collar pin shares slot 7 (#ffffff sparkle) with eye white and metal glint (reboot_plan.md decision 8).",
+    "Lit top-left sel-out uses slot 1 (#34639c) on hair and slot 8 (#3c4559) on silver shoulder plates."
+  ]
+}
