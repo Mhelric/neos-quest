@@ -490,17 +490,14 @@
   - **What changed in pixels:**
     - **Height:** Neo is back to the model's 24 px (23/24/25 with the bob) instead of 22, so he no longer shrinks when he starts to run. The bottom outline is on y 29 in every frame and a boot is always on the sole row.
     - **Bob:** a 2 px range (−1 on the up frames, +1 on the down frames), against 1 px on 2 of 6 frames before.
-    - **Silhouette change versus frame 0:** down is now 31–68 px (was 4–53), up 32–80 (was 8–53) and right 85–102 (was 11–62).
+    - **Silhouette change versus frame 0:** down is now 31–68 px (was 4–53), up 32–80 (was 8–53) and right 18–64 (v2's own side motion plus the hands).
     - **Down view:** the 2 px gloves pump. One fist goes in front of the belly while the other elbow pokes out past the cape, and they swap at the other extreme. The swing knee rises toward the viewer and the cape edges flare 1 px when they lag high.
     - **Up view:** the arm swung back shows its glove outside the cape. The kicked heel shows its sole 1–2 px up, in front of the cape. The cape sways toward the planted side, and its hem lags one frame, so it stretches and swings.
-    - **Right view:**
-      - **merged with v2 (the user's request, 2026-11-29):** it keeps v2's forward lean. The shoulders sit +2 px forward, the belt +1 px and the hips 0, and it reuses the approved A3 wind-swept side head, moved up 2 px so Neo stays at the full 24 px height. It also keeps v3's pumping fists and strides;
-      - the feet open from ~6 px (passing) to 12 px (contact);
-      - the far leg is darker than the near one, and the near arm swings opposite the near leg;
-      - the cape streams back level and its tail lifts, levels and sags one frame late, with a flickering ragged end;
-      - the swept hair of the v2 head is the follow-through (it replaces the earlier extra hair clump).
-      - The front and back views keep v3 as it was: a forward lean toward or away from the camera would need a hunch, and that would cost height.
-  - **Checks:** the builder's verify step PASSES (bottom y 29, heights 23–25, head = the v2 model block). `qa` gives 16 colours, 0 off-palette and 0 semi-alpha pixels. `style_ref_check.py` gives **PASS**.
+    - **Right view (the user's call, 2026-11-29: keep the v2 side run):** the approved v2 side frames are kept pixel for pixel (lean, swept hair, cape, legs) with two changes:
+      - **Full height:** one chest row and one thigh row are repeated, so the torso goes from 5 to 6 rows and the legs from 3 to 4, like the model. Everything above moves up 2 px, so the heights are 24 / 24 / 25 (they were 22 / 22 / 23). The feet stay on y 29, and the head rows are identical to v2.
+      - **Pumping hands:** v2 had the same swept-back arm in all 6 frames. It now goes back (f0) → hanging at the side (f1) → fist punched forward past the chest (f2, f3) → side (f4) → back (f5). The body outline below the head is rebuilt around the new arm.
+      - The silhouette change versus frame 0 is now 18–64 px (v2 was 11–62); the new movement is in the hands.
+  - **Checks:** the builder's verify step PASSES (bottom y 29, heights 23–25, the front and back heads = the v2 model block, the side head = the v2 run head). `qa` gives 16 colours, 0 off-palette and 0 semi-alpha pixels. `style_ref_check.py` gives **PASS**.
   - **Timing proposal (not wired):** a loop keeps even timing, and the 46 px stride per cycle at 108 px/s is unchanged:
 
     ```json
