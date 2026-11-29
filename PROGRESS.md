@@ -477,7 +477,7 @@
     7. **sit/sleep and transitions:** only the up-row fix, or leave them as they are.
   - **Suggested priority:** run → swing → block/parry + shield_walk (one guard pose shared by both) → roll f4 fix → sit/sleep up rows. The 2 px height restore is part of each.
   - **The user:** OK the study and give the order (or cut items) before any drawing starts. Each approved animation then gets `art_raw/scripts/build_neo_<anim>_v3_claude.py` → `art_raw/candidates/neo_<anim>_v3_32x32.png`, an 8× GIF next to v2, QA and no-copy PASS, and a stop for approval.
-- **R1.5 Task A3+ step 2 — Neo run v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+- **R1.5 Task A3+ step 2 — Neo run v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — ✅ approved (side view = v2 sheared to full height + Option 1 both-arm hands), now `assets/r0_placeholder/neo_run_v3_32x32.png` (commit ae16be4; wiring is C3's):**
   - **Order:** the user OK'd the study and chose to start with run.
   - **Builder:** `art_raw/scripts/build_neo_run_v3_claude.py`. It draws every frame from the approved v2 model grids, so the head is the exact v2 head moved as a block. It uses only the 16 `neo_slots.json` colours, keeps the sel-out on the hair and shoulder plates, and draws no sword or shield.
   - **Output:** `art_raw/candidates/neo_run_v3_32x32.png` (192×96, 6×3, same grid as v2).
@@ -512,6 +512,51 @@
 
   - **Not changed:** the up view keeps the approved v2 back-of-head hair. Trimming that hair mass would change the approved model, so it would need its own OK.
   - **The user:** review the GIF and board. On approval, the candidate is copied to `assets/r0_placeholder/` (as `neo_run_v2_32x32.png` or a new `_v3` name, your call) and swing is drawn next.
+- **R1.5 Task A3+ step 2 — Neo swing v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+  - **Builder:** `art_raw/scripts/build_neo_swing_v3_claude.py` (reuses the run v3 helpers). The head is the exact v2 model head, moved as a block. Only the 16 `neo_slots.json` colours are used, and no sword or shield is drawn into the body.
+  - **Output:** `art_raw/candidates/neo_swing_v3_32x32.png` (160×96, 5×3, same grid as v2).
+  - **Previews:** in the git-ignored `art_raw/previews/`, copied into the main folder:
+    - `neo_swing_v3_vs_v2_8x.gif`: v2 and v3 side by side with the sword placed at the socket, at the proposed timing;
+    - `neo_swing_v3_vs_v2_slowmo_8x.gif`: the same at 3× slow motion;
+    - `neo_swing_v3_vs_v2_board_8x.png`: v2, v3, and v3 with the sword, per direction.
+  - **Beats (every row):**
+    - f0 wind-up: crouches 1 px, twisted away from the strike.
+    - f1 launch: stretches 1 px and steps in. The height range is now 23–25; v2 went 24 → 23 and never rose.
+    - f2 impact: crouches 1 px, leans into the strike, wide lunge.
+    - f3 hold: the pose is held while the cape and hair overshoot.
+    - f4 recovery: settles back to level while the cape catches up.
+    - The cape lags the body by one frame.
+  - **What changed in pixels:**
+    - **Hands:** the sword glove (2×2) sits on `swing_hand_socket` in every down and right frame, so no anchors change. The up view hides the hilt behind his back (socket z −1), so the gloves show only at the silhouette edges.
+    - **Down view:**
+      - the head and shoulders twist +1 px → 0 → −1 px;
+      - the gap between the feet opens from 2 px to 6 px on the impact;
+      - the off hand rests on the belly at the wind-up, then is thrown out to the left on the strike;
+      - the cape flares opposite, and a hair clump trails on f2–f3.
+    - **Up view:** the shoulders turn with the sword, the cape sways the other way one beat late, and the feet widen.
+    - **Right view:**
+      - he leans back 1 px to cock (sword hand behind him at (13,21)), then leans forward 1 px on the strike;
+      - the near foot steps out with its toe lifted on f1, then plants in a 9 px lunge;
+      - the cape whips back and up on f2, then falls on f3;
+      - the off arm reaches forward for balance on the wind-up;
+      - a hair clump trails behind.
+    - **Silhouette change versus f0:** down 82–114 px (v2: 26–59), up 66–100 (v2: 22–53), right 71–107 (v2: 60–109; the side view moved before as well, but mostly through the cape).
+  - **Checks:**
+    - the builder's verify step PASSES: bottom y 29, heights 23–25, head = v2 model block, a glove on each down/right socket;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha;
+    - `style_ref_check.py`: **PASS**.
+  - **Timing proposal (not wired; C3 owns `data/neo_r0_animations.json`).** 40·30·30·60·100 ms (fast wind-up, held impact, longest recovery), with the hitbox on from f1 to f3:
+
+    ```json
+    { "name": "swing", "sheet": "res://assets/r0_placeholder/neo_swing_v3_32x32.png", "cols": 5, "fps": 25, "loop": false,
+      "durations": [1.0, 0.75, 0.75, 1.5, 2.5],
+      "events": { "1": ["hit_on"], "3": ["hit_off"] } }
+    ```
+
+  - **Known limits:**
+    - In the down view at f0, the existing socket (21,22, 30°) puts the blade across the face. The same happens in v2; changing it means an anchor change, which is C3's call.
+    - The up-view cape stays a broad block (the hair-mass trim needs its own OK; see the run entry).
+  - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_swing_v3_32x32.png`, and block/parry + shield_walk is drawn next.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
