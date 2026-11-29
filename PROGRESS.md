@@ -477,6 +477,38 @@
     7. **sit/sleep and transitions:** only the up-row fix, or leave them as they are.
   - **Suggested priority:** run → swing → block/parry + shield_walk (one guard pose shared by both) → roll f4 fix → sit/sleep up rows. The 2 px height restore is part of each.
   - **The user:** OK the study and give the order (or cut items) before any drawing starts. Each approved animation then gets `art_raw/scripts/build_neo_<anim>_v3_claude.py` → `art_raw/candidates/neo_<anim>_v3_32x32.png`, an 8× GIF next to v2, QA and no-copy PASS, and a stop for approval.
+- **R1.5 Task A3+ step 2 — Neo run v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+  - **Order:** the user OK'd the study and chose to start with run.
+  - **Builder:** `art_raw/scripts/build_neo_run_v3_claude.py`. It draws every frame from the approved v2 model grids, so the head is the exact v2 head moved as a block. It uses only the 16 `neo_slots.json` colours, keeps the sel-out on the hair and shoulder plates, and draws no sword or shield.
+  - **Output:** `art_raw/candidates/neo_run_v3_32x32.png` (192×96, 6×3, same grid as v2).
+  - **Previews:** `art_raw/previews/neo_run_v3_vs_v2_8x.gif` (v2 and v3 side by side per direction), `neo_run_v3_vs_v2_board_8x.png` and `neo_run_v3_meadow_1x_4x.png`. All of these are in the git-ignored `art_raw`, copied into the main folder.
+  - **The cycle (per row):**
+    - f0 contact: the leading foot is planted 1 px wider and the back foot is raised 2 px.
+    - f1 down: the body drops 1 px, the weight goes onto the planted leg and the other foot passes.
+    - f2 up: the body rises 1 px, the push-off toe stays on the ground and the swing knee is driven up.
+    - f3–f5: the same with the other leg.
+  - **What changed in pixels:**
+    - **Height:** Neo is back to the model's 24 px (23/24/25 with the bob) instead of 22, so he no longer shrinks when he starts to run. The bottom outline is on y 29 in every frame and a boot is always on the sole row.
+    - **Bob:** a 2 px range (−1 on the up frames, +1 on the down frames), against 1 px on 2 of 6 frames before.
+    - **Silhouette change versus frame 0:** down is now 31–68 px (was 4–53), up 32–80 (was 8–53) and right 76–94 (was 11–62).
+    - **Down view:** the 2 px gloves pump. One fist goes in front of the belly while the other elbow pokes out past the cape, and they swap at the other extreme. The swing knee rises toward the viewer and the cape edges flare 1 px when they lag high.
+    - **Up view:** the arm swung back shows its glove outside the cape. The kicked heel shows its sole 1–2 px up, in front of the cape. The cape sways toward the planted side, and its hem lags one frame, so it stretches and swings.
+    - **Right view:**
+      - the head and upper body lean 1 px forward;
+      - the feet open from ~6 px (passing) to 12 px (contact);
+      - the far leg is darker than the near one, and the near arm swings opposite the near leg;
+      - the cape streams back level and its tail lifts, levels and sags one frame late, with a flickering ragged end;
+      - a 2 px hair clump trails behind the head on the up frames.
+  - **Checks:** the builder's verify step PASSES (bottom y 29, heights 23–25, head = the v2 model block). `qa` gives 16 colours, 0 off-palette and 0 semi-alpha pixels. `style_ref_check.py` gives **PASS**.
+  - **Timing proposal (not wired):** a loop keeps even timing, and the 46 px stride per cycle at 108 px/s is unchanged:
+
+    ```json
+    { "name": "run", "sheet": "res://assets/r0_placeholder/neo_run_v3_32x32.png", "cols": 6, "fps": 14, "loop": true,
+      "events": { "0": ["footstep"], "3": ["footstep"] } }
+    ```
+
+  - **Not changed:** the up view keeps the approved v2 back-of-head hair. Trimming that hair mass would change the approved model, so it would need its own OK.
+  - **The user:** review the GIF and board. On approval, the candidate is copied to `assets/r0_placeholder/` (as `neo_run_v2_32x32.png` or a new `_v3` name, your call) and swing is drawn next.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
