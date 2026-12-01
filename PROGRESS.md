@@ -709,6 +709,18 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
+- **R1.5 Task A3+ — Neo run v7, the user's own fix on the run v3 side view (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — candidate, waiting for approval; supersedes the v4–v6 candidates:**
+  - **Why:** the user marked up a v3 side frame and asked for three edits: "push the head lil bit forward, remove that chest bump, then move the leg backwards a lil bit as well".
+  - **Builder:** `art_raw/scripts/build_neo_run_v7_claude.py` (run v3's side recipe plus the three edits, applied to all 6 side frames).
+  - **Output:** `art_raw/candidates/neo_run_v7_32x32.png` (192×96, 6×3, same grid). The front and back rows are run v3, pixel for pixel.
+  - **What changed (side row only):**
+    - the head block (hair top to chin) moves 1 px toward the run direction;
+    - the scarf/chest row's white tip that jutted past the chest row below is trimmed flush;
+    - on the split-feet frames (f0, f2, f3, f5) the trailing foot steps 1 px further back and the shin above it grows 1 px at its back edge so the leg stays joined; the passing frames f1/f4 are unchanged.
+  - **Previews:** `art_raw/previews/neo_run_v7_side_board_8x.png` (v3 vs v7), `neo_run_v7_side_8x.gif` (in place at 14 fps), `neo_run_v7_side_ingame_4x.gif` (1× at 108 px/s, shown at 4×).
+  - **Checks:** builder verify PASSES (front/back = run v3, bottom y 29, heights 24–25, side head = v3 head +1 px); `qa` 16 colours, 0 off-palette, 0 semi-alpha; `no_copy_check` PASS.
+  - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
+  - **The user:** review. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
 - **R1.5 Task A3+ — Neo run v6, side view redrawn as a plain running stride (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — candidate, waiting for approval; supersedes the v4/v5 candidates:**
   - **Why:** the user again found the side run "very off" in the game and asked for it rebuilt to feel more natural.
     - The v3 side (v2 frames sheared to full height) leaned so far, with such a big horizontal cape, that Neo looked like he was falling forward, and his legs were a small blur under it.
