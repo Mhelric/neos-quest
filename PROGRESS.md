@@ -709,6 +709,30 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
+- **R1.5 Task A3+ — Neo run v6, side view redrawn as a plain running stride (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — candidate, waiting for approval; supersedes the v4/v5 candidates:**
+  - **Why:** the user again found the side run "very off" in the game and asked for it rebuilt to feel more natural.
+    - The v3 side (v2 frames sheared to full height) leaned so far, with such a big horizontal cape, that Neo looked like he was falling forward, and his legs were a small blur under it.
+    - The v5 crouched side barely moved its legs, so at game speed it read as a stiff slide.
+    - Note: the main folder's game still plays the old `neo_run_32x32.png`. No v3–v6 sheet is wired there yet; C3 owns that.
+  - **Builder:** `art_raw/scripts/build_neo_run_v6_claude.py`.
+  - **Output:** `art_raw/candidates/neo_run_v6_32x32.png` (192×96, 6×3, same grid). The front and back rows are the approved run v3 rows, pixel for pixel; the builder checks this.
+  - **Previews:**
+    - `art_raw/previews/neo_run_v6_side_8x.gif` (v3, v5 and v6 in place at 14 fps);
+    - `neo_run_v6_side_board_8x.png`;
+    - `neo_run_v6_side_ingame_4x.gif` (all three at 1× crossing a meadow at the real 108 px/s, the middle one running left with `flip_h`, shown at 4×).
+  - **Side cycle:** an upright body leaning 1 px forward with the head leading, at the model's full height (24 px; 23 on the down frames, 25 on the push frames). The motion is in the legs and arms:
+    - f0/f3 contact: the leading foot planted ahead and the trailing foot back on its toe, a 9 px split;
+    - f1/f4 down: the body 1 px low, the planted leg bent under him and the other foot tucked up behind;
+    - f2/f5 push: the body 1 px high, the back leg pushing off with its toe on the ground and the front knee driven forward with the foot lifted 2 px;
+    - the far leg is drawn darker and 1 px shorter in its stride;
+    - the arms swing opposite the legs: the near fist goes back over the cape or forward past the chest, and the far glove peeks out the other side;
+    - the cape is a short flag about 5 px behind the back, hanging from the shoulders, with its tail flapping one frame late. No hair clumps.
+  - **Checks:**
+    - the builder's verify step PASSES: front/back = run v3, side bottom y 29, side heights 23–25, head = model block;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha;
+    - `style_ref_check.py`: **PASS**.
+  - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
+  - **The user:** review the GIFs. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
