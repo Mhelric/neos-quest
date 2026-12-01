@@ -654,6 +654,7 @@
     - **sit_transition:** f0 has the hands at his sides; f1 (the hop) pushes them out and down off the seat edge while the cape hem kicks out 1 px; f2 lands with them on the seat.
     - The head and the approved back-of-head hair are unchanged; the builder checks this too.
     - **Revision 1 (the user's review, 2026-12-01):** the whole 2×2 gloves beside the cape looked off from behind. Only a 1×2 sliver of each glove now peeks out on the cape's edge column (x 7 / 24); the rest of the hand stays under the cape. The motions (settle, dozing slip, hop) are unchanged.
+    - **Revision 2 (2026-12-01):** the user asked for the hands higher. The slivers moved up 2 px on sit (rows 23–24, beside the shoulder plates; f2–f3 settle to 24–25 and the dozing right hand slips to 25–26) and 1–2 px on sitin (rows 22–23 standing and on the hop, 23–24 landed). Each sliver now finds the silhouette's edge on its own rows, so it hugs the shoulder or cape outline at any height.
   - **Checks:**
     - the builder's verify step PASSES;
     - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
