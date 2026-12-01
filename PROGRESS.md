@@ -709,6 +709,15 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
+- **R1.5 Task A3+ — Neo run v8, the short v2 side run plus the arm swing (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+  - **Why:** the user pointed out that a body that leans and bends gets lower. Run v3–v7 stretched the side frames back up to full standing height while leaning, which only made Neo's body longer. v8 keeps the v2 side run exactly (22–23 px: legs, lean, cape, head) and adds only the v3 both-arm pump, drawn at v2's height.
+    - f0/f5: the near elbow is thrown back with the glove up behind the shoulder; the far fist peeks out past the belly.
+    - f1/f4: the near glove hangs at the hip.
+    - f2/f3: the near fist is out past the chest; the far glove peeks up behind the shoulder.
+  - **Builder:** `art_raw/scripts/build_neo_run_v8_claude.py`. **Output:** `art_raw/candidates/neo_run_v8_32x32.png` (front/back rows = run v3).
+  - **Previews:** `art_raw/previews/neo_run_v8_side_board_8x.png`, `neo_run_v8_side_8x.gif`, `neo_run_v8_side_ingame_4x.gif` (v2 running right, v8 running left with `flip_h`, 1× at 108 px/s, shown at 4×).
+  - **Checks:** verify PASSES (front/back = run v3; side heights, face side of the head and the boot rows = v2); `qa` 16 colours, 0 off-palette, 0 semi-alpha; `no_copy_check` PASS.
+  - **The user:** review. On approval its side row replaces the side row of `assets/r0_placeholder/neo_run_v3_32x32.png` (no JSON change).
 - **Neo run side view back to the short v2 run (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`):** in F5 the v7 side run "still feels wrong", so the user asked for "the old running side view ... the short one".
   - `assets/r0_placeholder/neo_run_v3_32x32.png` now holds the run v3 front and back rows with the **v2 side row** (22–23 px tall, from `neo_run_v2_32x32.png`), pixel for pixel. Same file, grid and frames, so the JSON wiring (14 fps, footsteps on 0 and 3) is unchanged.
   - The v7 sheet is kept in `art_raw/backups/neo_run_v3_32x32_v7_side.png`. The builders for v3–v7 are still in `art_raw/scripts/` if the side run is revisited.
