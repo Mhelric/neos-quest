@@ -586,7 +586,7 @@
     | shield_walk | 18–55 (v2: 12) | 8–55 (v2: 4–6) | 7–47 (v2: 10–27) |
 
     In the side view f2 mirrors the f0 stance, so its silhouette is nearly the same as f0.
-  - **Height:** back to the model's 24 px (23–25 with the bob; v2 was 22).
+  - **Height:** back to the model's 24 px in the front and back views (23–25 with the bob; v2 was 22). The side view kneels on purpose (22–23).
   - **Checks:**
     - the builder's verify step PASSES: bottom y 29, heights 23–25, head = v2 model block, a glove on each down/right shield socket;
     - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
@@ -600,6 +600,12 @@
       "events": { "0": ["footstep"], "2": ["footstep"] } }
     ```
 
+  - **Revision 1 (the user's review, 2026-12-01): the side view kneels.** The user liked how v2 looked like Neo kneels a little behind the shield, and found the standing v3 side guard and walk unnatural. The side view now crouches like v2:
+    - the body sits 2 px lower on the guard and settle frames, and 1 px lower on the breathe and parry frames;
+    - the head leans 1 px forward (2 px on the parry);
+    - the front thigh runs level out to a forward boot and the back boot folds behind under the cape (side height 22–23);
+    - the side shield_walk is a crouched shuffle: the body bobs between 2 and 1 px low, the front foot steps out with its toe lifted, and the back foot drags after it.
+    - The front and back views are unchanged.
   - **Known limits (anchors, not art):**
     - In the front view the guard socket (17,21) puts the shield over Neo's mouth and chin, the same as v2.
     - The parry socket moves the shield only 1 px. A bigger shove would mean moving the anchor, which is C3's call.
