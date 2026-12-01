@@ -641,7 +641,7 @@
     ```
 
   - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_roll_v3_32x32.png`, and the sit/sleep up rows (the last item) come next.
-- **R1.5 Task A3+ step 2 — Neo sit + sit_transition v3, up rows (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+- **R1.5 Task A3+ step 2 — Neo sit + sit_transition v3, up rows (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — ✅ approved after revision 3, now `assets/r0_placeholder/neo_sit_v3_32x32.png` and `neo_sit_transition_v3_32x32.png` (wiring is C3's). This completes the A3+ motion pass:**
   - **Builder:** `art_raw/scripts/build_neo_sit_v3_claude.py`.
   - **Outputs:** `art_raw/candidates/neo_sit_v3_32x32.png` (128×96) and `neo_sit_transition_v3_32x32.png` (96×96), the same grids as v2.
   - **Previews:** `art_raw/previews/neo_sit_v3_vs_v2_up_board_8x.png` and `neo_sit_v3_vs_v2_up_8x.gif` (sit-in at 14 fps, then the sit loop at 3 fps; v2 and v3 side by side).
@@ -655,6 +655,7 @@
     - The head and the approved back-of-head hair are unchanged; the builder checks this too.
     - **Revision 1 (the user's review, 2026-12-01):** the whole 2×2 gloves beside the cape looked off from behind. Only a 1×2 sliver of each glove now peeks out on the cape's edge column (x 7 / 24); the rest of the hand stays under the cape. The motions (settle, dozing slip, hop) are unchanged.
     - **Revision 2 (2026-12-01):** the user asked for the hands higher. The slivers moved up 2 px on sit (rows 23–24, beside the shoulder plates; f2–f3 settle to 24–25 and the dozing right hand slips to 25–26) and 1–2 px on sitin (rows 22–23 standing and on the hop, 23–24 landed). Each sliver now finds the silhouette's edge on its own rows, so it hugs the shoulder or cape outline at any height.
+    - **Revision 3 (2026-12-01, approved):** on the dozing frame (sit f3) the right hand no longer slips lower; it now matches the left (rows 24–25).
   - **Checks:**
     - the builder's verify step PASSES;
     - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
