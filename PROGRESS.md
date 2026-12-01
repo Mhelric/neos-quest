@@ -709,6 +709,11 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
+- **Neo run v7 wired into the game (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`):** the user asked to "apply the new sideview run animation sprite".
+  - `data/neo_r0_animations.json`: `run` now plays `res://assets/r0_placeholder/neo_run_v3_32x32.png` (v3 front/back rows + the approved v7 side row) at 14 fps, looping, with `footstep` events on frames 0 and 3. The block is identical to the `run` block on `feat/neo-v2-c3-wiring`, so the two branches merge cleanly.
+  - The old Option A sheet `assets/r0_placeholder/neo_run_32x32.png` (+ `.import`) is removed from the game; a copy is in `art_raw/backups/neo_run_32x32_option_a.png`. Nothing else referenced it.
+  - Socket anchors: no change. The run uses only `walk_back_socket`, which is hidden in every direction.
+  - Godot creates `neo_run_v3_32x32.png.import` on the next editor open or import pass; commit it then.
 - **R1.5 Task A3+ — Neo run v7, the user's own fix on the run v3 side view (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — APPROVED (after revision 2) and installed as `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring is unchanged; the old sheet is in `art_raw/backups/neo_run_v3_32x32_pre_v7.png`); supersedes the v4–v6 candidates:**
   - **Why:** the user marked up a v3 side frame and asked for three edits: "push the head lil bit forward, remove that chest bump, then move the leg backwards a lil bit as well".
   - **Builder:** `art_raw/scripts/build_neo_run_v7_claude.py` (run v3's side recipe plus the three edits, applied to all 6 side frames).

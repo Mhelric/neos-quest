@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://naodpw7crray"
-path="res://.godot/imported/neo_run_32x32.png-887fdc645b7c195b527598800c135243.ctex"
+uid="uid://b1r7kqlxxtj7i"
+path="res://.godot/imported/neo_run_v3_32x32.png-718e4db2129ec1233dcd7b93b32766cf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/r0_placeholder/neo_run_32x32.png"
-dest_files=["res://.godot/imported/neo_run_32x32.png-887fdc645b7c195b527598800c135243.ctex"]
+source_file="res://assets/r0_placeholder/neo_run_v3_32x32.png"
+dest_files=["res://.godot/imported/neo_run_v3_32x32.png-718e4db2129ec1233dcd7b93b32766cf.ctex"]
 
 [params]
 
