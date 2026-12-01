@@ -616,7 +616,7 @@
     - In the front view the guard socket (17,21) puts the shield over Neo's mouth and chin, the same as v2.
     - The parry socket moves the shield only 1 px. A bigger shove would mean moving the anchor, which is C3's call.
   - **The user:** review the GIFs and boards. On approval both candidates are copied to `assets/r0_placeholder/` as `_v3` files, and the roll f4 fix comes next.
-- **R1.5 Task A3+ step 2 — Neo roll v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+- **R1.5 Task A3+ step 2 — Neo roll v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — ✅ approved, now `assets/r0_placeholder/neo_roll_v3_32x32.png` (wiring is C3's):**
   - **Builder:** `art_raw/scripts/build_neo_roll_v3_claude.py`.
   - **Output:** `art_raw/candidates/neo_roll_v3_32x32.png` (192×96, 6×3, same grid as v2).
   - **Previews:** `art_raw/previews/neo_roll_v3_vs_v2_8x.gif` (idle → roll → idle, v2 and v3 per direction), `neo_roll_v3_vs_v2_slowmo_8x.gif` (4× slow motion) and `neo_roll_v3_vs_v2_board_8x.png`.
