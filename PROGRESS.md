@@ -709,7 +709,7 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
-- **R1.5 Task A3+ — Neo run v8, the short v2 side run plus the arm swing (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+- **R1.5 Task A3+ — Neo run v8, the short v2 side run plus the arm swing (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — APPROVED (after revision 1) and installed as `assets/r0_placeholder/neo_run_v3_32x32.png`, the sheet the game's `run` plays; no JSON change. The plain-v2-side sheet is in `art_raw/backups/neo_run_v3_32x32_v2_side.png`:**
   - **Why:** the user pointed out that a body that leans and bends gets lower. Run v3–v7 stretched the side frames back up to full standing height while leaning, which only made Neo's body longer. v8 keeps the v2 side run exactly (22–23 px: legs, lean, cape, head) and adds only the v3 both-arm pump, drawn at v2's height.
     - f0/f5: the near elbow is thrown back with the glove up behind the shoulder; the far fist peeks out past the belly.
     - revision 1 (the user's arrow): on f0/f5 the back-swung glove now tucks up against the nape, right above the elbow, instead of sticking out over the cape 2 px further back.
