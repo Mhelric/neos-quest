@@ -523,7 +523,7 @@
     - f0 wind-up: crouches 1 px, twisted away from the strike.
     - f1 launch: stretches 1 px and steps in. The height range is now 23–25; v2 went 24 → 23 and never rose.
     - f2 impact: crouches 1 px, leans into the strike, wide lunge.
-    - f3 hold: the pose is held while the cape and hair overshoot.
+    - f3 hold: the pose is held while the cape overshoots.
     - f4 recovery: settles back to level while the cape catches up.
     - The cape lags the body by one frame.
   - **What changed in pixels:**
@@ -532,14 +532,14 @@
       - the head and shoulders twist +1 px → 0 → −1 px;
       - the gap between the feet opens from 2 px to 6 px on the impact;
       - the off hand rests on the belly at the wind-up, then is thrown out to the left on the strike;
-      - the cape flares opposite, and a hair clump trails on f2–f3.
+      - the cape flares opposite as one solid shape.
     - **Up view:** the shoulders turn with the sword, the cape sways the other way one beat late, and the feet widen.
     - **Right view:**
       - he leans back 1 px to cock (sword hand behind him at (13,21)), then leans forward 1 px on the strike;
       - the near foot steps out with its toe lifted on f1, then plants in a 9 px lunge;
       - the cape whips back and up on f2, then falls on f3;
       - the off arm reaches forward for balance on the wind-up;
-      - a hair clump trails behind.
+      - the top of the cape hangs from the shoulders in every frame, and only its lower part lags, so no outline line opens between the cape and the back.
     - **Silhouette change versus f0:** down 82–114 px (v2: 26–59), up 66–100 (v2: 22–53), right 71–107 (v2: 60–109; the side view moved before as well, but mostly through the cape).
   - **Checks:**
     - the builder's verify step PASSES: bottom y 29, heights 23–25, head = v2 model block, a glove on each down/right socket;
@@ -553,6 +553,10 @@
       "events": { "1": ["hit_on"], "3": ["hit_off"] } }
     ```
 
+  - **Revision 1 (the user's review, 2026-12-01):**
+    - The trailing hair clumps (front and side views) read as off pixels, so they were removed from every frame.
+    - The outline line across the side-view cape (a gap where the lagging cape dropped away from the shoulders) is closed.
+    - The front-view cape flare on f2–f3 is now solid, with no loose strands.
   - **Known limits:**
     - In the down view at f0, the existing socket (21,22, 30°) puts the blade across the face. The same happens in v2; changing it means an anchor change, which is C3's call.
     - The up-view cape stays a broad block (the hair-mass trim needs its own OK; see the run entry).
