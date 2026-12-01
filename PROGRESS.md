@@ -512,7 +512,7 @@
 
   - **Not changed:** the up view keeps the approved v2 back-of-head hair. Trimming that hair mass would change the approved model, so it would need its own OK.
   - **The user:** review the GIF and board. On approval, the candidate is copied to `assets/r0_placeholder/` (as `neo_run_v2_32x32.png` or a new `_v3` name, your call) and swing is drawn next.
-- **R1.5 Task A3+ step 2 — Neo swing v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+- **R1.5 Task A3+ step 2 — Neo swing v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — ✅ approved after revision 1 (2026-12-01), now `assets/r0_placeholder/neo_swing_v3_32x32.png` (wiring is C3's):**
   - **Builder:** `art_raw/scripts/build_neo_swing_v3_claude.py` (reuses the run v3 helpers). The head is the exact v2 model head, moved as a block. Only the 16 `neo_slots.json` colours are used, and no sword or shield is drawn into the body.
   - **Output:** `art_raw/candidates/neo_swing_v3_32x32.png` (160×96, 5×3, same grid as v2).
   - **Previews:** in the git-ignored `art_raw/previews/`, copied into the main folder:
