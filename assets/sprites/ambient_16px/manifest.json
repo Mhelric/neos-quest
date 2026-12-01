@@ -1,0 +1,112 @@
+{
+  "_notes": "R1.5 A5 ambient life (build_ambient_life_claude.py). Rows are animations.",
+  "butterfly": {
+    "file": "anim_butterfly_4f.png",
+    "cell": [
+      8,
+      8
+    ],
+    "pivot": [
+      4,
+      4
+    ],
+    "variants": 2,
+    "anims": {
+      "fly": {
+        "row": 0,
+        "frames": 4,
+        "fps": 10,
+        "loop": true
+      }
+    }
+  },
+  "bird": {
+    "file": "anim_bird_16px.png",
+    "cell": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      14
+    ],
+    "faces": "right",
+    "anims": {
+      "hop": {
+        "row": 0,
+        "frames": 2,
+        "fps": 7,
+        "loop": true
+      },
+      "takeoff": {
+        "row": 1,
+        "frames": 3,
+        "fps": 12,
+        "loop": false
+      },
+      "fly": {
+        "row": 2,
+        "frames": 2,
+        "fps": 10,
+        "loop": true
+      }
+    }
+  },
+  "falling_leaf": {
+    "file": "anim_falling_leaf_4f.png",
+    "cell": [
+      8,
+      8
+    ],
+    "pivot": [
+      4,
+      4
+    ],
+    "anims": {
+      "tumble": {
+        "row": 0,
+        "frames": 4,
+        "fps": 6,
+        "loop": true
+      }
+    }
+  },
+  "water_sparkle": {
+    "file": "anim_water_sparkle_3f.png",
+    "cell": [
+      8,
+      8
+    ],
+    "pivot": [
+      4,
+      4
+    ],
+    "anims": {
+      "blink": {
+        "row": 0,
+        "frames": 3,
+        "fps": 8,
+        "loop": false
+      }
+    }
+  },
+  "grass_rustle": {
+    "file": "anim_grass_rustle_3f.png",
+    "cell": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      14
+    ],
+    "anims": {
+      "burst": {
+        "row": 0,
+        "frames": 3,
+        "fps": 12,
+        "loop": false
+      }
+    }
+  }
+}
