@@ -561,6 +561,49 @@
     - In the down view at f0, the existing socket (21,22, 30°) puts the blade across the face. The same happens in v2; changing it means an anchor change, which is C3's call.
     - The up-view cape stays a broad block (the hair-mass trim needs its own OK; see the run entry).
   - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_swing_v3_32x32.png`, and block/parry + shield_walk is drawn next.
+- **R1.5 Task A3+ step 2 — Neo block/parry + shield_walk v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+  - **Builder:** `art_raw/scripts/build_neo_block_v3_claude.py` (reuses the run and swing v3 helpers). The head is the exact v2 model head, moved as a block. Only the 16 slots are used, and no shield or sword is drawn into the body.
+  - **Outputs:** `art_raw/candidates/neo_block_v3_32x32.png` and `neo_shield_walk_v3_32x32.png` (each 128×96, 4×3, same grids as v2).
+  - **Previews:** each animation has `art_raw/previews/neo_<anim>_v3_vs_v2_8x.gif` (v2 and v3 with the shield placed at its socket, at the in-game timing; the block GIF plays guard ×2 → parry → guard) and `neo_<anim>_v3_vs_v2_board_8x.png` (v2 / v3 / v3 + shield per direction).
+  - **block (the game already loops cols 0–1 as `block` and plays 2–3 as `parry`):**
+    - **f0 guard:** a braced stance with the feet 2 px wider than idle and the body crouched 1 px.
+    - **f1 guard:** a 1 px breathe up. The shield socket doesn't move, so the shield stays steady while the body breathes under it.
+    - **f2 parry:**
+      - a 1 px stretch;
+      - the front-view feet widen again (lunge), and the side view steps the near foot forward and leans 1 px into the shield;
+      - the sword hand is thrown back (out to the left in the front view, behind the hip in the side view, out to the side in the back view).
+    - **f3 settle:** a 1 px squash with the feet back in the guard stance. The cape overshoots, flaring wider in the front view and swinging back in the side view. It is no longer a copy of f0.
+    - **Hands:** the shield hand (his left) sits on `block_shield_socket` [guard, parry] in the front and side views. In the back view the shield is hidden behind him (z −1), so only the sword hand shows, at his right side.
+  - **shield_walk:**
+    - a braced 4-frame shuffle (contact → passing 1 px up → contact → passing);
+    - in the front and back views one foot lifts on each passing frame; in the side view the feet swap front and back, and the passing foot lifts its toe;
+    - the shield arm stays locked on the guard socket, the sword hand swings 1 px, and the cape sways opposite the feet.
+  - **Silhouette change versus f0:**
+
+    | | down | up | right |
+    |---|---|---|---|
+    | block | 23–84 px (v2: 0–42) | 16–77 (v2: 0–36) | 15–88 (v2: 2–78) |
+    | shield_walk | 18–55 (v2: 12) | 8–55 (v2: 4–6) | 7–47 (v2: 10–27) |
+
+    In the side view f2 mirrors the f0 stance, so its silhouette is nearly the same as f0.
+  - **Height:** back to the model's 24 px (23–25 with the bob; v2 was 22).
+  - **Checks:**
+    - the builder's verify step PASSES: bottom y 29, heights 23–25, head = v2 model block, a glove on each down/right shield socket;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
+    - `style_ref_check.py`: **PASS** for both.
+  - **Timing proposal (not wired; C3 owns `data/neo_r0_animations.json`).** `block` stays frames [0, 1] at 3 fps, looping. `parry` gets a fast snap and a longer settle. `shield_walk` slows to a braced shuffle:
+
+    ```json
+    { "name": "parry", "sheet": "res://assets/r0_placeholder/neo_block_v3_32x32.png", "cols": 4, "frames": [2, 3], "fps": 12, "loop": false,
+      "durations": [1.0, 2.0] },
+    { "name": "shield_walk", "sheet": "res://assets/r0_placeholder/neo_shield_walk_v3_32x32.png", "cols": 4, "fps": 8, "loop": true,
+      "events": { "0": ["footstep"], "2": ["footstep"] } }
+    ```
+
+  - **Known limits (anchors, not art):**
+    - In the front view the guard socket (17,21) puts the shield over Neo's mouth and chin, the same as v2.
+    - The parry socket moves the shield only 1 px. A bigger shove would mean moving the anchor, which is C3's call.
+  - **The user:** review the GIFs and boards. On approval both candidates are copied to `assets/r0_placeholder/` as `_v3` files, and the roll f4 fix comes next.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
