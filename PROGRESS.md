@@ -691,6 +691,24 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIF and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the v3 file backed up in `art_raw/backups/`.
+- **R1.5 Task A3+ — Neo run v5, side view rebuilt as a crouched run (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — candidate, waiting for approval; supersedes the run v4 candidate:**
+  - **Why:** the user found the side run "very off" in the game and asked for it rebuilt like the blocking sprites, where Neo kneels a bit. Run v4 had kept v2's side frames at their own height. v5 instead builds the side view from the model the way block v3 does.
+  - **Builder:** `art_raw/scripts/build_neo_run_v5_claude.py` (reuses block v3's `walk_leg` and the model side torso).
+  - **Output:** `art_raw/candidates/neo_run_v5_32x32.png` (192×96, 6×3, same grid as v2/v3).
+  - **Previews:** `art_raw/previews/neo_run_v5_side_vs_v3_8x.gif`, `neo_run_v5_side_vs_v3_board_8x.png` (with the block guard for reference) and `neo_run_v5_side_meadow_4x.gif` (1× run and walk crossing a meadow, shown at 4×).
+  - **Front and back rows:** the approved run v3 rows, pixel for pixel. Only the side was asked for, and the builder checks this.
+  - **Side row (contact / down / up ×2):**
+    - the model side torso sits 2 px low (1 px on the up frames) and leans 1 px forward;
+    - the head is the exact model block (heights 22–23, like the block kneel at 22–23);
+    - the legs bend like the block kneel: the leading leg plants on a level thigh and a bent knee while the trailing leg reaches back; on the down frames the free leg tucks under the body, and on the up frames the swing knee drives forward with its toe lifted while the other toe pushes off the ground;
+    - both arms pump opposite the legs: the near fist goes out in front of the chest or back over the cape, and the far glove peeks out on the other side;
+    - the cape hangs from the shoulders and streams back, lifting one frame after the body drops.
+  - **Checks:**
+    - the builder's verify step PASSES: front/back = run v3, side bottom y 29, side heights 22–23, head = model block;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha;
+    - `style_ref_check.py`: **PASS**.
+  - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
+  - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
