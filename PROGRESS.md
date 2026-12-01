@@ -641,6 +641,29 @@
     ```
 
   - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_roll_v3_32x32.png`, and the sit/sleep up rows (the last item) come next.
+- **R1.5 Task A3+ step 2 — Neo sit + sit_transition v3, up rows (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+  - **Builder:** `art_raw/scripts/build_neo_sit_v3_claude.py`.
+  - **Outputs:** `art_raw/candidates/neo_sit_v3_32x32.png` (128×96) and `neo_sit_transition_v3_32x32.png` (96×96), the same grids as v2.
+  - **Previews:** `art_raw/previews/neo_sit_v3_vs_v2_up_board_8x.png` and `neo_sit_v3_vs_v2_up_8x.gif` (sit-in at 14 fps, then the sit loop at 3 fps; v2 and v3 side by side).
+  - **Scope:**
+    - Only the up-facing rows change. The down and right rows are the approved v2 pixel for pixel, and the builder checks this.
+    - `sleep` and `sleep_transition` are down-only sheets with no up row, so they stay v2.
+    - The seated heights (22/21 px) are kept on purpose, because he is sitting.
+  - **What changed (up rows):** v2 showed no arms from behind, so the seated back read as a hair-and-cape blob.
+    - **sit:** both gloves (2×2) rest on the seat just outside the cape edges. They settle 1 px with the body on f2–f3, and on the dozing frame (f3) his right hand slips 1 px further.
+    - **sit_transition:** f0 has the hands at his sides; f1 (the hop) pushes them out and down off the seat edge while the cape hem kicks out 1 px; f2 lands with them on the seat.
+    - The head and the approved back-of-head hair are unchanged; the builder checks this too.
+  - **Checks:**
+    - the builder's verify step PASSES;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
+    - `style_ref_check.py`: **PASS** for both.
+  - **Timing:** unchanged (sit 3 fps loop, sitin 14 fps). Nothing to wire beyond the new sheet paths.
+  - **Fix found on the way (roll v3, already approved):**
+    - the f4 get-up frame had picked up an extra `#` outline ring outside the hair's own `d` sel-out edge, so the hair was 1 px bigger than the model;
+    - the outline pass now never rings the hair's sel-out, and the roll verify step now checks every head pixel including the outline;
+    - `assets/r0_placeholder/neo_roll_v3_32x32.png` was rebuilt with only f4 changed (QA and no-copy PASS).
+    - Builder imports now prefer this checkout's builders over the main folder's copies, which is how the stale outline helper got in. A rebuild of run, swing, block and shield_walk gives byte-identical sheets.
+  - **The user:** review the board and GIF. On approval both candidates are copied to `assets/r0_placeholder/` as `_v3` files. That finishes the A3+ motion pass (run, swing, block/parry, shield_walk, roll, sit). The C3 session wires the `_v3` sheets.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
