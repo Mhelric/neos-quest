@@ -1,5 +1,5 @@
 {
-  "_notes": "16 px Neo (v2 idle/idle_fidget/walk from R1.5 A2; other sheets still Option A until A3, 18x24 in 32x32 cells, docs/reboot_plan.md section 11). Rows: down, up, right (left = flip_h). Roll: per-frame speed (x roll_speed 135 = 110/135/180/180 px/s), i-frames on frames 1-3, ease + hand-over from frame 4 (RT-MOV-03). shield_walk 9 fps for 43 px/s (stride sync). Idle: frame 0 'hold' pauses 2.5-4 s at random in Player (idle_hold_min/max), then blink 80 + 50 ms (20 fps x 1.6 / 1.0); idle_fidget plays every 3rd idle cycle.",
+  "_notes": "16 px Neo (idle/idle_fidget/walk/sleep/sleepin v2 from R1.5 A2-A3; run/swing/roll/block/parry/shield_walk/sit/sitin v3 from the A3+ motion pass; 18x24 in 32x32 cells, docs/reboot_plan.md section 11). Rows: down, up, right (left = flip_h). Roll: per-frame speed (x roll_speed 135 = 110/135/180/180 px/s), i-frames on frames 1-3, ease + hand-over from frame 4 (RT-MOV-03), landing f5 held 1.5x. Swing 40/30/30/60/100 ms; hit_on/hit_off mark the f1-f3 window the swing anchors already gate (ACTIVE_SWING_VFX_FRAMES). Parry 83 + 167 ms. shield_walk 8 fps braced shuffle at 43 px/s. Idle: frame 0 'hold' pauses 2.5-4 s at random in Player (idle_hold_min/max), then blink 80 + 50 ms (20 fps x 1.6 / 1.0); idle_fidget plays every 3rd idle cycle.",
   "cell_size": [
     32,
     32
@@ -69,14 +69,29 @@
     },
     {
       "name": "swing",
-      "sheet": "res://assets/r0_placeholder/neo_swing_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_swing_v3_32x32.png",
       "cols": 5,
-      "fps": 15,
-      "loop": false
+      "fps": 25,
+      "loop": false,
+      "durations": [
+        1.0,
+        0.75,
+        0.75,
+        1.5,
+        2.5
+      ],
+      "events": {
+        "1": [
+          "hit_on"
+        ],
+        "4": [
+          "hit_off"
+        ]
+      }
     },
     {
       "name": "roll",
-      "sheet": "res://assets/r0_placeholder/neo_roll_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_roll_v3_32x32.png",
       "cols": 6,
       "fps": 16,
       "loop": false,
@@ -98,11 +113,19 @@
           "iframes_off",
           "ease"
         ]
-      }
+      },
+      "durations": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.5
+      ]
     },
     {
       "name": "block",
-      "sheet": "res://assets/r0_placeholder/neo_block_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_block_v3_32x32.png",
       "cols": 4,
       "frames": [
         0,
@@ -113,32 +136,44 @@
     },
     {
       "name": "parry",
-      "sheet": "res://assets/r0_placeholder/neo_block_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_block_v3_32x32.png",
       "cols": 4,
       "frames": [
         2,
         3
       ],
-      "fps": 10,
-      "loop": false
+      "fps": 12,
+      "loop": false,
+      "durations": [
+        1.0,
+        2.0
+      ]
     },
     {
       "name": "shield_walk",
-      "sheet": "res://assets/r0_placeholder/neo_shield_walk_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_shield_walk_v3_32x32.png",
       "cols": 4,
-      "fps": 9,
-      "loop": true
+      "fps": 8,
+      "loop": true,
+      "events": {
+        "0": [
+          "footstep"
+        ],
+        "2": [
+          "footstep"
+        ]
+      }
     },
     {
       "name": "sit",
-      "sheet": "res://assets/r0_placeholder/neo_sit_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_sit_v3_32x32.png",
       "cols": 4,
       "fps": 3,
       "loop": true
     },
     {
       "name": "sleep",
-      "sheet": "res://assets/r0_placeholder/neo_sleep_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_sleep_v2_32x32.png",
       "cols": 4,
       "directions": [
         "down"
@@ -148,14 +183,14 @@
     },
     {
       "name": "sitin",
-      "sheet": "res://assets/r0_placeholder/neo_sit_transition_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_sit_transition_v3_32x32.png",
       "cols": 3,
       "fps": 14,
       "loop": false
     },
     {
       "name": "sleepin",
-      "sheet": "res://assets/r0_placeholder/neo_sleep_transition_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_sleep_transition_v2_32x32.png",
       "cols": 3,
       "directions": [
         "down"
