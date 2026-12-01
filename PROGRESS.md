@@ -715,6 +715,7 @@
     - revision 1 (the user's arrow): on f0/f5 the back-swung glove now tucks up against the nape, right above the elbow, instead of sticking out over the cape 2 px further back.
     - f1/f4: the near glove hangs at the hip.
     - f2/f3: the near fist is out past the chest; the far glove peeks up behind the shoulder.
+    - revision 1 (the user's arrow): on f0/f5 and f2/f3 the glove behind the shoulder moves 2 px in and 1 px up, tucked into the notch under the hair at the nape (it was sticking out over the cape).
   - **Builder:** `art_raw/scripts/build_neo_run_v8_claude.py`. **Output:** `art_raw/candidates/neo_run_v8_32x32.png` (front/back rows = run v3).
   - **Previews:** `art_raw/previews/neo_run_v8_side_board_8x.png`, `neo_run_v8_side_8x.gif`, `neo_run_v8_side_ingame_4x.gif` (v2 running right, v8 running left with `flip_h`, 1× at 108 px/s, shown at 4×).
   - **Checks:** verify PASSES (front/back = run v3; side heights, face side of the head and the boot rows = v2); `qa` 16 colours, 0 off-palette, 0 semi-alpha; `no_copy_check` PASS.
