@@ -605,6 +605,12 @@
     - the head leans 1 px forward (2 px on the parry);
     - the front thigh runs level out to a forward boot and the back boot folds behind under the cape (side height 22–23);
     - the side shield_walk is a crouched shuffle: the body bobs between 2 and 1 px low, the front foot steps out with its toe lifted, and the back foot drags after it.
+  - **Revision 2 (2026-12-01): the side shield_walk no longer crab-walks.** The user said the shuffle (front foot always ahead, back foot dragging) walked like a crab. It is now a crouched step cycle:
+    - f0 contact: the near foot is ahead on a bent knee and the far leg reaches back;
+    - f1 passing: the far foot swings through with its toe lifted;
+    - f2 contact: the far foot is ahead (1 px shorter stride, since it is behind) and the near leg reaches back;
+    - f3 passing: the near foot swings through;
+    - the far boot stays dark brown so the two legs read apart. The body still bobs between 2 and 1 px low, and the kneeling block guard is unchanged.
     - The front and back views are unchanged.
   - **Known limits (anchors, not art):**
     - In the front view the guard socket (17,21) puts the shield over Neo's mouth and chin, the same as v2.
