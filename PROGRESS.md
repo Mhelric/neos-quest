@@ -442,6 +442,232 @@
     - the shield walk at 43 px/s (the vibe test gives no shield: try it in Dawnhearth Field, where F6 starts with sword and shield, or after the house chest).
     A2 is approved (2026-11-28), so the v2 idle/walk wiring stays.
     After the A3 wiring (2026-11-29), also check at 1× in F5: run (Shift), sword swing in all 4 directions with the sword socket lined up to the hands, roll, block (K) and parry, shield walk, sitting on a chair and lying in bed (Arthur's house) including the hop in/out.
+- **R1.5 Task A3+ — Neo v3 motion study, step 1 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`; study only, no art changed) — ⏳ waiting for the user's OK and priority order:**
+  - **What it is:** A3 only recoloured the 9 action sheets, so their motion is still Option A. This study puts every v2 sheet at 8× next to the *Minish Cap* and *Moonstone Island* references and measures what the references do and what Neo lacks. The references are craft only: no pixels, poses, colours or timings are copied.
+  - **How it was measured:** the reference GIFs were scaled back to 1× and their checker background keyed out. Each frame was measured for top and bottom row, width, foot span, head x and silhouette change versus frame 0 ("Δsil", the number of pixels that change between filled and empty). Neo's sheets got the same numbers. The boards (git-ignored, they hold reference frames) are `art_raw/previews/study_v3/cmp_run.png`, `cmp_swing.png`, `cmp_guard.png`, `cmp_up.png` and `neo_<anim>_v2_board_8x.png`.
+  - **What the references do (scale: Link ≈ 22–24 px tall, the Moonstone player ≈ 33–37 px, Neo 24 px):**
+
+    | Reference | Frames · timing | Bob / squash | Legs and arms | Follow-through |
+    |---|---|---|---|---|
+    | TMC walk down | 10f × 50 ms (0.5 s) | top row moves 2 px (16–18); feet lift 2 px | Δsil up to 106 px (~30 % of the body); foot span 4 px (feet together) → 12 px | head locked; hands swing out past the body edge |
+    | TMC walk side | 10f × 50 ms | 2 px bob; width 19–23 | foot span 7 px at contact → 17–18 px at full stride; Δsil up to 153 | the head leads by +1 px on the stride frames; the cap tip trails |
+    | TMC walk up | 10f × 50 ms | 2 px bob; height 22–25 | the lifted foot shows its light sole; arms stick out at the sides; Δsil up to 106 | back of the head locked |
+    | TMC uneven timing a / b | 50·30·30·50·60·100 / 60·60·60·**30**·60… | — | — | fast middle frames, the last frame longest; one 30 ms snap frame inside an even cycle |
+    | Moonstone sprint down | 4f × 100 ms | **3 px** bob (top 11–14): stretch on the push-off frame, squash on contact | one knee lifted and foreshortened per contact; arms pump outside the body; Δsil 29–54 | the hood trails 1 px on the stretch |
+    | Moonstone axe down | 7f × 80 ms (560 ms) | anticipation **stretch +5 px** (≈ 14 %) arms overhead, then the body drops 7–9 px over 4 frames | the impact is shown as 3 nearly identical frames (Δprev 26–38) = a ~240 ms held impact | recovery is a separate rest pose |
+    | Moonstone up ledge | 4f × 120 ms | body rises 10 px over 3 frames; stretch h32 → 36 | arms reach out to the sides, one leg raised | — |
+    | Moonstone walk down / up | 4f × 100 ms | 1 px bob | arms visible beside the body in the back view | — |
+
+    There is **no sword swing, block, roll or sit** in the reference set. For those, the principles above (anticipation stretch, held impact, longest recovery, 1–2 px bob, limbs outside the silhouette) are carried over in words only.
+  - **What Neo's v2 sheets lack (measured):**
+    - **Run, block, shield walk and sit all stand 2 px shorter than the approved model** (top row y 8, height 22, while idle and walk are y 6, height 24). Neo visibly shrinks 2 px when he starts to run or raises the shield.
+    - **run (6f, 3 rows):** 4 of 6 frames per row are near copies of frame 0 (Δsil 4–16 px down, 8–16 up, 11–30 right). Only frames 2 and 5 change (Δsil 51–62), and only by a 1 px rise. The foot span never changes in the down row. There's no lean, the arms are hidden under the cape in the down view, and the right view's legs barely open. For comparison, the TMC side walk opens 7 → 18 px.
+    - **swing (5f):** Δsil is only 45–59 down and 45–53 up; the right row is better (92–109), mostly from the cape. There's no anticipation stretch: the height goes 24 → 23 and never rises. There's no lean into the strike, and the hands don't follow the socket arc (`swing_hand_socket` right goes (13,21) wind-up → (20,22) → (21,24) → (20,25) → (19,25)). In game it plays at an even 15 fps; reboot plan 12.3 wants 40·30·30·60·100 ms.
+    - **block (4f):** frame 3 is pixel-identical to frame 0 in the down row (1 px off up, 6 px right). Frame 1 differs only by 2–10 px of feet. Only frame 2 (the parry) moves, by a 1 px rise. Also, in game `block` loops all 4 columns at 3 fps, so the parry pose flashes during a plain guard every 1.3 s (a wiring note for C3, not art).
+    - **shield_walk (4f):** Δsil is 4–27 px; only the boots shift, there's no bob, and the shoulders and cape never move.
+    - **up-facing rows (all sheets):** the hair mass runs from y 6 to ≈ y 19 (≈ 14 of 24 px), and the cape covers the rest down to the boots. You can see no arms or hands, and only 2 px of each boot, so every up row reads as a blob that slides. The references show the arms at the sides and lift the soles 1–2 px.
+    - **roll (6f):** the best of the nine. The tuck ball is 16 px tall versus 21 standing. But frame 4 (down/up) is a shrunken "mini Neo" with a head ≈ 8 px wide versus 13, which is off-model. The ball's hair is a smooth dome with no clumps (11.4 #2), and there's no landing squash: frame 5 goes straight back to a full 22 px stand.
+    - **sit, sit_transition, sleep, sleep_transition:** they work. The hop is 2 px, sitting drops 1 px and the sleep breath is 4–9 px. Only the up rows have the same blob issue. Low value.
+  - **Proposed v3 targets (to be drawn only after approval; all keep the grid, feet y 29, pivot (16,30), the 16 slots and sel-out, and no sword or shield in the body):**
+    1. **run:** a 6f contact → down (−1 px) → up (+1 px, feet lifted 1 px) cycle ×2, so the bob range is 2 px around the 24 px model height. The down view gets arms pumping outside the cape (2 px gloves) and a lifted knee. In the right view the foot span opens ≈ 6 → 14 px, the head leads +1 px, the cape lags one frame and lifts on the up frames, and the back hair clumps trail 1 px. Timing stays an even 14 fps (a loop), 46 px per cycle.
+    2. **swing:** f0 wind-up (crouch −1, arm back at the socket), f1 stretch +1 into the step, f2 impact (lean 1–2 px into the swing, front foot +2 px), f3 held follow-through (cape and hair overshoot 1–2 px), f4 long recovery. Hands follow the existing `swing_hand_socket` points, so no anchor changes. Timing `durations` ≈ 40·30·30·60·100 ms, `hit_on` on f1 and `hit_off` on f3.
+    3. **block + parry:** guard f0/f1 is a braced stance (feet +2 px wider, 1 px breathe, leaning back behind the shield socket). Parry f2 is a 1 px lunge and stretch toward the shield; f3 is a distinct half-recovery, not a copy of f0. The JSON proposal would loop only columns 0–1 for `block` and play 2–3 for `parry`; that needs a frame-range option, which is C3's call.
+    4. **shield_walk:** a braced shuffle with shoulders locked to the shield socket, a 1 px bob on the passing frames, feet alternating 2–3 px and the cape swaying 1 px opposite. 6–8 fps.
+    5. **up rows (done inside each sheet above):** the hair mass is trimmed to end around y 16, showing the scarf and shoulder plates, with 2 px gloves at the sides that swing, the boot soles lifting 1–2 px, the back locks bouncing 1 px and the cape hem swinging.
+    6. **roll:** redraw f4 on-model, add 2–3 hair clumps to the ball and a 1 px landing squash on f5.
+    7. **sit/sleep and transitions:** only the up-row fix, or leave them as they are.
+  - **Suggested priority:** run → swing → block/parry + shield_walk (one guard pose shared by both) → roll f4 fix → sit/sleep up rows. The 2 px height restore is part of each.
+  - **The user:** OK the study and give the order (or cut items) before any drawing starts. Each approved animation then gets `art_raw/scripts/build_neo_<anim>_v3_claude.py` → `art_raw/candidates/neo_<anim>_v3_32x32.png`, an 8× GIF next to v2, QA and no-copy PASS, and a stop for approval.
+- **R1.5 Task A3+ step 2 — Neo run v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — ✅ approved (side view = v2 sheared to full height + Option 1 both-arm hands), now `assets/r0_placeholder/neo_run_v3_32x32.png` (commit ae16be4; wiring is C3's):**
+  - **Order:** the user OK'd the study and chose to start with run.
+  - **Builder:** `art_raw/scripts/build_neo_run_v3_claude.py`. It draws every frame from the approved v2 model grids, so the head is the exact v2 head moved as a block. It uses only the 16 `neo_slots.json` colours, keeps the sel-out on the hair and shoulder plates, and draws no sword or shield.
+  - **Output:** `art_raw/candidates/neo_run_v3_32x32.png` (192×96, 6×3, same grid as v2).
+  - **Previews:** `art_raw/previews/neo_run_v3_vs_v2_8x.gif` (v2 and v3 side by side per direction), `neo_run_v3_vs_v2_board_8x.png` and `neo_run_v3_meadow_1x_4x.png`. All of these are in the git-ignored `art_raw`, copied into the main folder.
+  - **The cycle (per row):**
+    - f0 contact: the leading foot is planted 1 px wider and the back foot is raised 2 px.
+    - f1 down: the body drops 1 px, the weight goes onto the planted leg and the other foot passes.
+    - f2 up: the body rises 1 px, the push-off toe stays on the ground and the swing knee is driven up.
+    - f3–f5: the same with the other leg.
+  - **What changed in pixels:**
+    - **Height:** Neo is back to the model's 24 px (23/24/25 with the bob) instead of 22, so he no longer shrinks when he starts to run. The bottom outline is on y 29 in every frame and a boot is always on the sole row.
+    - **Bob:** a 2 px range (−1 on the up frames, +1 on the down frames), against 1 px on 2 of 6 frames before.
+    - **Silhouette change versus frame 0:** down is now 31–68 px (was 4–53), up 32–80 (was 8–53) and right 18–64 (v2's own side motion plus the hands).
+    - **Down view:** the 2 px gloves pump. One fist goes in front of the belly while the other elbow pokes out past the cape, and they swap at the other extreme. The swing knee rises toward the viewer and the cape edges flare 1 px when they lag high.
+    - **Up view:** the arm swung back shows its glove outside the cape. The kicked heel shows its sole 1–2 px up, in front of the cape. The cape sways toward the planted side, and its hem lags one frame, so it stretches and swings.
+    - **Right view (the user's call, 2026-11-29: keep the v2 side run):** the approved v2 side frames are kept pixel for pixel (lean, swept hair, cape, legs) with two changes:
+      - **Full height without breaking the lean (fixed after the user's 2026-11-29 review):** a plain repeated row put a vertical kink into v2's diagonal lean line, and a fist on the chest made a bulge there. In v2 the front edge steps back about 1 px per row from the chest down. So now one chest row and one thigh row are repeated, and each insert also shifts everything above it 1 px forward (a shear). The slant runs on in one straight line from the head to the back foot. The torso goes from 5 to 6 rows and the legs from 3 to 4. Heights are 24 / 24 / 25 (they were 22 / 22 / 23) and the feet stay on y 29. The head is v2's, unchanged, sitting 2 px further along the lean.
+      - **Hands: both arms (Option 1, picked by the user, 2026-11-29).** With only the near arm swinging, Neo looked one-armed. Three options were mocked up (`art_raw/previews/neo_run_v3_side_arm_options_8x.png` / `_6x.gif`): both arms wide, both tucked, and v2's swept-back arms. The user picked **both arms wide**:
+        - f0 and f5: the near elbow is thrown back (its glove is up behind the shoulder, above the cape) while the far fist pokes out past the belly;
+        - f1 and f4: the near glove hangs at the hip and the far arm is hidden;
+        - f2 and f3: the near forearm comes forward with the fist 2 px past the chest, while the far glove shows up behind the shoulder.
+        - The far arm only fills empty pixels, so the body always stays in front of it. The outline from the chin down is rebuilt.
+        - Single-option GIF: `art_raw/previews/neo_run_v3_side_option1_8x.gif`.
+      - The comparison of "shear the chest only" and "shear the chest and legs" is in `art_raw/previews/neo_run_v3_side_shear_variants_8x.png`. Chest + legs was picked because it keeps v2's line.
+  - **Checks:** the builder's verify step PASSES (bottom y 29, heights 23–25, the front and back heads = the v2 model block, the side head = the v2 run head). `qa` gives 16 colours, 0 off-palette and 0 semi-alpha pixels. `style_ref_check.py` gives **PASS**.
+  - **Timing proposal (not wired):** a loop keeps even timing, and the 46 px stride per cycle at 108 px/s is unchanged:
+
+    ```json
+    { "name": "run", "sheet": "res://assets/r0_placeholder/neo_run_v3_32x32.png", "cols": 6, "fps": 14, "loop": true,
+      "events": { "0": ["footstep"], "3": ["footstep"] } }
+    ```
+
+  - **Not changed:** the up view keeps the approved v2 back-of-head hair. Trimming that hair mass would change the approved model, so it would need its own OK.
+  - **The user:** review the GIF and board. On approval, the candidate is copied to `assets/r0_placeholder/` (as `neo_run_v2_32x32.png` or a new `_v3` name, your call) and swing is drawn next.
+- **R1.5 Task A3+ step 2 — Neo swing v3 (Claude Code, 2026-11-29, branch `art/neo-v3-motion-study`) — ✅ approved after revision 1 (2026-12-01), now `assets/r0_placeholder/neo_swing_v3_32x32.png` (wiring is C3's):**
+  - **Builder:** `art_raw/scripts/build_neo_swing_v3_claude.py` (reuses the run v3 helpers). The head is the exact v2 model head, moved as a block. Only the 16 `neo_slots.json` colours are used, and no sword or shield is drawn into the body.
+  - **Output:** `art_raw/candidates/neo_swing_v3_32x32.png` (160×96, 5×3, same grid as v2).
+  - **Previews:** in the git-ignored `art_raw/previews/`, copied into the main folder:
+    - `neo_swing_v3_vs_v2_8x.gif`: v2 and v3 side by side with the sword placed at the socket, at the proposed timing;
+    - `neo_swing_v3_vs_v2_slowmo_8x.gif`: the same at 3× slow motion;
+    - `neo_swing_v3_vs_v2_board_8x.png`: v2, v3, and v3 with the sword, per direction.
+  - **Beats (every row):**
+    - f0 wind-up: crouches 1 px, twisted away from the strike.
+    - f1 launch: stretches 1 px and steps in. The height range is now 23–25; v2 went 24 → 23 and never rose.
+    - f2 impact: crouches 1 px, leans into the strike, wide lunge.
+    - f3 hold: the pose is held while the cape overshoots.
+    - f4 recovery: settles back to level while the cape catches up.
+    - The cape lags the body by one frame.
+  - **What changed in pixels:**
+    - **Hands:** the sword glove (2×2) sits on `swing_hand_socket` in every down and right frame, so no anchors change. The up view hides the hilt behind his back (socket z −1), so the gloves show only at the silhouette edges.
+    - **Down view:**
+      - the head and shoulders twist +1 px → 0 → −1 px;
+      - the gap between the feet opens from 2 px to 6 px on the impact;
+      - the off hand rests on the belly at the wind-up, then is thrown out to the left on the strike;
+      - the cape flares opposite as one solid shape.
+    - **Up view:** the shoulders turn with the sword, the cape sways the other way one beat late, and the feet widen.
+    - **Right view:**
+      - he leans back 1 px to cock (sword hand behind him at (13,21)), then leans forward 1 px on the strike;
+      - the near foot steps out with its toe lifted on f1, then plants in a 9 px lunge;
+      - the cape whips back and up on f2, then falls on f3;
+      - the off arm reaches forward for balance on the wind-up;
+      - the top of the cape hangs from the shoulders in every frame, and only its lower part lags, so no outline line opens between the cape and the back.
+    - **Silhouette change versus f0:** down 82–114 px (v2: 26–59), up 66–100 (v2: 22–53), right 71–107 (v2: 60–109; the side view moved before as well, but mostly through the cape).
+  - **Checks:**
+    - the builder's verify step PASSES: bottom y 29, heights 23–25, head = v2 model block, a glove on each down/right socket;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha;
+    - `style_ref_check.py`: **PASS**.
+  - **Timing proposal (not wired; C3 owns `data/neo_r0_animations.json`).** 40·30·30·60·100 ms (fast wind-up, held impact, longest recovery), with the hitbox on from f1 to f3:
+
+    ```json
+    { "name": "swing", "sheet": "res://assets/r0_placeholder/neo_swing_v3_32x32.png", "cols": 5, "fps": 25, "loop": false,
+      "durations": [1.0, 0.75, 0.75, 1.5, 2.5],
+      "events": { "1": ["hit_on"], "3": ["hit_off"] } }
+    ```
+
+  - **Revision 1 (the user's review, 2026-12-01):**
+    - The trailing hair clumps (front and side views) read as off pixels, so they were removed from every frame.
+    - The outline line across the side-view cape (a gap where the lagging cape dropped away from the shoulders) is closed.
+    - The front-view cape flare on f2–f3 is now solid, with no loose strands.
+  - **Known limits:**
+    - In the down view at f0, the existing socket (21,22, 30°) puts the blade across the face. The same happens in v2; changing it means an anchor change, which is C3's call.
+    - The up-view cape stays a broad block (the hair-mass trim needs its own OK; see the run entry).
+  - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_swing_v3_32x32.png`, and block/parry + shield_walk is drawn next.
+- **R1.5 Task A3+ step 2 — Neo block/parry + shield_walk v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — ✅ approved after revision 2, now `assets/r0_placeholder/neo_block_v3_32x32.png` and `neo_shield_walk_v3_32x32.png` (wiring is C3's):**
+  - **Builder:** `art_raw/scripts/build_neo_block_v3_claude.py` (reuses the run and swing v3 helpers). The head is the exact v2 model head, moved as a block. Only the 16 slots are used, and no shield or sword is drawn into the body.
+  - **Outputs:** `art_raw/candidates/neo_block_v3_32x32.png` and `neo_shield_walk_v3_32x32.png` (each 128×96, 4×3, same grids as v2).
+  - **Previews:** each animation has `art_raw/previews/neo_<anim>_v3_vs_v2_8x.gif` (v2 and v3 with the shield placed at its socket, at the in-game timing; the block GIF plays guard ×2 → parry → guard) and `neo_<anim>_v3_vs_v2_board_8x.png` (v2 / v3 / v3 + shield per direction).
+  - **block (the game already loops cols 0–1 as `block` and plays 2–3 as `parry`):**
+    - **f0 guard:** a braced stance with the feet 2 px wider than idle and the body crouched 1 px.
+    - **f1 guard:** a 1 px breathe up. The shield socket doesn't move, so the shield stays steady while the body breathes under it.
+    - **f2 parry:**
+      - a 1 px stretch;
+      - the front-view feet widen again (lunge), and the side view steps the near foot forward and leans 1 px into the shield;
+      - the sword hand is thrown back (out to the left in the front view, behind the hip in the side view, out to the side in the back view).
+    - **f3 settle:** a 1 px squash with the feet back in the guard stance. The cape overshoots, flaring wider in the front view and swinging back in the side view. It is no longer a copy of f0.
+    - **Hands:** the shield hand (his left) sits on `block_shield_socket` [guard, parry] in the front and side views. In the back view the shield is hidden behind him (z −1), so only the sword hand shows, at his right side.
+  - **shield_walk:**
+    - a braced 4-frame shuffle (contact → passing 1 px up → contact → passing);
+    - in the front and back views one foot lifts on each passing frame; in the side view the feet swap front and back, and the passing foot lifts its toe;
+    - the shield arm stays locked on the guard socket, the sword hand swings 1 px, and the cape sways opposite the feet.
+  - **Silhouette change versus f0:**
+
+    | | down | up | right |
+    |---|---|---|---|
+    | block | 23–84 px (v2: 0–42) | 16–77 (v2: 0–36) | 15–88 (v2: 2–78) |
+    | shield_walk | 18–55 (v2: 12) | 8–55 (v2: 4–6) | 7–47 (v2: 10–27) |
+
+    In the side view f2 mirrors the f0 stance, so its silhouette is nearly the same as f0.
+  - **Height:** back to the model's 24 px in the front and back views (23–25 with the bob; v2 was 22). The side view kneels on purpose (22–23).
+  - **Checks:**
+    - the builder's verify step PASSES: bottom y 29, heights 23–25, head = v2 model block, a glove on each down/right shield socket;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
+    - `style_ref_check.py`: **PASS** for both.
+  - **Timing proposal (not wired; C3 owns `data/neo_r0_animations.json`).** `block` stays frames [0, 1] at 3 fps, looping. `parry` gets a fast snap and a longer settle. `shield_walk` slows to a braced shuffle:
+
+    ```json
+    { "name": "parry", "sheet": "res://assets/r0_placeholder/neo_block_v3_32x32.png", "cols": 4, "frames": [2, 3], "fps": 12, "loop": false,
+      "durations": [1.0, 2.0] },
+    { "name": "shield_walk", "sheet": "res://assets/r0_placeholder/neo_shield_walk_v3_32x32.png", "cols": 4, "fps": 8, "loop": true,
+      "events": { "0": ["footstep"], "2": ["footstep"] } }
+    ```
+
+  - **Revision 1 (the user's review, 2026-12-01): the side view kneels.** The user liked how v2 looked like Neo kneels a little behind the shield, and found the standing v3 side guard and walk unnatural. The side view now crouches like v2:
+    - the body sits 2 px lower on the guard and settle frames, and 1 px lower on the breathe and parry frames;
+    - the head leans 1 px forward (2 px on the parry);
+    - the front thigh runs level out to a forward boot and the back boot folds behind under the cape (side height 22–23);
+    - the side shield_walk is a crouched shuffle: the body bobs between 2 and 1 px low, the front foot steps out with its toe lifted, and the back foot drags after it.
+  - **Revision 2 (2026-12-01): the side shield_walk no longer crab-walks.** The user said the shuffle (front foot always ahead, back foot dragging) walked like a crab. It is now a crouched step cycle:
+    - f0 contact: the near foot is ahead on a bent knee and the far leg reaches back;
+    - f1 passing: the far foot swings through with its toe lifted;
+    - f2 contact: the far foot is ahead (1 px shorter stride, since it is behind) and the near leg reaches back;
+    - f3 passing: the near foot swings through;
+    - the far boot stays dark brown so the two legs read apart. The body still bobs between 2 and 1 px low, and the kneeling block guard is unchanged.
+    - The front and back views are unchanged.
+  - **Known limits (anchors, not art):**
+    - In the front view the guard socket (17,21) puts the shield over Neo's mouth and chin, the same as v2.
+    - The parry socket moves the shield only 1 px. A bigger shove would mean moving the anchor, which is C3's call.
+  - **The user:** review the GIFs and boards. On approval both candidates are copied to `assets/r0_placeholder/` as `_v3` files, and the roll f4 fix comes next.
+- **R1.5 Task A3+ step 2 — Neo roll v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — ✅ approved, now `assets/r0_placeholder/neo_roll_v3_32x32.png` (wiring is C3's):**
+  - **Builder:** `art_raw/scripts/build_neo_roll_v3_claude.py`.
+  - **Output:** `art_raw/candidates/neo_roll_v3_32x32.png` (192×96, 6×3, same grid as v2).
+  - **Previews:** `art_raw/previews/neo_roll_v3_vs_v2_8x.gif` (idle → roll → idle, v2 and v3 per direction), `neo_roll_v3_vs_v2_slowmo_8x.gif` (4× slow motion) and `neo_roll_v3_vs_v2_board_8x.png`.
+  - **Kept:** f0 (crouch) and f1–f3 (the tucked ball) are the approved v2 frames, pixel for pixel. The builder checks this.
+  - **f4, get-up (was an off-model "mini Neo" with an ~8-row head in the down and up views and a shrunken side head):**
+    - now the exact model head, 5 px low (top row 11, between the ball's 14 and the stand);
+    - the body is the v2 crouch folded 2 px further (the scarf and lower-chest rows dropped);
+    - the gloves push off the ground at both sides (the side view: the near hand behind the knee);
+    - the side view leans 1 px forward, the same as v2 f0.
+  - **f5, landing squash (v2 popped straight to a full stand):**
+    - the body is 1 px low (23 px, where idle is 24) and the feet are planted wide;
+    - the arms are out for balance (the side view: near arm out in front, far arm back), and the side-view cape lands one beat late.
+  - **Skipped on purpose:** the study suggested hair clumps on the ball, but the user turned down trailing hair clumps on the swing, so the ball keeps its v2 dome.
+  - **Checks:**
+    - the builder's verify step PASSES: bottom y 29, the f4/f5 heads = the model block, f0–f3 = v2;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha;
+    - `style_ref_check.py`: **PASS**.
+  - **Timing proposal (not wired; C3 owns the roll events).** Keep 16 fps and the existing events (speed, i-frames on f1 and off on f4, ease). Only hold the landing a little longer:
+
+    ```json
+    "durations": [1.0, 1.0, 1.0, 1.0, 1.0, 1.5]
+    ```
+
+  - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_roll_v3_32x32.png`, and the sit/sleep up rows (the last item) come next.
+- **R1.5 Task A3+ step 2 — Neo sit + sit_transition v3, up rows (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — ✅ approved after revision 3, now `assets/r0_placeholder/neo_sit_v3_32x32.png` and `neo_sit_transition_v3_32x32.png` (wiring is C3's). This completes the A3+ motion pass:**
+  - **Builder:** `art_raw/scripts/build_neo_sit_v3_claude.py`.
+  - **Outputs:** `art_raw/candidates/neo_sit_v3_32x32.png` (128×96) and `neo_sit_transition_v3_32x32.png` (96×96), the same grids as v2.
+  - **Previews:** `art_raw/previews/neo_sit_v3_vs_v2_up_board_8x.png` and `neo_sit_v3_vs_v2_up_8x.gif` (sit-in at 14 fps, then the sit loop at 3 fps; v2 and v3 side by side).
+  - **Scope:**
+    - Only the up-facing rows change. The down and right rows are the approved v2 pixel for pixel, and the builder checks this.
+    - `sleep` and `sleep_transition` are down-only sheets with no up row, so they stay v2.
+    - The seated heights (22/21 px) are kept on purpose, because he is sitting.
+  - **What changed (up rows):** v2 showed no arms from behind, so the seated back read as a hair-and-cape blob.
+    - **sit:** both gloves (2×2) rest on the seat just outside the cape edges. They settle 1 px with the body on f2–f3, and on the dozing frame (f3) his right hand slips 1 px further.
+    - **sit_transition:** f0 has the hands at his sides; f1 (the hop) pushes them out and down off the seat edge while the cape hem kicks out 1 px; f2 lands with them on the seat.
+    - The head and the approved back-of-head hair are unchanged; the builder checks this too.
+    - **Revision 1 (the user's review, 2026-12-01):** the whole 2×2 gloves beside the cape looked off from behind. Only a 1×2 sliver of each glove now peeks out on the cape's edge column (x 7 / 24); the rest of the hand stays under the cape. The motions (settle, dozing slip, hop) are unchanged.
+    - **Revision 2 (2026-12-01):** the user asked for the hands higher. The slivers moved up 2 px on sit (rows 23–24, beside the shoulder plates; f2–f3 settle to 24–25 and the dozing right hand slips to 25–26) and 1–2 px on sitin (rows 22–23 standing and on the hop, 23–24 landed). Each sliver now finds the silhouette's edge on its own rows, so it hugs the shoulder or cape outline at any height.
+    - **Revision 3 (2026-12-01, approved):** on the dozing frame (sit f3) the right hand no longer slips lower; it now matches the left (rows 24–25).
+  - **Checks:**
+    - the builder's verify step PASSES;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
+    - `style_ref_check.py`: **PASS** for both.
+  - **Timing:** unchanged (sit 3 fps loop, sitin 14 fps). Nothing to wire beyond the new sheet paths.
+  - **Fix found on the way (roll v3, already approved):**
+    - the f4 get-up frame had picked up an extra `#` outline ring outside the hair's own `d` sel-out edge, so the hair was 1 px bigger than the model;
+    - the outline pass now never rings the hair's sel-out, and the roll verify step now checks every head pixel including the outline;
+    - `assets/r0_placeholder/neo_roll_v3_32x32.png` was rebuilt with only f4 changed (QA and no-copy PASS).
+    - Builder imports now prefer this checkout's builders over the main folder's copies, which is how the stale outline helper got in. A rebuild of run, swing, block and shield_walk gives byte-identical sheets.
+  - **The user:** review the board and GIF. On approval both candidates are copied to `assets/r0_placeholder/` as `_v3` files. That finishes the A3+ motion pass (run, swing, block/parry, shield_walk, roll, sit). The C3 session wires the `_v3` sheets.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
