@@ -561,7 +561,7 @@
     - In the down view at f0, the existing socket (21,22, 30°) puts the blade across the face. The same happens in v2; changing it means an anchor change, which is C3's call.
     - The up-view cape stays a broad block (the hair-mass trim needs its own OK; see the run entry).
   - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_swing_v3_32x32.png`, and block/parry + shield_walk is drawn next.
-- **R1.5 Task A3+ step 2 — Neo block/parry + shield_walk v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+- **R1.5 Task A3+ step 2 — Neo block/parry + shield_walk v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — ✅ approved after revision 2, now `assets/r0_placeholder/neo_block_v3_32x32.png` and `neo_shield_walk_v3_32x32.png` (wiring is C3's):**
   - **Builder:** `art_raw/scripts/build_neo_block_v3_claude.py` (reuses the run and swing v3 helpers). The head is the exact v2 model head, moved as a block. Only the 16 slots are used, and no shield or sword is drawn into the body.
   - **Outputs:** `art_raw/candidates/neo_block_v3_32x32.png` and `neo_shield_walk_v3_32x32.png` (each 128×96, 4×3, same grids as v2).
   - **Previews:** each animation has `art_raw/previews/neo_<anim>_v3_vs_v2_8x.gif` (v2 and v3 with the shield placed at its socket, at the in-game timing; the block GIF plays guard ×2 → parry → guard) and `neo_<anim>_v3_vs_v2_board_8x.png` (v2 / v3 / v3 + shield per direction).
