@@ -27,7 +27,7 @@ CFG="$APPDATA/Godot/app_userdata/Neo's Quest/settings.cfg"
 # verify_nature, verify_seat, verify_fire, verify_house, verify_yard,
 # verify_peapod, verify_player) still run when named, or with "legacy".
 LEGACY="verify_run verify_dbox verify_ari verify_hits verify_breakables verify_nature verify_seat verify_fire verify_house verify_yard verify_peapod verify_player"
-if [ "$1" = "legacy" ]; then SUITES="$LEGACY"; elif [ -n "$1" ]; then SUITES="$1"; else SUITES="verify_anim_events verify_field verify_ui16 verify_house16 verify_vibe verify_water"; fi
+if [ "$1" = "legacy" ]; then SUITES="$LEGACY"; elif [ -n "$1" ]; then SUITES="$1"; else SUITES="verify_anim_events verify_field verify_ui16 verify_house16 verify_vibe verify_water verify_terrain"; fi
 H=""
 [ "$2" = "headless" ] && H="--headless"
 

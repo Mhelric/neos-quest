@@ -35,6 +35,11 @@ const Z_SURFACE: int = -9
 @export var sparkle_every: Vector2 = Vector2(0.4, 1.4)
 @export var leaf_speed: float = 4.0
 @export var fish_speed: float = 12.0
+## Open-water cells a shore tile must touch to grow reeds (small ponds need 1).
+@export var reed_min_water: int = 2
+## Areas (this node's space) where nothing spawns or drifts, e.g. around a
+## waterfall. Set it before the node is added to the tree.
+var keep_clear: Array[Rect2] = []
 
 var _layer: TileMapLayer
 var _open: Array[Vector2i] = []
@@ -71,7 +76,12 @@ func _setup() -> void:
 		elif ground == "shore":
 			_shore.append(cell)
 	# Reeds only grow where the shore tile is mostly water (3 water corners).
-	_shore = _shore.filter(func(c: Vector2i) -> bool: return _water_neighbours(c) >= 2)
+	_shore = _shore.filter(func(c: Vector2i) -> bool: return _water_neighbours(c) >= reed_min_water)
+	_open = _open.filter(func(c: Vector2i) -> bool: return not _is_cleared(_cell_center(c), 8.0))
+	_shore = _shore.filter(func(c: Vector2i) -> bool: return not _is_cleared(_cell_center(c), 8.0))
+	for c: Vector2i in _open_set.keys():
+		if _is_cleared(_cell_center(c), 8.0):
+			_open_set.erase(c)
 	if _open.is_empty():
 		set_process(false)
 		return
@@ -103,6 +113,15 @@ func _process(delta: float) -> void:
 ## True when `pos` (in this node's space) is over open water.
 func is_open_water(pos: Vector2) -> bool:
 	return _open_set.has(_cell_at(pos))
+
+
+## True when a sprite with half-width `radius` at `pos` would reach into a
+## keep_clear area.
+func _is_cleared(pos: Vector2, radius: float = 0.0) -> bool:
+	for r: Rect2 in keep_clear:
+		if r.grow(radius - 0.5).has_point(pos):
+			return true
+	return false
 
 
 # ------------------------------------------------------- tileset helpers
@@ -296,4 +315,8 @@ func _swim_fish(f: Dictionary, delta: float) -> void:
 		f["rest"] = _rng.randf_range(1.5, 4.0)
 		return
 	s.flip_h = to.x < 0.0
-	s.position += to.normalized() * fish_speed * delta
+	var next: Vector2 = s.position + to.normalized() * fish_speed * delta
+	if _is_cleared(next, 8.0):
+		f["target"] = _random_open_point()
+		return
+	s.position = next
