@@ -54,10 +54,18 @@
     },
     {
       "name": "run",
-      "sheet": "res://assets/r0_placeholder/neo_run_32x32.png",
+      "sheet": "res://assets/r0_placeholder/neo_run_v3_32x32.png",
       "cols": 6,
       "fps": 14,
-      "loop": true
+      "loop": true,
+      "events": {
+        "0": [
+          "footstep"
+        ],
+        "3": [
+          "footstep"
+        ]
+      }
     },
     {
       "name": "swing",
