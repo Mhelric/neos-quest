@@ -709,6 +709,10 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
+- **Neo run side view back to the short v2 run (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`):** in F5 the v7 side run "still feels wrong", so the user asked for "the old running side view ... the short one".
+  - `assets/r0_placeholder/neo_run_v3_32x32.png` now holds the run v3 front and back rows with the **v2 side row** (22–23 px tall, from `neo_run_v2_32x32.png`), pixel for pixel. Same file, grid and frames, so the JSON wiring (14 fps, footsteps on 0 and 3) is unchanged.
+  - The v7 sheet is kept in `art_raw/backups/neo_run_v3_32x32_v7_side.png`. The builders for v3–v7 are still in `art_raw/scripts/` if the side run is revisited.
+  - Known trade-off: the side frames are about 2 px shorter than the front/back run frames, so turning between side and front/back while running shifts the head by about 2 px.
 - **Neo run v7 wired into the game (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`):** the user asked to "apply the new sideview run animation sprite".
   - `data/neo_r0_animations.json`: `run` now plays `res://assets/r0_placeholder/neo_run_v3_32x32.png` (v3 front/back rows + the approved v7 side row) at 14 fps, looping, with `footstep` events on frames 0 and 3. The block is identical to the `run` block on `feat/neo-v2-c3-wiring`, so the two branches merge cleanly.
   - The old Option A sheet `assets/r0_placeholder/neo_run_32x32.png` (+ `.import`) is removed from the game; a copy is in `art_raw/backups/neo_run_32x32_option_a.png`. Nothing else referenced it.
