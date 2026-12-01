@@ -709,7 +709,7 @@
     - `style_ref_check.py`: **PASS**.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
   - **The user:** review the GIFs and board. On approval it replaces `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring doesn't change), with the old file backed up in `art_raw/backups/`.
-- **R1.5 Task A3+ — Neo run v7, the user's own fix on the run v3 side view (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — candidate, waiting for approval; supersedes the v4–v6 candidates:**
+- **R1.5 Task A3+ — Neo run v7, the user's own fix on the run v3 side view (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — APPROVED (after revision 2) and installed as `assets/r0_placeholder/neo_run_v3_32x32.png` (same name, so C3's wiring is unchanged; the old sheet is in `art_raw/backups/neo_run_v3_32x32_pre_v7.png`); supersedes the v4–v6 candidates:**
   - **Why:** the user marked up a v3 side frame and asked for three edits: "push the head lil bit forward, remove that chest bump, then move the leg backwards a lil bit as well".
   - **Builder:** `art_raw/scripts/build_neo_run_v7_claude.py` (run v3's side recipe plus the three edits, applied to all 6 side frames).
   - **Output:** `art_raw/candidates/neo_run_v7_32x32.png` (192×96, 6×3, same grid). The front and back rows are run v3, pixel for pixel.
