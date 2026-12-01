@@ -653,6 +653,7 @@
     - **sit:** both gloves (2×2) rest on the seat just outside the cape edges. They settle 1 px with the body on f2–f3, and on the dozing frame (f3) his right hand slips 1 px further.
     - **sit_transition:** f0 has the hands at his sides; f1 (the hop) pushes them out and down off the seat edge while the cape hem kicks out 1 px; f2 lands with them on the seat.
     - The head and the approved back-of-head hair are unchanged; the builder checks this too.
+    - **Revision 1 (the user's review, 2026-12-01):** the whole 2×2 gloves beside the cape looked off from behind. Only a 1×2 sliver of each glove now peeks out on the cape's edge column (x 7 / 24); the rest of the hand stays under the cape. The motions (settle, dozing slip, hop) are unchanged.
   - **Checks:**
     - the builder's verify step PASSES;
     - `qa`: 16 colours, 0 off-palette, 0 semi-alpha, for both sheets;
