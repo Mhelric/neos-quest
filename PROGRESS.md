@@ -616,6 +616,31 @@
     - In the front view the guard socket (17,21) puts the shield over Neo's mouth and chin, the same as v2.
     - The parry socket moves the shield only 1 px. A bigger shove would mean moving the anchor, which is C3's call.
   - **The user:** review the GIFs and boards. On approval both candidates are copied to `assets/r0_placeholder/` as `_v3` files, and the roll f4 fix comes next.
+- **R1.5 Task A3+ step 2 — Neo roll v3 (Claude Code, 2026-12-01, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
+  - **Builder:** `art_raw/scripts/build_neo_roll_v3_claude.py`.
+  - **Output:** `art_raw/candidates/neo_roll_v3_32x32.png` (192×96, 6×3, same grid as v2).
+  - **Previews:** `art_raw/previews/neo_roll_v3_vs_v2_8x.gif` (idle → roll → idle, v2 and v3 per direction), `neo_roll_v3_vs_v2_slowmo_8x.gif` (4× slow motion) and `neo_roll_v3_vs_v2_board_8x.png`.
+  - **Kept:** f0 (crouch) and f1–f3 (the tucked ball) are the approved v2 frames, pixel for pixel. The builder checks this.
+  - **f4, get-up (was an off-model "mini Neo" with an ~8-row head in the down and up views and a shrunken side head):**
+    - now the exact model head, 5 px low (top row 11, between the ball's 14 and the stand);
+    - the body is the v2 crouch folded 2 px further (the scarf and lower-chest rows dropped);
+    - the gloves push off the ground at both sides (the side view: the near hand behind the knee);
+    - the side view leans 1 px forward, the same as v2 f0.
+  - **f5, landing squash (v2 popped straight to a full stand):**
+    - the body is 1 px low (23 px, where idle is 24) and the feet are planted wide;
+    - the arms are out for balance (the side view: near arm out in front, far arm back), and the side-view cape lands one beat late.
+  - **Skipped on purpose:** the study suggested hair clumps on the ball, but the user turned down trailing hair clumps on the swing, so the ball keeps its v2 dome.
+  - **Checks:**
+    - the builder's verify step PASSES: bottom y 29, the f4/f5 heads = the model block, f0–f3 = v2;
+    - `qa`: 16 colours, 0 off-palette, 0 semi-alpha;
+    - `style_ref_check.py`: **PASS**.
+  - **Timing proposal (not wired; C3 owns the roll events).** Keep 16 fps and the existing events (speed, i-frames on f1 and off on f4, ease). Only hold the landing a little longer:
+
+    ```json
+    "durations": [1.0, 1.0, 1.0, 1.0, 1.0, 1.5]
+    ```
+
+  - **The user:** review the GIF and board. On approval the candidate is copied to `assets/r0_placeholder/neo_roll_v3_32x32.png`, and the sit/sleep up rows (the last item) come next.
 - **C1–C3 (Claude Code, 2026-11-28): animation JSON v2, movement table, event-driven roll, Neo v2 idle/walk wired:**
   - **C1:** `SpriteSheetLoader` reads optional per-animation `durations` (per-frame multipliers, passed to `SpriteFrames.add_frame`) and `events` (`{"<frame>": ["flag", ...]}`, stored as `SpriteFrames` metadata). Read them with `frame_events()`, `has_events()` and `animation_length()` (which counts durations). Old JSON loads unchanged. `Player` fires each frame's flags once via `_fire_frame_events()` and the `animation_event(event, frame)` signal. New headless suite `tests/verify_anim_events.gd` (fixture `tests/fixtures/anim_events_sample.json`) is in the default `run_tests.sh` list.
   - **C2** (RT-MOV-02/03/04, decided 2026-11-28 and recorded in master plan 8B):
