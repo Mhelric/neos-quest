@@ -133,6 +133,52 @@ fly 2f), falling leaf (4f), water sparkle (3f), grass rustle (3f). 8×8 or 16×1
 plus a manifest JSON with fps. 4× preview GIFs. Then stop and wait.
 ```
 
+### A4-fix. Revise the tile kit (cliff face, stairs, chest)
+
+The waterfall part is done and approved (Claude Code, 2026-11-29). This prompt works for Claude Code with the pixel-art skill or for Antigravity.
+
+```
+Task A4-fix on the branch art/perfect-screen-tilekit. Use the pixel-art skill
+(.claude/skills/pixel-art/SKILL.md) and follow its read-first list. Keep every grid,
+slot position, file name and frame count. Don't touch the waterfalls (approved).
+
+Before editing, copy the current overworld_cliffs_v2_16px.png and cliff_caves_v2_16px.png
+to art_raw/backups/*_a4_pre_fix.png so you can make before/after boards.
+
+1. Cliff faces (build_overworld_v2_tilekit.py, _stamp_rock_strata and its callers): the 1 px
+   dark R_DEEP zig-zag "fissure" lines read as cracks. Remove every thin crack line. Draw
+   horizontal rock shelves 4–6 px tall: a 1 px R_LIGHT top edge, an R_MID fill and a 1–2 px
+   R_SHADE underside, with shelf lengths and vertical joints varying every 8–14 px. No brick
+   grid; the darkest band at the foot. The shelves must still line up across Face_W/M/E,
+   the stacked 4-row face and the cave stamps.
+2. Cracked secret wall (cave_cracked in cliff_caves_v2_16px.png): the only place a crack is
+   allowed. One bold 2 px crack with a lighter chipped rim and 2–3 rubble pebbles at its base,
+   on the new shelf texture. Don't place it in the mock unless it hides something.
+3. Front stairs (_cliff_stair_tile, cliffs atlas cols 5–8, rows 0–2: Stair_L/M/R/Single):
+   they are flat plank stripes. Redraw them as stone steps carved into the cliff:
+   - side cheek walls in the new shelf texture, with a 1 px dark inner edge;
+   - each step a 2 px lit tread over a 2–3 px shadowed riser;
+   - the left cheek casts a 1–2 px shadow across the steps (light from the top-left);
+   - a slightly worn, lighter centre, moss tufts at the step ends, and the top step
+     blending into the grass lip.
+4. Chest (anim_chest_open_4f.png, 4 frames of 20×20, built by build_r1_environment_pack.py;
+   it's older approved art, so the new one goes to art_raw/candidates/ first): it reads as a
+   flat loaf and the opening inflates the lid instead of hinging it. Redraw it in 3/4 top-down:
+   - the lid's top surface (light) plus a front band, a 1 px dark seam, a darker body front;
+   - 2 vertical metal straps and corner caps, a centred gold lock plate with a 1 px keyhole;
+   - opening: the lid rotates back (its front band shrinks and the darker underside shows),
+     the dark interior appears, then a gold glow rises;
+   - keep the 1 px #1b1926 outline (it's a prop) and the 20×20 cells and the feet line.
+   Propose uneven timing (about 80 · 60 · 60 · 140 ms) but don't change overworld_chest.gd
+   until I approve the art.
+
+The A4 kit files are unapproved, so re-run build_overworld_v2_tilekit.py to rewrite them in
+place. Then: qa + no_copy_check on every changed file, a before/after compare() board at 6×
+for the cliff face, cracked wall, stairs and chest, a chest GIF, and a fresh
+perfect_screen_mock_1x_4x.png. Add a PROGRESS.md entry, show me the boards, then stop and
+wait for my approval.
+```
+
 ### Revision prompt (use any time)
 
 ```
@@ -198,6 +244,13 @@ Add to OverworldTerrain / vibe_test:
 - single-tree crowns, roof eaves and bridge rails on CanopyOverlay (z 5), trunks y-sorted
   in the world, and the crown fade while Neo is under it, if I approved that
 - data/animated_tiles.json → runtime tile animation (RT-WLD-06)
+- W waterfall runs (overworld_terrain_architecture.md 3.B and the W legend): runs of 2 or 3
+  cells pick the 2- or 3-wide fall; a 4-row stacked face picks the stepped _tall fall;
+  matching splash below; runs of 1 or 4+ are a push_error. Add a test for all 4 cases.
+- keep the pond alive with WaterLife (lily pads, fish shadows, reeds, leaves, ripples,
+  sparkles) on the v2 water tiles (it needs the "ground" custom data); under a W run the
+  pool reaches the cliff foot, the foam apron draws under the splash, and nothing from
+  WaterLife spawns or drifts within 1 tile of the fall
 - an Ambient node that spawns the ambient-life sprites (birds fly off when Neo gets close)
 Use the v2 tile kit files from PROGRESS.md. Tests must pass. Don't redraw any art.
 ```

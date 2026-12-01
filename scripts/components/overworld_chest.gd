@@ -46,7 +46,9 @@ func _ready() -> void:
 	_sprite.offset = Vector2(-10, -19)
 	var sf := SpriteFrames.new()
 	sf.remove_animation(&"default")
-	SpriteSheetLoader.add_grid_animation(sf, &"open", SHEET, Vector2i(20, 20), 4, 0, 8.0, false)
+	# At 10 fps the durations are 80, 60, 60 and 140 ms.
+	SpriteSheetLoader.add_grid_animation(sf, &"open", SHEET, Vector2i(20, 20), 4, 0, 10.0, false,
+			[], [0.8, 0.6, 0.6, 1.4])
 	_sprite.sprite_frames = sf
 	_sprite.animation = &"open"
 	add_child(_sprite)

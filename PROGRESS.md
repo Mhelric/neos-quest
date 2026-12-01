@@ -402,8 +402,81 @@
     - **`assets/r0_placeholder/neo_sit_transition_v2_32x32.png`** (`96×96`, `3×3`, `16` cols, height `21–23`, `0` semi-alpha, `0` pinholes, `y=29` / mid-hop `y=27`, `style_ref_check`: **PASS**)
     - **`assets/r0_placeholder/neo_sleep_transition_v2_32x32.png`** (`96×32`, `3×1`, `16` cols, height `22–23`, `0` semi-alpha, `0` pinholes, `y=29` / reclined `y=28`, `style_ref_check`: **PASS**)
   - **Previews:** `art_raw/previews/neo_v2_all_sheets_4x.png` (`1344×1872`, `4×` labeled grid across all 9 sheets on `#729660` backdrop) and 8× animated GIFs for every sheet (`neo_run_v2_8x.gif`, `neo_swing_v2_8x.gif` + Starlight sword/arc, `neo_roll_v2_8x.gif`, `neo_block_v2_8x.gif` + Winged-Star shield/parry, `neo_shield_walk_v2_8x.gif` + shield, `neo_sit_v2_8x.gif`, `neo_sleep_v2_8x.gif`, `neo_sit_transition_v2_8x.gif`, `neo_sleep_transition_v2_8x.gif`).
+- **R1.5 Task A4 — "Perfect screen" 16 px v2 tile kit (Antigravity, 2026-11-29, branch `art/perfect-screen-tilekit`; ✅ APPROVED and installed 2026-12-01 with the fixes below):**
+  - Built outline-free terrain, cliff terraces, split tree crowns/trunks, animated water/foam/flowers/waterfalls, slot layout, and animation JSON via `art_raw/scripts/build_overworld_v2_tilekit.py` (locked 100% to `assets/palette/neos_quest_16px.hex`, `0` semi-transparent pixels, `0` near-black `#1b1926` on ground/cliffs/water/trees):
+    - **`assets/tilesets/overworld_16px/overworld_ground_v2_16px.png`** (`128×96`, `8×6`, `48` tiles, median `4.0` cols, max `7`): calm base grass `(0,0)` + 4 *Minish Cap* 2-tone blade tuft variants `(70/12/8/5/5)`, static `GroundDetail` clover/pebble/crack decals, `4f` swaying daisy & blossom clusters, `16-corner` calm smooth dirt path, `1–3 px` south/east `#4e824c` cast-shadow strips, `4f` tall grass, and cobble plaza.
+    - **`assets/tilesets/overworld_16px/overworld_cliffs_v2_16px.png`** (`192×128`, `12×8`, `53` tiles, median `5` cols, max `10`): outline-free (`#335e43` grass overhang rim, `#4a3830` rock borders), scalloped grass lip, 2-row layered rock shelves (`Face_W/M1/M2/M3/Moss/E`, `In_NW..In_SE`, 2-tier stacked faces), front carved stairs (`L, M, R, Single`), and south & east cast-shadow strips.
+    - **`assets/tilesets/overworld_16px/overworld_canopy_v2_16px.png`** (`128×96`, `8×6`, `25` tiles, median `5` cols, max `6`): overlapping multi-lobe forest canopy wall (`3×3` + blossom/pine fills, south trunk skirts, north `CanopyOverlay` overhanging lips in `#335e43`).
+    - **`assets/tilesets/overworld_16px/anim_cliff_waterfall_v2_4f.png`** (`128×32`, `4 × 32×32`, median `8.0` cols, max `10`) & **`anim_waterfall_splash_v2_4f.png`** (`128×16`, `4 × 32×16` transparent overlay, median `4.0`, max `4`).
+    - **`assets/tilesets/overworld_16px/cliff_caves_v2_16px.png`** (`144×32`, `3 × 48×32`: `open`, `cracked`, `opened`, median `7.0` cols, max `8`; `#1b1926` restricted strictly inside open cave arch void).
+    - **Split trees (`World` trunks + `CanopyOverlay` `z=5` crowns @ `3 fps`):** **`oak_trunk_v2.png`** (`32×40`, `4` cols), **`oak_crown_v2_4f.png`** (`128×40`, `6` cols), **`pine_trunk_v2.png`** (`24×40`, `4` cols), **`pine_crown_v2_4f.png`** (`96×40`, `5` cols).
+    - **`assets/tilesets/water_16px/overworld_water_v2_16px.png`** (`256×80`, `16×5`, `80` tiles, median `6.0` cols, max `8`): `16-corner` calm-grass shoreline + `4f` animated foam & open water `A–D`.
+    - **Specs & tables:** **`assets/tilesets/overworld_16px/layout.json`** & **`data/animated_tiles.json`** (`6 fps` water & shore foam, `3 fps` flowers & tall grass, `10 fps` waterfall & splash).
+    - **Mock preview & check:** **`art_raw/previews/perfect_screen_mock_1x_4x.png`** (`1312×978`: `1×` `320×180`, `1×` desaturated luminance check showing Neo v2 popping cleanly, and `4×` viewport); `python art_raw/scripts/style_ref_check.py` **PASS** on all `11` PNGs.
+  - **User review (2026-11-29): changes requested** for the waterfall, the cliff faces (the thin R_DEEP fissure lines read as cracks), the stairs (flat, no depth) and the chest (flat loaf, lid inflates instead of hinging). The revision prompt is "A4-fix" in `docs/agent_prompts_r1_5.md`.
+  - **A4-fix (Claude Code, 2026-11-29): candidate, waiting for approval.** It uses the pixel-art skill. Grids, slots, file names and frame counts are unchanged, and the waterfalls weren't touched. Pre-fix copies are in `art_raw/backups/*_a4_pre_fix.png`.
+    - **Cliff faces** (`build_overworld_v2_tilekit.py`, `_stamp_rock_shelves` / `_cliff_face_tile`): every 1 px R_DEEP fissure line is gone.
+      - Fixed bands are shared by every face tile: upper row y 7–11 and 12–15, lower row y 0–5 and 6–10. The foot (y 11–13) is the darkest band, with the cast shadow at y 14–15.
+      - Each shelf has a 1 px R_LIGHT top, an R_MID fill, a 1–2 px R_SHADE underside and a shaded east end. Block tops step down 0–1 px and the corners are rounded.
+      - Joints vary per variant (`SHELF_JOINTS`). The lowest band uses the darker ramp. W/M1–M3/Moss/E, the stacked face (an extra shelf in place of the lip), the stair cheeks and the cave stamps all line up.
+    - **Cracked wall** (`cave_cracked`): one bold 2 px R_DEEP crack with an R_LIGHT chipped rim, chips at each turn and 3 rubble pebbles at the foot. It's no longer in the mock, since it hides nothing there.
+    - **Stairs** (cols 5–8, rows 0–2): stone steps over 40 px (lip row y 8 → lower row y 15), 8 steps, each a 2 px lit tread over a 3 px riser.
+      - The cheeks use the shelf texture, with a 1 px R_DEEP inner edge, a shaded inner wall on the left and a lit one on the right.
+      - The left cheek casts a 1–2 px shadow on the steps. The centre is worn lighter (`ebd4a0`), there are moss tufts at the step ends, and the top step slides out from under a scalloped grass lip.
+    - **QA:** `overworld_cliffs_v2_16px.png` uses 10 colours (tile median 5, max 10, 0 `#1b1926`). `cliff_caves_v2_16px.png` has a tile median of 6 and a max of 8, with `#1b1926` only inside the open arches. `style_ref_check` **PASS** on both. A rebuild leaves every other A4 file byte-identical.
+    - **Chest:** candidate `art_raw/candidates/anim_chest_open_4f.png`, built by `art_raw/scripts/build_chest_claude.py`. It's 80×20, 4 frames of 20×20, with the feet line at y 17 and the same soft shadow.
+      - Frame 0 is the closed 3/4 chest: a light lid top, a lid front band, a dark seam, a darker body front, 2 straps, corner caps and a gold plate with a 1 px keyhole. Frame 1: the lid tips back and the seam glows. Frame 2: the lid stands upright with its underside facing us, and the interior is dark. Frame 3: the lid is tipped past upright and a gold glow rises, with a sparkle.
+      - 13 colours, QA (shadow excluded) and `style_ref_check` **PASS**.
+      - Proposed timing is 80 / 60 / 60 / 140 ms. `overworld_chest.gd` is unchanged.
+      - The mock uses the candidate while it exists.
+    - **Boards:** `art_raw/previews/a4fix_{cliff_face,cracked_wall,stairs,chest}_before_after_6x.png` (built by `build_a4_fix_boards_claude.py` and `build_chest_claude.py`), `chest_open_claude_8x.gif` (old: `chest_open_a4_old_8x.gif`) and a fresh `perfect_screen_mock_1x_4x.png`.
+  - **Tileset polish pass (Claude Code, 2026-11-29): candidate, waiting for approval.** The user asked to polish every tileset before the chest. New drawing code is in `art_raw/scripts/tilekit_polish_claude.py`, imported by the tile-kit builder. Slots, sizes and frames are unchanged. Pre-fix copies are in `art_raw/backups/*_a4_pre_fix.png`.
+    - **Ground:**
+      - The grass variants use 3–5 px two-tone blade tufts plus a sunlit sheen patch, instead of 1–2 px specks.
+      - The `cracked_ground` slot is now a turned-earth dig spot, replacing the noisy R_DEEP line decal.
+      - The cobbles are rounded stones in R_SHADE mortar on one tiling 16×16 layout. The 4 variants differ only in a split stone, a chipped face and moss, so they tile in any mix.
+      - Tile median 4, max 7.
+    - **Canopy:** new trunk skirts (`Skirt_W/M/E`): hanging leaf tips, deep shade, trunks with a lit left side and root flare, and a scalloped shadow edge. I tried a lobe redraw of the canopy fill, but it read as diagonal streaks, so the original puff fill stays.
+    - **Trees:**
+      - The oak crown is clustered lobes with a lit top-left, contours between lobes and a shaded underside, replacing the speckle.
+      - The pine crown is 3 drooping tiers drawn bottom-up, each with a dark scalloped hem and a lit left side.
+      - The pine trunk has root flare and bark marks.
+      - All keep their 4-frame sway.
+    - **Water:** reviewed and unchanged. The shore rim, foam and glints already read well in the mock.
+    - **Waterfall edges:** `build_waterfall_claude.py` now cuts the 4 px rock sides from the live cliff tiles (the tall falls use face, stack, stack and face rows). The candidates are the 4 fall sheets in `art_raw/candidates/`. The splashes are unchanged, and the mock uses the candidates.
+    - **QA** passes on every changed file, with 0 `#1b1926` on terrain. `style_ref_check` **PASS**. The tall falls have up to 11 colours in a tile (the foam exception).
+    - **Boards:** `art_raw/previews/a4fix_{ground,canopy,trees}_before_after_6x.png`, `a4fix_trees_sway_6x.gif`, `a4fix_waterfall_edges_before_after_5x.png` and the refreshed `perfect_screen_mock_1x_4x.png`.
+  - **Waterfall-to-pond blend + pond life (Claude Code, 2026-12-01): candidate, waiting for approval.** The user is fine with the cliff faces, stairs and dirt path as they are in the A4-fix "after" versions.
+    - **Blend:** in the mock the pond now runs up to the cliff foot under the fall (3 extra water vertices at y 3, normal 16-corner tiles). The splash mound sits 5 px higher, on the water. New overlays `art_raw/candidates/anim_waterfall_apron_v2_4f.png` (4 x 64x16) and `anim_waterfall_apron_3w_v2_4f.png` (4 x 80x16): broken foam arcs spreading 2 px per frame (FOAM -> ICE -> SHAL) and a W_DEEP reflection under the cliff foot. QA and `style_ref_check` **PASS**.
+    - **Pond life:** the existing `water_16px` lily pads, fish shadows, reeds, leaves, ripples and sparkles, unchanged, placed clear of the foam.
+    - Builder `art_raw/scripts/build_waterfall_pool_claude.py`; `build_overworld_v2_tilekit.py` gained `compose_screen(frame, under)` for animated mocks. Previews: `perfect_screen_water_alive_4x.gif`, `waterfall_pool_before_after_6x.png`, `perfect_screen_mock_1x_4x.png`.
+  - **✅ A4 APPROVED by the user and installed (2026-12-01).** This covers the A4-fix, the polish pass and the pond blend; their "waiting for approval" notes above are closed.
+    - Copied from `art_raw/candidates/` into `assets/tilesets/overworld_16px/`: the chest, the 4 refreshed-edge waterfall sheets and the 2 new foam aprons. Replaced files are in `art_raw/backups/*_a4_pre_install.png`.
+    - `layout.json`, `data/animated_tiles.json` (`waterfall_apron`, `waterfall_apron_3w`) and `manifest.json` (chest timing) are updated. A tile-kit rebuild leaves the installed PNGs byte-identical. `build_r1_environment_pack.py` no longer overwrites the chest.
+    - `overworld_chest.gd` plays the approved 80 / 60 / 60 / 140 ms timing. `equipment_chest.gd` still uses its own even fps.
+    - All 6 16 px suites passed (0 failed).
+- **Claude Code pixel-art skill (2026-11-29):** added `.claude/skills/pixel-art/`.
+  - `SKILL.md` covers the workflow, craft rules and recipes.
+  - `pixkit.py` holds the shared helpers: palette-locked `C()`, `paint_rows`, `outline` with sel-out, `scroll`, `qa`, `no_copy_check` and the preview, GIF and compare boards.
+  - Claude Code can now build art the way Antigravity does, writing candidates to `art_raw/candidates/` and only replacing files in `assets/` after the user approves.
+  - **First candidate:** `art_raw/candidates/anim_cliff_waterfall_v2_4f.png` + `anim_waterfall_splash_v2_4f.png`, built by `art_raw/scripts/build_waterfall_claude.py`.
+    - It has a seamless 4-frame loop (a 16 px pattern scrolled 4 px per frame), 2 px ribbons, a rounded crest with a curl band, edge spray and a churning foam foot.
+    - 11 colours; QA and style_ref_check **PASS**.
+    - Preview: `art_raw/previews/waterfall_A4_vs_claude_6x.gif`.
+  - **Replaced on 2026-11-29 by a "soft cloud" version.** The user prefers Moonstone Island's waterfall style, so `build_waterfall_claude.py` now draws an original waterfall in that design language:
+    - a calm body;
+    - travelling foam bands with scalloped undersides;
+    - a 3-lobe foam mound that boils, with droplets and ripples.
+
+    It's drawn from scratch in Neo's palette, with no reference pixels.
+    - QA and `style_ref_check --tiles` (it now also compares against the animated reference tiles) **PASS**.
+    - Preview: `art_raw/previews/waterfall_cloud_claude_6x.gif`.
+    - **Extended on 2026-11-29 (Claude Code):** the same builder also makes a 3-tile-wide fall (`anim_cliff_waterfall_3w_v2_4f.png`, 192×32), stepped tall falls for 4-row stacked cliffs (`anim_cliff_waterfall_tall_v2_4f.png` 128×64, `anim_cliff_waterfall_3w_tall_v2_4f.png` 192×64) and a 3-wide splash (`anim_waterfall_splash_3w_v2_4f.png`, 192×16). QA and `style_ref_check --tiles` **PASS**. Preview: `art_raw/previews/waterfall_family_claude_5x.gif`.
+    - **APPROVED by the user (2026-11-29) and swapped in:** all 6 files are in `assets/tilesets/overworld_16px/`; the A4 originals are in `art_raw/backups/*_a4_original.png`. `layout.json` and `data/animated_tiles.json` list `cliff_waterfall_3w`, `cliff_waterfall_tall`, `cliff_waterfall_3w_tall` and `waterfall_splash_3w` (4 frames, 10 fps). `build_overworld_v2_tilekit.py` no longer draws waterfalls; it loads these, so a rebuild keeps them (rebuild verified byte-identical). Placement spec: `overworld_terrain_architecture.md` 3.B + the `W` legend; added to the C4 prompt. `OverworldTerrain` doesn't exist yet, so no code places falls today.
 - **Next up (16 px reboot, branch `reboot/16px`; Neo first):**
   - **Section 7 decided (2026-11-28):** keep 320×180; every character ≤ 20 colours in fixed slots (Neo's 16 slots plus 4 spare, the gold pin shares slot 7); sel-out on lit hair and shoulder edges; idle = hold + blink with `idle_fidget` every 3rd cycle; animation JSON gets `durations` + `events`; no near-black on ground; `CanopyOverlay` holds crowns, eaves and rails, and a crown fades to 60 % while Neo is under it; a fixed atlas slot layout per terrain family.
+  - **Claude Code:** A4 is approved and installed (2026-12-01); next is **C4**, then **C5**. **A5** (ambient life) is still open.
+  - ~~**The user / Antigravity / Claude Code:** review Task A4~~ (done) (`art_raw/previews/perfect_screen_mock_1x_4x.png` + `assets/tilesets/*/*_v2*` + `layout.json` + `data/animated_tiles.json`) on branch `art/perfect-screen-tilekit`. Approve merge to `main`, then **C4** (`OverworldTerrain` layers & `animated_tiles.json`) / **C5** (build the `20×11` perfect screen) and **A5** (ambient life). Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
   - **The user / Antigravity / Claude Code:** Task A3 (`art_raw/previews/neo_v2_all_sheets_4x.png`, 8× animated GIFs, and the 9 `assets/r0_placeholder/*_v2_32x32.png` sheets) is **APPROVED (2026-11-28)**, merged to `main` and wired in game (C3, 2026-11-29). The A3+ v3 motion pass is wired too (C3, 2026-12-01). Ready for Antigravity to start **R1.5 task A4** (terrace & waterfall ground tiles) when prompted. Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
   - **Claude Code (proposed `data/neo_r0_animations.json` timing for C1 / C3 once A2 is approved):**
     - `idle` hold `2.5–4.0 s` randomized in code, blink `80 ms + 50 ms`; `idle_fidget` every 3rd idle cycle; `walk` `8 fps`. Socket anchors in `data/neo_r0_socket_anchors.json` remain valid (`32×32`, foot pivot `(16, 30)`).

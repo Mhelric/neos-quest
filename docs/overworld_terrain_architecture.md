@@ -76,12 +76,21 @@ All new terrain sheets live in `assets/tilesets/overworld_16px/`, indexed in `as
 | `5` | `3–5` | **Cliff Base Foliage / Pebbles (`Base_1, Base_2, Base_3`)** | Optional decorative root tufts/rocks stamped sparsely along cliff bases for organic grounding |
 | `6–7` | `0–11` | **Reserved for Regional Accents / Narrow 1-Tile Ridges** | End-caps (`U_N, U_S, U_W, U_E`) and thin cliff-bridge piers if needed in highland regions |
 
-### B. Animated Cliff Waterfall & Base Splash
-1. **`anim_cliff_waterfall_4f.png`** — `128 × 32` (`4` frames of `32 × 32` = `2 × 2` tiles, **`8 FPS` loop**).
-   - Drops straight over any 2-row south cliff face (`W` feature); sunlit starlight-aqua streaks + foaming upper crest lip.
-   - Designed to tile vertically (`4` rows = `64 px`) on a 2-tier sheer cliff!
-2. **`anim_waterfall_splash_4f.png`** — `128 × 16` (`4` frames of `32 × 16` = `2 × 1` tiles, **`8 FPS` loop**).
-   - Churning white mist & concentric water ripples placed at the base row directly where the waterfall meets `water_lively_16.png`.
+### B. Animated Cliff Waterfalls & Base Splashes
+All falls are 4 frames at `10 FPS`, one 16 px pattern scrolled 4 px per frame (seamless). Each frame carries its own 4 px rock sides and grass lip, so it sits on the normal cliff-face tiles. Width comes from the run of `W` cells; height from the cliff the run sits on.
+
+| File | Sheet | Frame (tiles) | Use |
+|---|---|---|---|
+| `anim_cliff_waterfall_v2_4f.png` | `128 × 32` | `32 × 32` (`2 × 2`) | `WW` over a 2-row face |
+| `anim_cliff_waterfall_3w_v2_4f.png` | `192 × 32` | `48 × 32` (`3 × 2`) | `WWW` over a 2-row face |
+| `anim_cliff_waterfall_tall_v2_4f.png` | `128 × 64` | `32 × 64` (`2 × 4`) | `WW` over a 4-row stacked face (stepped) |
+| `anim_cliff_waterfall_3w_tall_v2_4f.png` | `192 × 64` | `48 × 64` (`3 × 4`) | `WWW` over a 4-row stacked face (stepped) |
+| `anim_waterfall_splash_v2_4f.png` | `128 × 16` | `32 × 16` (`2 × 1`) | base mound for 2-wide falls |
+| `anim_waterfall_splash_3w_v2_4f.png` | `192 × 16` | `48 × 16` (`3 × 1`) | base mound for 3-wide falls |
+
+- **Stepped (tall) falls:** the upper tier is 8 px narrower (rock shows 4 px either side), lands on a rock step at the tier seam (frame rows `30–35`, lit `#c7b08e` ledge on the rock), boils in a full-width foam pool, then pours over a second crest as the full-width lower tier. The lower tier runs 2 frames out of phase so the tiers don't march in sync.
+- **Splash:** a separate overlay, its top 4 px overlapping the fall's foot (`y = face_bottom − 4`), drawn over the water row below the face. It isn't solid.
+- Built by `art_raw/scripts/build_waterfall_claude.py` (Claude Code); **approved 2026-11-29** and in `assets/tilesets/overworld_16px/`, with entries in `layout.json` and `data/animated_tiles.json`. `build_overworld_v2_tilekit.py` only loads them now. Never stack two 2-row frames to fake a tall fall.
 
 ### C. Cliff-Face Cave Mouths & Cracked Rock Wall — `cliff_caves_16px.png`
 - **Size:** `144 × 32` (`3` stamps of `48 × 32` = `3 × 2` tiles each, embedded directly into any 2-row south cliff face):
@@ -119,7 +128,7 @@ Every zone specifies `W × H` equal-length ASCII strings for 3 clean layers:
 3. **`FEATURE_MAP` (Cliff-Face & Structural Stamps):**
    - `.` = None
    - `S` = Carved front-facing stairs (`1`–`3` consecutive `S` cells along a cliff's south lip auto-select `Single`, `L R`, or `L M R` and carve both face rows below)
-   - `W` = Waterfall source (`2` consecutive `W` cells on a cliff's south lip spawn `anim_cliff_waterfall_4f` down the cliff face + `anim_waterfall_splash_4f` at the water base)
+   - `W` = Waterfall source on a cliff's south lip. A run of `2` or `3` consecutive `W` cells spawns the matching-width fall (section 3.B) down the face + the matching splash at the water base. Over a 2-row face it uses the `2 × 2` / `3 × 2` fall; over a 4-row stacked face (`h = 2` straight onto `h = 0`) it uses the stepped `_tall` fall. A run of `1` or `4+` is a map error (`push_error`, no fall); wider rivers use two runs with a rock cell between them.
    - `G` = Open cliff-face cave grotto (center tile of a `3 × 2` south cliff face; auto-stamps `cave_open`, clears collision inside the 16 px doorway, and binds a `DoorTrigger` from the zone's `CAVES` dictionary)
    - `X` = Cracked cliff wall (center tile of a `3 × 2` south cliff face; stamps `cave_cracked` + interactable `[!]` hint / Region 2 breakable hook)
    - `B` = Bridge deck (walkable over `~` water; disables water collision on `B` cells)
@@ -134,7 +143,7 @@ Every zone specifies `W × H` equal-length ASCII strings for 3 clean layers:
    - Automatically selects `Face_In_L` / `Face_In_R` wherever an adjacent column steps inward.
 4. **Feature Pass (`Features` / `YSort`):**
    - Carves `S` front stairs (replacing lip + 2 face rows).
-   - Spawns `W` animated waterfalls + base splashes.
+   - Spawns `W` animated waterfalls + base splashes: group each lip row's `W` cells into runs, pick the sheet by run length (2/3) and face height (2/4 rows), place an `AnimatedSprite2D` (or animated atlas tiles) at the run's left edge on the lip row, z just above `Cliffs`, and the splash on the first water row below. Collision: the fall's face cells stay solid like the rest of the face; no `LedgeEdge` along a `W` run.
    - Stamps `G` open cave arches (+ `DoorTrigger`) and `X` cracked cliff walls (+ `Signpost` / future `Breakable`).
 5. **Solid Forest Canopy Pass (`CanopyBase` `z = -8`, `CanopyOverlay` `z = 5`):**
    - Resolves `T` cells via the same 8-neighbor convex+concave bitmask, stamping shaded trunk skirts below south-facing canopy edges and putting overhanging northern leaf tips on `CanopyOverlay`.

@@ -1,0 +1,590 @@
+{
+  "schema": "neo_quest_overworld_layout_v2",
+  "tile_size": [
+    16,
+    16
+  ],
+  "palette_lock": "assets/palette/neos_quest_16px.hex",
+  "rules": {
+    "colour_budget": {
+      "median_target": 5,
+      "max_per_tile": 10
+    },
+    "no_near_black_on_ground": true,
+    "lighting": "top_left",
+    "ground_layers": [
+      "Ground",
+      "GroundDetail",
+      "Cliffs",
+      "CanopyBase",
+      "World",
+      "CanopyOverlay",
+      "Ambient",
+      "Light"
+    ]
+  },
+  "atlases": {
+    "overworld_ground": {
+      "file": "res://assets/tilesets/overworld_16px/overworld_ground_v2_16px.png",
+      "grid": [
+        8,
+        6
+      ],
+      "slots": {
+        "grass": {
+          "base": [
+            0,
+            0
+          ],
+          "variants": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          "weights_pct": [
+            70,
+            12,
+            8,
+            5,
+            5
+          ],
+          "surface": "normal"
+        },
+        "ground_detail_decals": {
+          "clover_cluster": [
+            5,
+            0
+          ],
+          "pebble_cluster": [
+            6,
+            0
+          ],
+          "cracked_ground": [
+            7,
+            0
+          ],
+          "flowers_daisy_4f": {
+            "start": [
+              0,
+              1
+            ],
+            "frames": 4
+          },
+          "flowers_blossom_4f": {
+            "start": [
+              4,
+              1
+            ],
+            "frames": 4
+          },
+          "shadow_south_mid": [
+            0,
+            4
+          ],
+          "shadow_south_w": [
+            1,
+            4
+          ],
+          "shadow_south_e": [
+            2,
+            4
+          ],
+          "shadow_east_mid": [
+            3,
+            4
+          ],
+          "shadow_east_top": [
+            4,
+            4
+          ],
+          "shadow_se_outer": [
+            5,
+            4
+          ],
+          "shadow_prop_oval": [
+            6,
+            4
+          ],
+          "decal_leaf_shadow": [
+            7,
+            4
+          ]
+        },
+        "dirt_16corner": {
+          "rows": [
+            2,
+            3
+          ],
+          "cols": 8,
+          "bitmask": "idx = NW*1 + NE*2 + SW*4 + SE*8 -> col=idx%8, row=2+idx//8",
+          "surface": "normal"
+        },
+        "tall_grass_4f": {
+          "start": [
+            0,
+            5
+          ],
+          "frames": 4,
+          "surface": "normal"
+        },
+        "cobble_plaza": {
+          "tiles": [
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              7,
+              5
+            ]
+          ],
+          "surface": "normal"
+        }
+      }
+    },
+    "overworld_cliffs": {
+      "file": "res://assets/tilesets/overworld_16px/overworld_cliffs_v2_16px.png",
+      "grid": [
+        12,
+        8
+      ],
+      "slots": {
+        "outer_rim_3x3": {
+          "cols": [
+            0,
+            2
+          ],
+          "rows": [
+            0,
+            2
+          ],
+          "order": [
+            "NW",
+            "N",
+            "NE",
+            "W",
+            "Fill",
+            "E",
+            "SW",
+            "S",
+            "SE"
+          ]
+        },
+        "cliff_face_3x2": {
+          "cols": [
+            0,
+            2
+          ],
+          "rows": [
+            3,
+            4
+          ],
+          "rows_role": [
+            "top_lip",
+            "base_root_shadow"
+          ]
+        },
+        "inner_rim_corners_2x2": {
+          "In_NW": [
+            3,
+            0
+          ],
+          "In_NE": [
+            4,
+            0
+          ],
+          "In_SW": [
+            3,
+            1
+          ],
+          "In_SE": [
+            4,
+            1
+          ]
+        },
+        "face_variants": {
+          "Face_M2": [
+            3,
+            2
+          ],
+          "Face_M3": [
+            4,
+            2
+          ],
+          "Face_Moss": [
+            9,
+            2
+          ]
+        },
+        "inner_turn_face_2x2": {
+          "Face_In_L": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "Face_In_R": [
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        "front_stairs_4x3": {
+          "cols": {
+            "Stair_L": 5,
+            "Stair_M": 6,
+            "Stair_R": 7,
+            "Stair_Single": 8
+          },
+          "rows": {
+            "lip": 0,
+            "upper": 1,
+            "lower": 2
+          }
+        },
+        "stacked_face_3x2": {
+          "cols": [
+            5,
+            7
+          ],
+          "rows": [
+            3,
+            4
+          ]
+        },
+        "south_cast_shadows": {
+          "Shadow_W": [
+            0,
+            5
+          ],
+          "Shadow_M": [
+            1,
+            5
+          ],
+          "Shadow_E": [
+            2,
+            5
+          ]
+        },
+        "base_foliage": {
+          "Base_1": [
+            3,
+            5
+          ],
+          "Base_2": [
+            4,
+            5
+          ],
+          "Base_3": [
+            5,
+            5
+          ]
+        },
+        "east_cast_shadows": {
+          "Shadow_E_Top": [
+            6,
+            5
+          ],
+          "Shadow_E_Mid": [
+            7,
+            5
+          ],
+          "Shadow_E_Bot": [
+            8,
+            5
+          ]
+        }
+      }
+    },
+    "overworld_water": {
+      "file": "res://assets/tilesets/water_16px/overworld_water_v2_16px.png",
+      "grid": [
+        16,
+        5
+      ],
+      "slots": {
+        "shore_foam_16corner_4f": "idx 0..15 -> start=[((idx%4)*4), (idx//4)], frames=4, surface=deep/shallow",
+        "open_water_4f": {
+          "A": [
+            0,
+            4
+          ],
+          "B": [
+            4,
+            4
+          ],
+          "C": [
+            8,
+            4
+          ],
+          "D": [
+            12,
+            4
+          ]
+        }
+      }
+    },
+    "cliff_waterfall": {
+      "file": "res://assets/tilesets/overworld_16px/anim_cliff_waterfall_v2_4f.png",
+      "grid": [
+        8,
+        2
+      ],
+      "block_per_frame": [
+        2,
+        2
+      ],
+      "frames": 4
+    },
+    "waterfall_splash": {
+      "file": "res://assets/tilesets/overworld_16px/anim_waterfall_splash_v2_4f.png",
+      "grid": [
+        8,
+        1
+      ],
+      "block_per_frame": [
+        2,
+        1
+      ],
+      "frames": 4
+    },
+    "cliff_waterfall_3w": {
+      "file": "res://assets/tilesets/overworld_16px/anim_cliff_waterfall_3w_v2_4f.png",
+      "grid": [
+        12,
+        2
+      ],
+      "block_per_frame": [
+        3,
+        2
+      ],
+      "frames": 4
+    },
+    "cliff_waterfall_tall": {
+      "file": "res://assets/tilesets/overworld_16px/anim_cliff_waterfall_tall_v2_4f.png",
+      "grid": [
+        8,
+        4
+      ],
+      "block_per_frame": [
+        2,
+        4
+      ],
+      "frames": 4
+    },
+    "cliff_waterfall_3w_tall": {
+      "file": "res://assets/tilesets/overworld_16px/anim_cliff_waterfall_3w_tall_v2_4f.png",
+      "grid": [
+        12,
+        4
+      ],
+      "block_per_frame": [
+        3,
+        4
+      ],
+      "frames": 4
+    },
+    "waterfall_splash_3w": {
+      "file": "res://assets/tilesets/overworld_16px/anim_waterfall_splash_3w_v2_4f.png",
+      "grid": [
+        12,
+        1
+      ],
+      "block_per_frame": [
+        3,
+        1
+      ],
+      "frames": 4
+    },
+    "waterfall_apron": {
+      "file": "res://assets/tilesets/overworld_16px/anim_waterfall_apron_v2_4f.png",
+      "grid": [
+        16,
+        1
+      ],
+      "block_per_frame": [
+        4,
+        1
+      ],
+      "frames": 4
+    },
+    "waterfall_apron_3w": {
+      "file": "res://assets/tilesets/overworld_16px/anim_waterfall_apron_3w_v2_4f.png",
+      "grid": [
+        20,
+        1
+      ],
+      "block_per_frame": [
+        5,
+        1
+      ],
+      "frames": 4
+    },
+    "cliff_caves": {
+      "file": "res://assets/tilesets/overworld_16px/cliff_caves_v2_16px.png",
+      "grid": [
+        9,
+        2
+      ],
+      "stamps": {
+        "cave_open": [
+          0,
+          0,
+          3,
+          2
+        ],
+        "cave_cracked": [
+          3,
+          0,
+          3,
+          2
+        ],
+        "cave_opened": [
+          6,
+          0,
+          3,
+          2
+        ]
+      }
+    },
+    "overworld_canopy": {
+      "file": "res://assets/tilesets/overworld_16px/overworld_canopy_v2_16px.png",
+      "grid": [
+        8,
+        6
+      ],
+      "slots": {
+        "outer_3x3": {
+          "cols": [
+            0,
+            2
+          ],
+          "rows": [
+            0,
+            2
+          ]
+        },
+        "interior_variants": [
+          [
+            3,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "south_trunk_skirts": {
+          "Skirt_W": [
+            0,
+            3
+          ],
+          "Skirt_M": [
+            1,
+            3
+          ],
+          "Skirt_E": [
+            2,
+            3
+          ]
+        },
+        "canopy_overlay_north_lips": {
+          "Over_L": [
+            3,
+            3
+          ],
+          "Over_M": [
+            4,
+            3
+          ],
+          "Over_R": [
+            5,
+            3
+          ]
+        }
+      }
+    },
+    "trees_split": {
+      "oak": {
+        "world_trunk": "res://assets/tilesets/overworld_16px/oak_trunk_v2.png",
+        "canopy_overlay_crown": "res://assets/tilesets/overworld_16px/oak_crown_v2_4f.png",
+        "cell": [
+          32,
+          40
+        ],
+        "frames": 4,
+        "fps": 3,
+        "pivot": [
+          16,
+          36
+        ],
+        "fade_alpha_under_crown": 0.6
+      },
+      "pine": {
+        "world_trunk": "res://assets/tilesets/overworld_16px/pine_trunk_v2.png",
+        "canopy_overlay_crown": "res://assets/tilesets/overworld_16px/pine_crown_v2_4f.png",
+        "cell": [
+          24,
+          40
+        ],
+        "frames": 4,
+        "fps": 3,
+        "pivot": [
+          12,
+          37
+        ],
+        "fade_alpha_under_crown": 0.6
+      }
+    }
+  }
+}
