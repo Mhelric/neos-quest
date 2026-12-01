@@ -712,6 +712,7 @@
 - **R1.5 Task A3+ — Neo run v8, the short v2 side run plus the arm swing (Claude Code, 2026-12-02, branch `art/neo-v3-motion-study`) — candidate, waiting for approval:**
   - **Why:** the user pointed out that a body that leans and bends gets lower. Run v3–v7 stretched the side frames back up to full standing height while leaning, which only made Neo's body longer. v8 keeps the v2 side run exactly (22–23 px: legs, lean, cape, head) and adds only the v3 both-arm pump, drawn at v2's height.
     - f0/f5: the near elbow is thrown back with the glove up behind the shoulder; the far fist peeks out past the belly.
+    - revision 1 (the user's arrow): on f0/f5 the back-swung glove now tucks up against the nape, right above the elbow, instead of sticking out over the cape 2 px further back.
     - f1/f4: the near glove hangs at the hip.
     - f2/f3: the near fist is out past the chest; the far glove peeks up behind the shoulder.
   - **Builder:** `art_raw/scripts/build_neo_run_v8_claude.py`. **Output:** `art_raw/candidates/neo_run_v8_32x32.png` (front/back rows = run v3).
