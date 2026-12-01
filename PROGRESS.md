@@ -718,6 +718,7 @@
     - the scarf/chest row's white tip that jutted past the chest row below is trimmed flush;
     - on the split-feet frames (f0, f2, f3, f5) the trailing foot steps 1 px further back and the shin above it grows 1 px at its back edge so the leg stays joined; the passing frames f1/f4 are unchanged.
     - revision 1 (the user circled the legs: "move backwards"): the whole leg block, from the belt row under the tunic to the soles, sits 1 px further back under the body on all 6 side frames, so the head and chest lead the legs.
+    - revision 2 (the user drew a straight line from under the chin to the front knee): the chest front follows that line, cutting about 0.7 px back per row from the scarf row to the belt; the forward fist on the arm-pump frames slides back to rest against the new chest front.
   - **Previews:** `art_raw/previews/neo_run_v7_side_board_8x.png` (v3 vs v7), `neo_run_v7_side_8x.gif` (in place at 14 fps), `neo_run_v7_side_ingame_4x.gif` (1× at 108 px/s, shown at 4×).
   - **Checks:** builder verify PASSES (front/back = run v3, bottom y 29, heights 24–25, side head = v3 head +1 px); `qa` 16 colours, 0 off-palette, 0 semi-alpha; `no_copy_check` PASS.
   - **Timing:** unchanged (14 fps loop, footsteps on f0 and f3).
