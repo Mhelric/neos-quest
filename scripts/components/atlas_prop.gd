@@ -55,6 +55,10 @@ extends StaticBody2D
 				_setup_touch_sensor()
 			set_process(false)  # wakes up when Neo touches it
 
+## Optional fade to 60% alpha when Neo stands behind the upper canopy (trees).
+@export var fade_when_behind: bool = false
+const CANOPY_FADE_ALPHA: float = 0.6
+
 ## Optional frame-by-frame animated sprite strip (replaces vertex-shear sway
 ## on trees, bushes, tall grass, and wildflowers with natural pixel animation).
 @export var anim_sheet: Texture2D:
@@ -98,11 +102,29 @@ func _ready() -> void:
 	_apply_sway_shader()
 	if not Engine.is_editor_hint() and bend_on_touch:
 		_setup_touch_sensor()
-	# Foliage sleeps until Neo touches it (cheap even with hundreds of tufts).
-	set_process(false)
+	# Foliage sleeps until Neo touches it (or stays active only when crown fade is enabled).
+	set_process(fade_when_behind and not Engine.is_editor_hint())
 
 
 func _process(delta: float) -> void:
+	if fade_when_behind:
+		var spr: Node2D = get_sprite()
+		if spr != null:
+			var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+			var target_a: float = 1.0
+			if player != null:
+				var ppos: Vector2 = player.global_position
+				var sz: Vector2 = region.size
+				if _anim_sprite != null and _anim_sprite.visible and _anim_sprite.sprite_frames != null:
+					var ftex: Texture2D = _anim_sprite.sprite_frames.get_frame_texture(_anim_sprite.animation, 0)
+					if ftex != null:
+						sz = ftex.get_size()
+				var rect := Rect2(global_position + Vector2(-sz.x / 2.0, -sz.y), sz).grow(-3.0)
+				if ppos.y < global_position.y and rect.has_point(ppos + Vector2(0, -10.0)):
+					target_a = CANOPY_FADE_ALPHA
+			spr.modulate.a = move_toward(spr.modulate.a, target_a, delta * 4.0)
+		if not bend_on_touch:
+			return
 	_rustle_cd = maxf(0.0, _rustle_cd - delta)
 	_bend_target = 0.0
 	if _toucher != null and is_instance_valid(_toucher):
@@ -136,7 +158,7 @@ func _process(delta: float) -> void:
 	_bend_current = lerpf(_bend_current, _bend_target, 1.0 - exp(-12.0 * delta))
 	if absf(_bend_current) < 0.05 and _bend_target == 0.0:
 		_bend_current = 0.0
-		if _toucher == null:
+		if _toucher == null and not fade_when_behind:
 			set_process(false)  # settled: sleep until touched again
 	if _sway_mat != null:
 		_sway_mat.set_shader_parameter(&"bend", _bend_current)
