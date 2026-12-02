@@ -1,0 +1,58 @@
+{
+	"_note": "Names for the sprites slice_sheets.gd finds in the old 64 px sheets, from docs/phase1_assets_manifest.md. rect = x, y, w, h in the sheet; a sliced sprite takes the name of the rectangle it mostly overlaps.",
+	"names": {
+		"res://assets/tilesets/arthurs_yard_props.png": [
+			{"name": "Arthur's cottage", "rect": [4, 6, 156, 138]},
+			{"name": "Oak tree", "rect": [172, 24, 100, 118]},
+			{"name": "Pine sapling", "rect": [288, 80, 38, 58]},
+			{"name": "Mossy stump", "rect": [344, 106, 38, 32]},
+			{"name": "Tall grass", "rect": [8, 165, 38, 41]},
+			{"name": "Tall grass (cut)", "rect": [54, 189, 28, 17]},
+			{"name": "Berry bush", "rect": [96, 167, 40, 39]},
+			{"name": "Berry bush (cut)", "rect": [144, 170, 36, 36]},
+			{"name": "Wood crate", "rect": [192, 168, 30, 38]},
+			{"name": "Wood crate (broken)", "rect": [230, 177, 37, 29]},
+			{"name": "Clay pot", "rect": [280, 173, 27, 33]},
+			{"name": "Clay pot (broken)", "rect": [316, 180, 38, 26]},
+			{"name": "Rail fence", "rect": [8, 277, 56, 27]},
+			{"name": "Picket fence", "rect": [72, 277, 54, 27]},
+			{"name": "Fence post", "rect": [134, 277, 15, 27]},
+			{"name": "Fence (vertical)", "rect": [156, 258, 15, 46]},
+			{"name": "Signpost", "rect": [184, 255, 33, 49]},
+			{"name": "Training dummy", "rect": [228, 248, 38, 56]},
+			{"name": "Boulder (tall)", "rect": [278, 266, 38, 38]},
+			{"name": "Boulder (flat)", "rect": [324, 272, 38, 32]},
+			{"name": "Boulder (small)", "rect": [370, 285, 23, 19]},
+			{"name": "Wildflower cluster", "rect": [402, 275, 28, 29]}
+		],
+		"res://assets/tilesets/arthurs_yard_trees.png": [
+			{"name": "Mature pine", "rect": [4, 4, 61, 128]},
+			{"name": "Mature spruce", "rect": [69, 4, 67, 128]}
+		],
+		"res://assets/tilesets/arthurs_interior_props.png": [
+			{"name": "Blacksmith forge", "rect": [6, 6, 86, 90]},
+			{"name": "Anvil on a stump", "rect": [100, 55, 39, 41]},
+			{"name": "Quench barrel", "rect": [146, 60, 28, 36]},
+			{"name": "Weapon rack", "rect": [182, 46, 58, 50]},
+			{"name": "Chest (closed)", "rect": [250, 40, 48, 56]},
+			{"name": "Chest (open)", "rect": [302, 40, 48, 56]},
+			{"name": "Neo's bed", "rect": [8, 114, 52, 70]},
+			{"name": "Blueprint table", "rect": [70, 125, 48, 59]},
+			{"name": "Stool (left)", "rect": [126, 159, 20, 25]},
+			{"name": "Stool (right)", "rect": [152, 159, 20, 25]},
+			{"name": "Bookshelf", "rect": [182, 120, 46, 64]},
+			{"name": "Nightstand", "rect": [236, 148, 31, 36]},
+			{"name": "Exit doormat", "rect": [278, 160, 42, 24]},
+			{"name": "Woven rug", "rect": [8, 198, 92, 50]}
+		],
+		"res://assets/tilesets/arthurs_cottage.png": [
+			{"name": "Arthur's cottage (standalone)", "rect": [0, 0, 156, 138]}
+		],
+		"res://assets/tilesets/arthurs_cottage_large.png": [
+			{"name": "Arthur's cottage (large)", "rect": [0, 0, 254, 211]}
+		],
+		"res://assets/tilesets/buildings/dawnhearth_arthurs_cottage.png": [
+			{"name": "Dawnhearth cottage", "rect": [0, 0, 304, 231]}
+		]
+	}
+}
