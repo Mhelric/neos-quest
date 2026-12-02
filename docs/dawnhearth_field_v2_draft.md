@@ -1,6 +1,6 @@
 # Dawnhearth Field v2 — Map Draft
 
-> **Status: v3 terrain & map-maker draft, waiting for approval (2026-12-02).** The game doesn't load it yet (`dawnhearth_field.gd` is still the playable field).
+> **Status: applied into the playable game on branch `feat/map-maker-v2-terrain-v3` (2026-12-02).** `scenes/levels/dawnhearth_field.tscn` (`scripts/levels/dawnhearth_field.gd`) now builds directly from `data/maps/dawnhearth_field_v2.gd`.
 > - **Map file & generator:** [`data/maps/dawnhearth_field_v2.gd`](../data/maps/dawnhearth_field_v2.gd), built by [`art_raw/scripts/build_field_v2_map.py`](../art_raw/scripts/build_field_v2_map.py). Opens as an unsaved copy in the [Map Maker](map_maker.md).
 > - **Based on:** [`overworld_terrain_architecture.md`](overworld_terrain_architecture.md) section 5.
 

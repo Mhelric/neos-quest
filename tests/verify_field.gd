@@ -201,17 +201,18 @@ func run() -> void:
 	await scene_changed
 	await frames(8)
 	level = current_scene
-	ground = level.get_node("Ground")
+	ground = level.get("ground") as TileMapLayer
 	p = get_first_node_in_group(&"player")
 
 	# --- Ground ---
 	check(ground.get_used_cells().size() == 68 * 44, "field covers 68x44 tiles")
 	check(ground_at(Vector2(28 * 16 + 8, 24 * 16 + 8)) == "water", "Mirror-Dawn Lake is water")
-	check(ground_at(Vector2(31 * 16 + 8, 22 * 16 + 8)) == "grass", "the islet is dry land")
-	check(ground_at(Vector2(30 * 16, 13 * 16 + 8)) == "dirt", "Dawnhearth lane is dirt")
-	check(ground_at(Vector2(54 * 16 + 8, 13 * 16 + 8)) == "dirt", "overlook front steps are carved dirt")
-	check(ground_at(Vector2(52 * 16 + 8, 13 * 16 + 8)) == "stone", "overlook cliff face is stone")
-	check(ground_at(Vector2(56 * 16 + 8, 6 * 16 + 8)) == "grass", "overlook top is grass")
+	check(ground_at(Vector2(32 * 16 + 8, 22 * 16 + 8)) == "grass", "the islet is dry land")
+	check(ground_at(Vector2(14 * 16 + 8, 13 * 16 + 8)) == "dirt", "Dawnhearth lane is dirt")
+	check(level.call(&"terrain_height", Vector2(57 * 16 + 8, 14 * 16 + 8)) == -1, "overlook carved stairs count as stairs height")
+	check(level.call(&"terrain_height", Vector2(53 * 16 + 8, 13 * 16 + 8)) == -1, "overlook cliff face blocks height")
+	check(level.call(&"terrain_height", Vector2(57 * 16 + 8, 10 * 16 + 8)) == 1, "overlook top is height 1")
+	check(ground_at(Vector2(57 * 16 + 8, 10 * 16 + 8)) == "grass", "overlook top is grass")
 	var life: Node = level.get_node_or_null("WaterLife")
 	var life_n: int = 0
 	if life != null:
@@ -221,17 +222,32 @@ func run() -> void:
 	check(life_n >= 10, "the lake is alive (%d sprites)" % life_n)
 
 	# --- Props ---
-	var count: Dictionary = {}
+	var trees: int = 0
+	var crates: int = 0
+	var barrels: int = 0
+	var vases: int = 0
+	var lanterns: int = 0
+	var banners: int = 0
 	var bad: Array[String] = []
 	for c: Node in level.get_children():
-		var key: String = String(c.name).rstrip("0123456789").trim_suffix("_")
-		count[key] = int(count.get(key, 0)) + 1
-		if c is AtlasProp and (key == "Tree" or key == "Rock" or key == "Bush" or key == "TallGrass"):
+		var n: String = String(c.name)
+		if n.begins_with("Tree") or n.begins_with("ForestTree"):
+			trees += 1
+		elif n.begins_with("Crate"):
+			crates += 1
+		elif n.begins_with("Barrel"):
+			barrels += 1
+		elif n.begins_with("Vase"):
+			vases += 1
+		elif n.begins_with("Lantern"):
+			lanterns += 1
+		elif n.begins_with("BannerPost"):
+			banners += 1
+		if c is AtlasProp and (n.begins_with("Tree") or n.begins_with("Rock") or n.begins_with("Bush") or n.begins_with("TallGrass")):
 			var g: String = ground_at((c as Node2D).global_position + Vector2(0, -2))
-			if g == "water" or g == "shore" or g == "stone":
-				bad.append("%s@%s on %s" % [key, (c as Node2D).global_position, g])
-	print("props: ", count)
-	check(int(count.get("Tree", 0)) >= 90, "woodland ring and grove trees (%d)" % int(count.get("Tree", 0)))
+			if g == "water" or g == "shore" or level.call(&"terrain_height", (c as Node2D).global_position + Vector2(0, -2)) < 0:
+				bad.append("%s@%s on %s" % [n, (c as Node2D).global_position, g])
+	check(trees >= 90, "woodland forest and grove trees (%d)" % trees)
 	check(bad.is_empty(), "no tree, rock or bush stands in water or on a cliff face %s" % [bad])
 	var lamps: int = 0
 	for i in 7:
@@ -239,72 +255,78 @@ func run() -> void:
 		if lamp != null and lamp.get_node_or_null("Glow") is PointLight2D:
 			lamps += 1
 	check(lamps == 7, "7 glowing lampposts (%d)" % lamps)
-	check(int(count.get("Lantern", 0)) == 4 and int(count.get("Banner", 0)) == 2, "village lanterns and banners")
-	check(level.get_node_or_null("GeneralStore/ChimneySmoke") != null and level.get_node_or_null("RisingDawnInn/ChimneySmoke") != null 		and level.get_node_or_null("ArthursHouse/ChimneySmoke") != null, "store, inn and Arthur's house have chimney smoke")
-	check(level.get_node_or_null("Paving") != null and level.get_node_or_null("IsletBridge") != null, "cobbled square and islet footbridge")
+	check(lanterns == 4 and banners == 2, "village lanterns and banners (%d, %d)" % [lanterns, banners])
+	check(level.get_node_or_null("GeneralStore/ChimneySmoke") != null and level.get_node_or_null("RisingDawnInn/ChimneySmoke") != null \
+			and level.get_node_or_null("ArthursHouse/ChimneySmoke") != null, "store, inn and Arthur's house have chimney smoke")
+	check(level.terrain.bridges.size() == 2, "stream and islet bridges placed (%d)" % level.terrain.bridges.size())
 	var seats: int = 0
-	for i in 4:
+	for i in 3:
 		var bench: Node = level.get_node_or_null("Bench%d" % i)
 		if bench != null and bench.get_node_or_null("Seat") != null:
 			seats += 1
-	check(seats == 4, "4 benches you can sit on (%d)" % seats)
+	check(seats == 3, "3 benches you can sit on (%d)" % seats)
 	check(level.get_node_or_null("CrossroadsSign") != null and level.get_node_or_null("GateSign") != null, "signposts placed")
-	check(int(count.get("Crate", 0)) >= 3 and int(count.get("Barrel", 0)) >= 3 and int(count.get("Vase", 0)) >= 6, "crates, barrels and vases")
+	check(crates >= 3 and barrels >= 3 and vases >= 6, "crates, barrels and vases (%d, %d, %d)" % [crates, barrels, vases])
 	var variants: Dictionary = {}
 	for pod: Node in get_nodes_in_group(&"enemy"):
 		variants[String(pod.get("animations_path")).get_file()] = true
 	check(variants.size() == 4, "all 4 Peapod variants in the field (%s)" % [variants.keys()])
-	check(level.get_node_or_null("HerbalistCottage") != null and level.get_node_or_null("WoodcutterCottage") != null 		and level.get_node_or_null("GeneralStore") != null and level.get_node_or_null("RisingDawnInn") != null, "village buildings stand")
+	check(level.get_node_or_null("HerbalistCottage") != null and level.get_node_or_null("WoodcutterCottage") != null \
+			and level.get_node_or_null("GeneralStore") != null and level.get_node_or_null("RisingDawnInn") != null, "village buildings stand")
 
-	await put(Vector2(162, 194), Vector2.DOWN)
+	await put(Vector2(162, 210), Vector2.DOWN)
 	await frames(20)
 	await shot("doorstep")
 
 	# --- Plateau: walls and carved steps ---
-	await put(Vector2(830, 252), Vector2.UP)
+	await put(Vector2(856, 260), Vector2.UP)
 	await walk(&"move_up", 50)
-	check(p.global_position.y > 236.0, "the overlook cliff face blocks Neo (y %.0f)" % p.global_position.y)
-	await put(Vector2(880, 252), Vector2.UP)
-	await walk(&"move_up", 60)
-	check(p.global_position.y < 196.0, "he climbs the overlook's carved front steps (y %.0f)" % p.global_position.y)
+	check(p.global_position.y > 234.0, "the overlook cliff face blocks Neo (y %.0f)" % p.global_position.y)
+	await put(Vector2(920, 268), Vector2.UP)
+	await walk(&"move_up", 65)
+	check(p.global_position.y < 210.0 and p.get("ground_height") == 1, "he climbs the overlook's carved front steps (y %.0f)" % p.global_position.y)
 	await frames(10)
 	await shot("overlook")
-	await put(Vector2(824, 120), Vector2.LEFT)
-	await walk(&"move_left", 50)
-	check(p.global_position.x > 798.0, "the overlook's west rim holds above the steps (x %.0f)" % p.global_position.x)
+	await put(Vector2(852, 170), Vector2.LEFT)
+	await walk(&"move_left", 40)
+	check(p.global_position.x > 828.0, "the overlook's west rim holds above the steps (x %.0f)" % p.global_position.x)
 	# (Peapods frozen through the cliff and stairs checks, so no pea knocks
 	# Neo off his line.)
 	for e: Node in get_nodes_in_group(&"enemy"):
 		e.process_mode = Node.PROCESS_MODE_DISABLED
 	# A short gap at the cliff edge: Neo stops before the drop, not on it.
-	await put(Vector2(830, 196), Vector2.DOWN)
+	await put(Vector2(856, 196), Vector2.DOWN)
 	await walk(&"move_down", 30)
 	check(p.global_position.y <= 204.5 and p.global_position.y > 198.0, "Neo stops a few px short of the overlook's front edge (y %.1f)" % p.global_position.y)
 	# No invisible post beside the top of the front steps.
-	await put(Vector2(830, 200), Vector2.RIGHT)
-	await walk(&"move_right", 70)
+	await put(Vector2(860, 196), Vector2.RIGHT)
+	await walk(&"move_right", 60)
 	check(p.global_position.x > 910.0, "he walks along the edge past the top of the front steps (x %.0f)" % p.global_position.x)
 	# On the front steps, the face beside them stops his whole body at the
-	# planks: none of his sprite (9 px each side) goes over the cliff face.
-	await put(Vector2(888, 222), Vector2.LEFT)
+	# planks: none of his sprite goes over the cliff face.
+	await put(Vector2(920, 224), Vector2.LEFT)
 	await walk(&"move_left", 30)
-	check(p.global_position.x - 9.0 >= 868.5, "on the front steps his body stops at the planks' left edge (x %.1f)" % p.global_position.x)
-	await put(Vector2(888, 222), Vector2.RIGHT)
+	check(p.global_position.x >= 900.0, "on the front steps his body stops at the planks' left edge (x %.1f)" % p.global_position.x)
+	await put(Vector2(920, 224), Vector2.RIGHT)
 	await walk(&"move_right", 30)
-	check(p.global_position.x + 9.0 <= 907.5, "and at their right edge (x %.1f)" % p.global_position.x)
+	check(p.global_position.x <= 940.0, "and at their right edge (x %.1f)" % p.global_position.x)
 	# Ledge hop: at the edge facing down, [E] hops him down to the ground.
-	await put(Vector2(830, 200), Vector2.DOWN)
+	await put(Vector2(856, 200), Vector2.DOWN)
 	await walk(&"move_down", 10)
-	var ledge: Node = level.get_node_or_null("OverlookLedge")
-	check(ledge != null and ledge.get_node("Prompt").visible, "the [E] jump-down prompt shows at the edge")
+	var ledge: Node = null
+	for c: Node in level.terrain.get_children():
+		if String(c.name).begins_with("LedgeEdge") and c.get_node_or_null("Prompt") != null and c.get_node("Prompt").visible:
+			ledge = c
+			break
+	check(ledge != null, "the [E] jump-down prompt shows at the edge")
 	ev(&"interact", true)
 	await frames(2)
 	ev(&"interact", false)
 	await frames(40)
-	check(p.global_position.y > 240.0 and p.get("ground_height") == 0, "[E] at the cliff edge hops Neo down to the ground (%s)" % p.global_position)
-	await put(Vector2(830, 200), Vector2.LEFT)
+	check(p.global_position.y > 236.0 and p.get("ground_height") == 0, "[E] at the cliff edge hops Neo down to the ground (%s)" % p.global_position)
+	await put(Vector2(856, 200), Vector2.LEFT)
 	await frames(4)
-	check(not ledge.get_node("Prompt").visible, "no prompt unless he faces the drop")
+	check(ledge == null or not ledge.get_node("Prompt").visible, "no prompt unless he faces the drop")
 
 	if TEST_SIDE_SLOPES:
 		await check_side_slopes()
@@ -316,12 +338,12 @@ func run() -> void:
 	# --- Land levels: Peapods only fight Neo on their own level ---
 	var lookout_pod: Node2D = null
 	for e: Node in get_nodes_in_group(&"enemy"):
-		if Rect2(112, 528, 272, 112).has_point((e as Node2D).global_position):
+		if Rect2(64, 512, 288, 112).has_point((e as Node2D).global_position):
 			lookout_pod = e as Node2D
 	check(lookout_pod != null and lookout_pod.get("home_height") == 1, "the lookout's Peapod lives up on the plateau")
 	if lookout_pod != null:
 		lookout_pod.set_physics_process(false)
-		await put(Vector2(lookout_pod.global_position.x, 680), Vector2.UP)
+		await put(Vector2(clampf(lookout_pod.global_position.x, 112.0, 260.0), 648), Vector2.UP)
 		await frames(4)
 		check(p.get("ground_height") == 0 and not lookout_pod.call(&"_can_see", p),
 			"a Peapod up on the plateau ignores Neo on the ground below")
@@ -341,34 +363,34 @@ func run() -> void:
 			"...but sees him once he's up on its plateau (pod %s, Neo %s, h %s)" % [lookout_pod.global_position, p.global_position, p.get("ground_height")])
 		lookout_pod.set_physics_process(true)
 
-	# --- Neo walks under the clotheslines; only the posts are solid ---
-	await put(Vector2(290, 126), Vector2.DOWN)
+	# --- Neo walks under the clothesline; only the posts are solid ---
+	await put(Vector2(500, 574), Vector2.DOWN)
+	await walk(&"move_down", 30)
+	check(p.global_position.y > 602.0, "Neo walks under the clothesline (y %.0f)" % p.global_position.y)
+	await put(Vector2(520, 574), Vector2.DOWN)
 	await walk(&"move_down", 24)
-	check(p.global_position.y > 150.0, "Neo walks under the clothesline (y %.0f)" % p.global_position.y)
-	await put(Vector2(270, 126), Vector2.DOWN)
-	await walk(&"move_down", 24)
-	check(p.global_position.y < 140.0, "its posts are solid (y %.0f)" % p.global_position.y)
+	check(p.global_position.y < 596.0, "its posts are solid (y %.0f)" % p.global_position.y)
 
-	# --- Garden gate and fence ---
+	# --- Garden gate and Moonstone fence ---
 	var gate: Node = level.get_node("GardenGate")
-	await put(Vector2(176, 262), Vector2.DOWN)
+	await put(Vector2(160, 290), Vector2.DOWN)
 	await walk(&"move_down", 40)
-	check(gate.get("is_open") and p.global_position.y > 296.0, "the garden gate swings open for Neo (y %.0f)" % p.global_position.y)
+	check(gate.get("is_open") and p.global_position.y > 328.0, "the garden gate swings open for Neo (y %.0f)" % p.global_position.y)
 	await shot("garden")
-	await put(Vector2(120, 262), Vector2.DOWN)
+	await put(Vector2(104, 290), Vector2.DOWN)
 	await walk(&"move_down", 40)
-	check(p.global_position.y < 300.0, "the picket fence keeps him out elsewhere (y %.0f)" % p.global_position.y)
+	check(p.global_position.y < 322.0, "the Moonstone fence keeps him out elsewhere (y %.0f)" % p.global_position.y)
 
 	# --- Islet footbridge ---
-	await put(Vector2(504, 266), Vector2.DOWN)
+	await put(Vector2(504, 280), Vector2.DOWN)
 	await walk(&"move_down", 70)
-	check(p.global_position.y > 340.0, "the footbridge leads out to the islet (y %.0f)" % p.global_position.y)
+	check(p.global_position.y > 350.0, "the footbridge leads out to the islet (y %.0f)" % p.global_position.y)
 	await shot("islet_bridge")
 
 	# --- Lake blocks ---
-	await put(Vector2(440, 268), Vector2.DOWN)
+	await put(Vector2(440, 290), Vector2.DOWN)
 	await walk(&"move_down", 50)
-	check(p.global_position.y < 300.0, "Neo can't walk into the lake (y %.0f)" % p.global_position.y)
+	check(p.global_position.y < 320.0, "Neo can't walk into the lake (y %.0f)" % p.global_position.y)
 	await frames(10)
 	await shot("lake")
 
@@ -379,7 +401,7 @@ func run() -> void:
 			pod.process_mode = Node.PROCESS_MODE_DISABLED
 	var chest: Node = level.get_node("Chest_field_chest_lookout")
 	var sols0: int = gs.sols
-	await put(chest.global_position + Vector2(0, 10), Vector2.UP)
+	await put(chest.global_position + Vector2(0, 12), Vector2.UP)
 	await tap(&"interact")
 	await frames(70)
 	check(chest.get("is_open") and gs.has_flag(&"field_chest_lookout"), "the lookout chest opens")
@@ -388,7 +410,7 @@ func run() -> void:
 
 	# --- Locked cottage door ---
 	var herb: Node2D = level.get_node("HerbalistCottage/Door")
-	await put(herb.global_position + Vector2(0, 8), Vector2.UP)
+	await put(herb.global_position + Vector2(0, 12), Vector2.UP)
 	await tap(&"interact")
 	await frames(10)
 	var dlg: Node = root.get_node("Dialogue")
@@ -431,8 +453,8 @@ func run() -> void:
 			layer.visible = false
 			hidden.append(layer)
 	var map := Image.create(1088, 704, false, Image.FORMAT_RGBA8)
-	for cy: int in [90, 260, 440, 620]:
-		for cx: int in [160, 450, 740, 928]:
+	for cy: int in [90, 254, 418, 578, 614]:
+		for cx: int in [160, 416, 680, 928]:
 			p.global_position = Vector2(cx, cy)
 			p.get_node("Camera2D").reset_smoothing()
 			await frames(3)
@@ -451,7 +473,7 @@ func run() -> void:
 		layer.visible = true
 
 	# --- House door ---
-	await put(Vector2(162, 196), Vector2.UP)
+	await put(Vector2(162, 206), Vector2.UP)
 	ev(&"move_up", true)
 	var entered: bool = false
 	for i in 300:

@@ -320,7 +320,8 @@ func run() -> void:
 	check(ok, "front door leads out to the Dawnhearth field")
 	await frames(6)
 	p = player()
-	check(arrive_pos.distance_to(Vector2(162, 194)) < 1.0, "arrives on from_house (%s)" % arrive_pos)
+	var fh: Node2D = current_scene.get_node_or_null("from_house") as Node2D
+	check(fh != null and arrive_pos.distance_to(fh.global_position) < 1.0, "arrives on from_house (%s)" % arrive_pos)
 	check(p.facing == Vector2.DOWN, "faces away from the door")
 	check(gs.has_sword and gs.has_shield, "equipment kept outside")
 	await frames(20)
