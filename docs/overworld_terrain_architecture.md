@@ -58,6 +58,7 @@ All new terrain sheets live in `assets/tilesets/overworld_16px/`, indexed in `as
 - **Palette:** 100% locked to `assets/palette/neos_quest_16px.hex` (45-colour Option A palette, `0` off-palette pixels).
 - **Alpha & Grid:** `0` stray semi-transparent pixels (except intentional soft cast shadows where specified), crisp `16 × 16` tile seams, top-left lighting.
 - **Outline Rule:** Ground/grass/dirt/water tiles have **no black outlines** (soft tonal rims only); cliff ledges and overhanging forest canopy lips use crisp dark-material borders so walls read unmistakably at `320 × 180`.
+- **v3 Art Kit (`OverworldTerrain.art = "v3"`, default; `"v2"` selects classic):** Updates ground grass (`overworld_ground_v3_16px.png`), cliffs with carved stone stairs (`overworld_cliffs_v3_16px.png`), 16-corner tilled soil (`overworld_soil_v3_16px.png`), lively water (`overworld_water_v3_16px.png`), dark leafy forest floor (`overworld_canopy_v3_16px.png`) planted with real animated trees, and matched `3×4` front / `4×3` side bridges (`bridges_v3_16px.png`).
 
 ### A. Full Organic 2-Tier Cliff Autotile Sheet — `overworld_cliffs_16px.png`
 - **Size:** `192 × 128` px (`12 × 8` tiles @ `16 × 16`). Supersedes the rectangular-only `cliff_stairs_16px.png` (`13 × 5`).
@@ -121,32 +122,35 @@ Every zone specifies `W × H` equal-length ASCII strings for 3 clean layers:
    - `2` = High cliff wall / mountain backdrop (height `2`)
    - `T` = Solid overlapping forest canopy wall (impassable; inherits adjacent ground height visually)
 2. **`SURFACE_MAP` (Walkable Ground Material):**
-   - `.` = Meadow grass (hashed 8 variants + 4% animated wildflowers)
-   - `d` = Smooth rounded dirt path (`16-corner` vertex-matched `dirt_path_smooth_16px.png`)
-   - `~` = Lively water (`16-corner` `water_lively_16.png` + `WaterLife`)
+   - `.` = Meadow grass (hashed variants + animated wildflowers)
+   - `d` = Smooth rounded dirt path (`16-corner` vertex-matched)
+   - `~` = Lively water (`16-corner` water + `WaterLife`). Works on **any height level (`0`, `1`, `2`)** so ponds and streams can sit on terraces and feed waterfalls; the lip cell of every `W` fall is also forced to `~` water.
    - `c` = Cobblestone plaza / village paving
+   - `t` = Tilled soil (`16-corner` vertex-matched `overworld_soil_v3_16px.png`) for garden/crop plots
 3. **`FEATURE_MAP` (Cliff-Face & Structural Stamps):**
    - `.` = None
-   - `S` = Carved front-facing stairs (`1`–`3` consecutive `S` cells along a cliff's south lip auto-select `Single`, `L R`, or `L M R` and carve both face rows below)
-   - `W` = Waterfall source on a cliff's south lip. A run of `2` or `3` consecutive `W` cells spawns the matching-width fall (section 3.B) down the face + the matching splash at the water base. Over a 2-row face it uses the `2 × 2` / `3 × 2` fall; over a 4-row stacked face (`h = 2` straight onto `h = 0`) it uses the stepped `_tall` fall. A run of `1` or `4+` is a map error (`push_error`, no fall); wider rivers use two runs with a rock cell between them.
+   - `S` = Carved front-facing stairs (`1`–`3` consecutive `S` cells along a cliff's south lip auto-select `Single`, `L R`, or `L M R` and carve both face rows below; `overworld_cliffs_v3_16px.png` carves the steps directly into the stone face)
+   - `W` = Waterfall source on a cliff's south lip. A run of `2` or `3` consecutive `W` cells spawns the matching-width fall (section 3.B) down the face + the matching splash at the water base, and leaves the lip open as flowing water so a stream above it feeds the fall cleanly. Over a 2-row face it uses the `2 × 2` / `3 × 2` fall; over a 4-row stacked face (`h = 2` straight onto `h = 0`) it uses the stepped `_tall` fall. A run of `1` or `4+` is a map error (`push_error`, no fall); wider rivers use two runs with a rock cell between them.
    - `G` = Open cliff-face cave grotto (center tile of a `3 × 2` south cliff face; auto-stamps `cave_open`, clears collision inside the 16 px doorway, and binds a `DoorTrigger` from the zone's `CAVES` dictionary)
    - `X` = Cracked cliff wall (center tile of a `3 × 2` south cliff face; stamps `cave_cracked` + interactable `[!]` hint / Region 2 breakable hook)
-   - `B` = Bridge deck (walkable over `~` water; disables water collision on `B` cells)
+   - `B` = Bridge deck (walkable over `~` water; disables water collision on `B` cells; in `v3` builds `3 × 4` front or `4 × 3` side bridges with equal 34 px deck widths, and `5 × 2` / `3 × 4` in classic `v2`)
 
 ### B. Deterministic Autotiler & Collision Pipeline (`OverworldTerrain.build()`)
 1. **Editor-Override Respect:** If the scene's `TileMapLayer` nodes already have hand-painted cells, `OverworldTerrain` skips painting tiles and only builds runtime collisions/features (matching `arthurs_house_16.gd`).
-2. **Ground Pass (`Ground` layer, `z = -10`):** Paints grass, 16-corner smooth dirt, 16-corner lively water, and cobble plaza from `SURFACE_MAP`.
-3. **Cliff & Face Pass (`Cliffs` layer, `z = -9`):**
-   - Scans `HEIGHT_MAP` for every cell where `h > 0`.
+2. **Ground Pass (`Ground` layer, `z = -10`):** Paints grass, 16-corner smooth dirt, 16-corner tilled soil (`t`), 16-corner lively water (`~`, including on raised terraces and waterfall lips), and cobble plaza from `SURFACE_MAP`.
+3. **Cliff & Face Pass (`Cliffs` layer, `z = -9`, `TerraceShadows` `z = -9`):**
+   - Scans `HEIGHT_MAP` for every cell where `h > 0`, skipping the top rim on `W` waterfall lip cells so water pours over the edge cleanly.
    - Picks outer/inner top rim tiles automatically by inspecting all 8 neighbors (`neighbor_h >= h`).
-   - Whenever `h(x, y) > h(x, y + 1)`, stamps the 2-row south cliff face on `(x, y + 1)` and `(x, y + 2)` (stacking 4 rows automatically where `h = 2` borders `h = 0` directly, or using `Tier-2 Base Shadow` where `h = 2` sits on `h = 1`).
+   - Whenever `h(x, y) > h(x, y + 1)`, stamps the 2-row south cliff face on `(x, y + 1)` and `(x, y + 2)` (stacking 4 rows automatically where `h = 2` borders `h = 0` directly, or using `Tier-2 Base Shadow` on `TerraceShadows` where `h = 2` sits on `h = 1`).
    - Automatically selects `Face_In_L` / `Face_In_R` wherever an adjacent column steps inward.
 4. **Feature Pass (`Features` / `YSort`):**
    - Carves `S` front stairs (replacing lip + 2 face rows).
-   - Spawns `W` animated waterfalls + base splashes: group each lip row's `W` cells into runs, pick the sheet by run length (2/3) and face height (2/4 rows), place an `AnimatedSprite2D` (or animated atlas tiles) at the run's left edge on the lip row, z just above `Cliffs`, and the splash on the first water row below. Collision: the fall's face cells stay solid like the rest of the face; no `LedgeEdge` along a `W` run.
+   - Spawns `W` animated waterfalls + base splashes: group each lip row's `W` cells into runs, pick the sheet by run length (2/3) and face height (2/4 rows), place an `AnimatedSprite2D` at the run's left edge on the lip row, z just above `Cliffs`, and the splash on the first water row below. Collision: the fall's face cells stay solid like the rest of the face; no `LedgeEdge` along a `W` run.
    - Stamps `G` open cave arches (+ `DoorTrigger`) and `X` cracked cliff walls (+ `Signpost` / future `Breakable`).
-5. **Solid Forest Canopy Pass (`CanopyBase` `z = -8`, `CanopyOverlay` `z = 5`):**
-   - Resolves `T` cells via the same 8-neighbor convex+concave bitmask, stamping shaded trunk skirts below south-facing canopy edges and putting overhanging northern leaf tips on `CanopyOverlay`.
+   - Builds `B` bridges (`BridgeDeck` + `BridgeRails` collision + rails on `CanopyOverlay`).
+5. **Forest Pass (`CanopyBase` `z = -8`, `CanopyOverlay` `z = 5` / `YSort`):**
+   - In `v3` (`_forest_art()`), `T` cells paint the dark leafy floor (`overworld_canopy_v3_16px.png`) on `CanopyBase` and plant real animated tree sprites (`FOREST_TREES`) in staggered rows so trunks show along south borders (`static_forest = true` renders still sprites for editor previews).
+   - In `v2`, resolves `T` cells via 8-neighbor convex+concave bitmask with shaded trunk skirts below south edges and northern leaf tips on `CanopyOverlay`.
 6. **Automatic Collision, `LedgeEdge` & Height Query Generation:**
    - Merges horizontal/vertical runs of solid cliff faces, cliff rims (`CLIFF_GAP = 4 px`, `SIDE_GAP = 3 px`, `STEP_INSET = 10 px`), water banks (skipping `B` bridges), and canopy trunks into compact `StaticBody2D` rectangles (group `&"cliff"` on cliffs so peas and sight lines stop cleanly).
    - Auto-spawns `LedgeEdge` triggers along every unobstructed south-facing drop (`h = 1 → 0` or `h = 2 → 1`) that isn't covered by `S`, `W`, `G`, `X`, water, or buildings.

@@ -13,6 +13,8 @@ const CELL: Vector2i = Vector2i(40, 56)
 const FRAMES: int = 5
 const SPAN: float = 48.0
 
+## The art sheet (the map maker passes the v3 one).
+@export var sheet: Texture2D = SHEET
 @export var fps: float = 9.0
 
 var is_open: bool = false
@@ -28,7 +30,7 @@ func _ready() -> void:
 	for row: int in 2:
 		var leaf := Sprite2D.new()
 		leaf.name = "NorthLeaf" if row == 0 else "SouthLeaf"
-		leaf.texture = SHEET
+		leaf.texture = sheet
 		leaf.centered = false
 		leaf.region_enabled = true
 		add_child(leaf)
