@@ -58,6 +58,7 @@ const TREES: Array = [["pine", Vector2(26, 94)], ["oak", Vector2(266, 120)]]
 const ROCKS: Array = [["rock_big", Vector2(168, 76)], ["rock_small", Vector2(300, 108)]]
 ## Tall grass clump (second secret): its tufts roll the "grass" drop table.
 const GRASS_ORIGIN: Vector2 = Vector2(30, 180)
+const HEAD_ROOM: float = 20.0
 ## On the west terrace: no stairs lead there, a promise for a later tool.
 const CHEST_POS: Vector2 = Vector2(136, 24)
 const PROPS: Texture2D = preload("res://assets/r0_placeholder/props_16.png")
@@ -169,7 +170,9 @@ func _add_bounds() -> void:
 	body.collision_layer = 1
 	body.collision_mask = 0
 	add_child(body)
-	for wall: Rect2 in [Rect2(-16, -16, r.size.x + 32, 20), Rect2(-16, r.size.y - 3, r.size.x + 32, 16),
+	# The top wall reaches lower: Neo's feet are his origin, so this keeps all
+	# of him on screen up on the terraces.
+	for wall: Rect2 in [Rect2(-16, -16, r.size.x + 32, 16 + HEAD_ROOM), Rect2(-16, r.size.y - 3, r.size.x + 32, 16),
 			Rect2(-16, -16, 20, r.size.y + 32), Rect2(r.size.x - 4, -16, 20, r.size.y + 32)]:
 		var shape := CollisionShape2D.new()
 		var box := RectangleShape2D.new()

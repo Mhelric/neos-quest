@@ -12,6 +12,8 @@ const SHEET: Texture2D = preload("res://assets/tilesets/overworld_16px/anim_gard
 const CELL: Vector2i = Vector2i(40, 48)
 const FRAMES: int = 5
 
+## The art sheet (the map maker passes the v3 one).
+@export var sheet: Texture2D = SHEET
 @export var reach: float = 22.0
 @export var fps: float = 14.0
 
@@ -32,7 +34,7 @@ func _ready() -> void:
 	add_to_group(&"fence")
 	_sprite = Sprite2D.new()
 	_sprite.name = "Sprite"
-	_sprite.texture = SHEET
+	_sprite.texture = sheet
 	_sprite.centered = false
 	_sprite.offset = Vector2(-20, -32)
 	_sprite.region_enabled = true
