@@ -547,7 +547,7 @@ func _add_forest_tree(host: Node, spec: Array, foot: Vector2, h: int) -> void:
 		node = a
 	node.name = "ForestTree"
 	node.position = foot
-	host.add_child(node)
+	host.add_child(node, true)
 	_forest_nodes.append(node)
 
 

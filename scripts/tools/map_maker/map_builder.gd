@@ -207,73 +207,85 @@ static func pictures(parent: Node, data: RefCounted, animated: bool = false) -> 
 static func play_objects(level: Node, data: RefCounted) -> void:
 	var fences: Dictionary = {}
 	for o: Dictionary in data.objects:
-		var e: Dictionary = Catalog.entry(o["id"])
-		if e.is_empty():
-			continue
-		var pos: Vector2 = o["pos"]
-		var extra: Dictionary = o.get("extra", {})
-		match String(e["kind"]):
-			"spawn":
-				pass
-			"prop":
-				var prop: AtlasProp = _prop(level, e, pos)
-				if e.has("glow"):
-					_glow(prop, e["glow"])
-			"building":
-				_building(level, e, pos, extra)
-			"grass":
-				var b: Breakable = Breakable.make(level, "TallGrass", load(e["atlas"]), Rect2(0, 0, 16, 16),
-						e["broken"], &"grass", pos, Vector2.ZERO, 1, &"grass")
-				b.bend_on_touch = true
-				b.anim_fps = float(e["fps"])
-				b.anim_sheet = load(e["sheet"])
-			"bush":
-				Breakable.make(level, "Bush", load(e["sheet"]), e["region"], e["broken"], &"foliage",
-						pos, Vector2(10, 5), 1, &"bush")
-			"breakable":
-				var cell: float = (e["region"] as Rect2).size.x
-				var brk: Breakable = Breakable.make(level, String(e["label"]), load(e["sheet"]), e["region"],
-						Rect2(3 * cell, 0, cell, cell), e["material"], pos, e["base"], 1, e["table"])
-				brk.base_offset_y = e["base_y"]
-				var middle: Array[Rect2] = [Rect2(cell, 0, cell, cell), Rect2(2 * cell, 0, cell, cell)]
-				brk.break_sequence = middle
-			"chest":
-				var chest := OverworldChest.new()
-				chest.name = "Chest"
-				chest.flag = StringName(String(extra.get("flag", "")) if String(extra.get("flag", "")) != ""
-						else "map_chest_%d_%d" % [int(pos.x), int(pos.y)])
-				chest.sols = int(extra.get("sols", 20))
-				chest.position = pos
-				level.add_child(chest, true)
-			"sign":
-				Signpost.make_sign(level, "Sign", load(e["sheet"]), e["region"], pos,
-						_lines(extra.get("lines", "A blank sign.")))
-			"bench":
-				_bench(level, e, pos)
-			"fence":
-				var key: String = String(e["id"])
-				if not fences.has(key):
-					fences[key] = fence_cells(data, key)
-				_fence(level, e, pos, fences[key])
-			"garden_gate":
-				var gate := FenceGate.new()
-				gate.sheet = load(e["sheet"]) as Texture2D
-				gate.position = pos
-				level.add_child(gate, true)
-			"woods_gate":
-				var woods := WoodsGate.new()
-				woods.sheet = load(e["sheet"]) as Texture2D
-				woods.position = pos
-				level.add_child(woods, true)
-			"peapod":
-				var pod: Node2D = (load(PEAPOD_SCENE) as PackedScene).instantiate()
-				var variant: String = e["variant"]
-				pod.set(&"animations_path", "res://data/peapod_r0_%s_animations.json" % variant)
-				pod.set(&"pea_row", int(PEA_ROWS[variant]))
-				pod.position = pos
-				level.add_child(pod, true)
-			_:
-				_decor(level, e, pos)
+		play_object(level, data, o, fences)
+
+
+## Builds one placed object into `level` and returns its node (or null for `spawn`).
+static func play_object(level: Node, data: RefCounted, o: Dictionary, fences: Dictionary = {}) -> Node:
+	var e: Dictionary = Catalog.entry(o["id"])
+	if e.is_empty():
+		return null
+	var pos: Vector2 = o["pos"]
+	var extra: Dictionary = o.get("extra", {})
+	match String(e["kind"]):
+		"spawn":
+			return null
+		"prop":
+			var prop: AtlasProp = _prop(level, e, pos)
+			if e.has("glow"):
+				_glow(prop, e["glow"])
+			return prop
+		"building":
+			return _building(level, e, pos, extra)
+		"grass":
+			var b: Breakable = Breakable.make(level, "TallGrass", load(e["atlas"]), Rect2(0, 0, 16, 16),
+					e["broken"], &"grass", pos, Vector2.ZERO, 1, &"grass")
+			b.bend_on_touch = true
+			b.anim_fps = float(e["fps"])
+			b.anim_sheet = load(e["sheet"])
+			return b
+		"bush":
+			return Breakable.make(level, "Bush", load(e["sheet"]), e["region"], e["broken"], &"foliage",
+					pos, Vector2(10, 5), 1, &"bush")
+		"breakable":
+			var cell: float = (e["region"] as Rect2).size.x
+			var brk: Breakable = Breakable.make(level, String(e["label"]), load(e["sheet"]), e["region"],
+					Rect2(3 * cell, 0, cell, cell), e["material"], pos, e["base"], 1, e["table"])
+			brk.base_offset_y = e["base_y"]
+			var middle: Array[Rect2] = [Rect2(cell, 0, cell, cell), Rect2(2 * cell, 0, cell, cell)]
+			brk.break_sequence = middle
+			return brk
+		"chest":
+			var chest := OverworldChest.new()
+			chest.name = "Chest"
+			chest.flag = StringName(String(extra.get("flag", "")) if String(extra.get("flag", "")) != ""
+					else "map_chest_%d_%d" % [int(pos.x), int(pos.y)])
+			chest.sols = int(extra.get("sols", 20))
+			chest.position = pos
+			level.add_child(chest, true)
+			return chest
+		"sign":
+			return Signpost.make_sign(level, "Sign", load(e["sheet"]), e["region"], pos,
+					_lines(extra.get("lines", "A blank sign.")))
+		"bench":
+			return _bench(level, e, pos)
+		"fence":
+			var key: String = String(e["id"])
+			if not fences.has(key):
+				fences[key] = fence_cells(data, key)
+			return _fence(level, e, pos, fences[key])
+		"garden_gate":
+			var gate := FenceGate.new()
+			gate.sheet = load(e["sheet"]) as Texture2D
+			gate.position = pos
+			level.add_child(gate, true)
+			return gate
+		"woods_gate":
+			var woods := WoodsGate.new()
+			woods.sheet = load(e["sheet"]) as Texture2D
+			woods.position = pos
+			level.add_child(woods, true)
+			return woods
+		"peapod":
+			var pod: Node2D = (load(PEAPOD_SCENE) as PackedScene).instantiate()
+			var variant: String = e["variant"]
+			pod.set(&"animations_path", "res://data/peapod_r0_%s_animations.json" % variant)
+			pod.set(&"pea_row", int(PEA_ROWS[variant]))
+			pod.position = pos
+			level.add_child(pod, true)
+			return pod
+		_:
+			return _decor(level, e, pos)
 
 
 ## Lines of speech: a list, or one text with a line per bubble.
@@ -307,6 +319,15 @@ static func _prop(level: Node, e: Dictionary, pos: Vector2) -> AtlasProp:
 		prop.anim_cols = e["frames"]
 		prop.anim_fps = e["fps"]
 		prop.anim_sheet = load(e["sheet"])
+	if String(e["id"]) == "clothesline":
+		for px: float in [-20.0, 20.0]:
+			var post := StaticBody2D.new()
+			post.name = "Post"
+			post.collision_layer = 1
+			post.collision_mask = 0
+			_shape(post, Rect2(px - 2.0, -3.0, 4, 3))
+			prop.add_child(post, true)
+			HitSurface.make(post, Rect2(px - 2.0, -24.0, 4, 24), &"wood", prop)
 	return prop
 
 
@@ -344,6 +365,7 @@ static func _glow(prop: Node, at: Vector2) -> void:
 	tex.width = 256
 	tex.height = 256
 	var light := PointLight2D.new()
+	light.name = "Glow"
 	light.texture = tex
 	light.color = Color("ffd25a")
 	light.energy = 0.16
@@ -354,7 +376,7 @@ static func _glow(prop: Node, at: Vector2) -> void:
 
 ## Buildings are solid along their front wall. Their doors stay shut: the door is a sign that
 ## shows the entry's "locked_note" text when Neo reads it.
-static func _building(level: Node, e: Dictionary, pos: Vector2, extra: Dictionary) -> void:
+static func _building(level: Node, e: Dictionary, pos: Vector2, extra: Dictionary) -> StaticBody2D:
 	var spec: Dictionary = e["spec"]
 	var body := StaticBody2D.new()
 	body.name = "Building"
@@ -386,9 +408,10 @@ static func _building(level: Node, e: Dictionary, pos: Vector2, extra: Dictionar
 	zone.monitoring = false
 	_shape(zone, Rect2(-10, -30, 20, 30))
 	door_sign.add_child(zone)
+	return body
 
 
-static func _bench(level: Node, e: Dictionary, pos: Vector2) -> void:
+static func _bench(level: Node, e: Dictionary, pos: Vector2) -> AtlasProp:
 	var bench: AtlasProp = _prop(level, e, pos)
 	var view: int = e["view"]
 	var facings: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.RIGHT]
@@ -410,11 +433,12 @@ static func _bench(level: Node, e: Dictionary, pos: Vector2) -> void:
 		front.visible = false
 		bench.add_child(front)
 		seat.front_overlay = front
+	return bench
 
 
 ## One fence piece: its picture and, for collision, the post's footprint plus an arm of
 ## rail towards every neighbour, so a run is one unbroken wall.
-static func _fence(level: Node, e: Dictionary, pos: Vector2, cells: Dictionary) -> void:
+static func _fence(level: Node, e: Dictionary, pos: Vector2, cells: Dictionary) -> Sprite2D:
 	var cell := Vector2i((pos / TILE).floor())
 	var idx: int = fence_index(cells, cell)
 	var s: Sprite2D = picture(e, pos)
@@ -438,6 +462,7 @@ static func _fence(level: Node, e: Dictionary, pos: Vector2, cells: Dictionary) 
 	if idx & 2:
 		_shape(body, Rect2(px + Vector2(5, 15), Vector2(6, 1)))              # south link
 	HitSurface.make(body, Rect2(px + Vector2(2, 2), Vector2(12, 13)), &"wood", s)
+	return s
 
 
 static func _shape(body: Node, r: Rect2) -> void:

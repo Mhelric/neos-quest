@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/dawnhearth_field.gd" id="1_level"]
-[ext_resource type="TileSet" path="res://resources/tilesets/r0_overworld.tres" id="2_tiles"]
-[ext_resource type="PackedScene" path="res://scenes/player/player_r0.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_r0.tscn" id="2_player"]
 
 [node name="DawnhearthField" type="Node2D"]
 y_sort_enabled = true
@@ -13,15 +12,11 @@ ari_scene = "res://scenes/companions/ari_r0.tscn"
 pixel_view = true
 area_name = "Dawnhearth Field"
 
-[node name="Ground" type="TileMapLayer" parent="."]
-z_index = -10
-tile_set = ExtResource("2_tiles")
-
-[node name="Player" parent="." instance=ExtResource("3_player")]
-position = Vector2(162, 194)
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(162, 210)
 
 [node name="start" type="Marker2D" parent="." groups=["spawn_point"]]
-position = Vector2(162, 194)
+position = Vector2(162, 210)
 
 [node name="from_house" type="Marker2D" parent="." groups=["spawn_point"]]
-position = Vector2(162, 194)
+position = Vector2(162, 210)
