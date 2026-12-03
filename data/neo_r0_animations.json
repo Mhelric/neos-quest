@@ -197,6 +197,30 @@
       ],
       "fps": 10,
       "loop": false
+    },
+    {
+      "name": "hurt",
+      "sheet": "res://assets/r0_placeholder/neo_hurt_v3_32x32.png",
+      "cols": 2,
+      "fps": 8,
+      "loop": false
+    },
+    {
+      "name": "lift",
+      "sheet": "res://assets/r0_placeholder/neo_lift_v3_32x32.png",
+      "cols": 1,
+      "fps": 1,
+      "loop": true
+    },
+    {
+      "name": "item_get",
+      "sheet": "res://assets/r0_placeholder/neo_item_get_v3_32x32.png",
+      "cols": 1,
+      "directions": [
+        "down"
+      ],
+      "fps": 1,
+      "loop": false
     }
   ]
 }

@@ -73,7 +73,7 @@ const SKIP: Dictionary = {
 	"overworld_ground_v2_16px": "terrain tiles", "overworld_ground_v3_16px": "terrain tiles",
 	"overworld_cliffs_v2_16px": "terrain tiles", "overworld_cliffs_v3_16px": "terrain tiles",
 	"overworld_canopy_v2_16px": "terrain tiles", "overworld_canopy_v3_16px": "terrain tiles",
-	"overworld_soil_v3_16px": "terrain tiles", "overworld_meadow_16": "terrain tiles",
+	"overworld_soil_v3_16px": "terrain tiles", "overworld_cobble_edges_v3_16px": "terrain tiles", "overworld_meadow_16": "terrain tiles",
 	"dirt_path_smooth_16px": "terrain tiles", "cliff_stairs_16px": "terrain tiles (v1 field)",
 	"cliff_caves_v2_16px": "cave mouth art drawn by the terrain",
 	"village_paths_bridges_16px": "terrain tiles", "interior_tileset_16px": "terrain tiles",

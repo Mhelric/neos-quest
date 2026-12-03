@@ -27,12 +27,14 @@ const SHEET_FILES: Dictionary = {
 	"water": {"v2": WATER_PATH, "v3": "res://assets/tilesets/water_16px/overworld_water_v3_16px.png"},
 	"canopy": {"v2": OW + "overworld_canopy_v2_16px.png", "v3": OW + "overworld_canopy_v3_16px.png"},
 	"soil": {"v2": OW + "overworld_soil_v3_16px.png", "v3": OW + "overworld_soil_v3_16px.png"},
+	"cobble": {"v2": OW + "overworld_cobble_edges_v3_16px.png", "v3": OW + "overworld_cobble_edges_v3_16px.png"},
 }
 const SRC_GROUND: int = 0
 const SRC_CLIFFS: int = 1
 const SRC_WATER: int = 2
 const SRC_CANOPY: int = 3
 const SRC_SOIL: int = 4
+const SRC_COBBLE: int = 5
 const CLIFF_GAP: float = 4.0
 const RIM_FILL := Vector2i(1, 1)
 ## Inner rim corner by the diagonal that drops. The sheet names each tile by its
@@ -193,6 +195,7 @@ func _make_tileset() -> TileSet:
 		[SRC_WATER, sheet_path("water"), "overworld_water"],
 		[SRC_CANOPY, sheet_path("canopy"), "overworld_canopy"],
 		[SRC_SOIL, sheet_path("soil"), "overworld_soil"],
+		[SRC_COBBLE, sheet_path("cobble"), "overworld_cobble"],
 	]
 	for s: Array in sheets:
 		var src: TileSetAtlasSource = TileAnimations.make_source(load(s[1]) as Texture2D, s[2])
@@ -210,6 +213,8 @@ func _material(source: int, c: Vector2i) -> String:
 			if c.y == 2 or c.y == 3:
 				return "grass" if c == Vector2i(0, 2) else "dirt"
 			return "stone" if c.y == 5 and c.x >= 4 else "grass"
+		SRC_COBBLE:
+			return "stone" if (c.y * 8 + c.x) == 15 else "grass"
 		SRC_WATER:
 			if c.y == 4:
 				return "water"
@@ -294,6 +299,7 @@ func _paint_ground() -> void:
 		for x: int in size.x:
 			var c := Vector2i(x, y)
 			var water: int = corner_index(c, "~")
+			var cobble: int = corner_index(c, "c")
 			var dirt: int = corner_index(c, "d")
 			var soil: int = corner_index(c, "t")
 			if water == 15:
@@ -302,6 +308,8 @@ func _paint_ground() -> void:
 				ground.set_cell(c, SRC_WATER, Vector2i((water % 4) * 4, water / 4))
 			elif _char(_surfaces, c) == "c":
 				ground.set_cell(c, SRC_GROUND, Vector2i(4 + _cobble_variant(c), 5))
+			elif cobble > 0:
+				ground.set_cell(c, SRC_COBBLE, Vector2i(cobble % 8, cobble / 8))
 			elif dirt > 0:
 				ground.set_cell(c, SRC_GROUND, Vector2i(dirt % 8, 2 + dirt / 8))
 			elif soil > 0:

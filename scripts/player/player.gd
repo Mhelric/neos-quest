@@ -35,6 +35,7 @@ enum HitResult { IGNORED, HIT, BLOCKED, PARRIED }
 ## Swing frames where the blade can hit (anchors with a visible slash arc).
 const ACTIVE_SWING_VFX_FRAMES: Array[int] = [0, 1, 2]
 const DIAGONAL_THRESHOLD: float = 0.3
+const PALETTE_FLASH: Shader = preload("res://resources/shaders/palette_flash.gdshader")
 
 ## Art and anchor data. The defaults are the 64 px Neo; the 16 px reboot
 ## test (scenes/player/player_r0.tscn) points these at its own files.
@@ -216,6 +217,10 @@ func _ready() -> void:
 	body_sprite.centered = true
 	_base_sprite_offset = _cell_size / 2.0 - _pivot_foot
 	body_sprite.offset = _base_sprite_offset
+	var flash_mat := ShaderMaterial.new()
+	flash_mat.shader = PALETTE_FLASH
+	flash_mat.set_shader_parameter("flash_amount", 0.0)
+	body_sprite.material = flash_mat
 	body_sprite.frame_changed.connect(_apply_sockets)
 	body_sprite.frame_changed.connect(_fire_frame_events)
 	_layer_socket(back_socket, -1)
@@ -544,6 +549,9 @@ func _exit_state(s: State) -> void:
 			_roll_iframes = false
 		State.HURT:
 			body_sprite.self_modulate = Color.WHITE
+			var hurt_mat := body_sprite.material as ShaderMaterial
+			if hurt_mat != null:
+				hurt_mat.set_shader_parameter("flash_amount", 0.0)
 		State.SIT, State.SLEEP:
 			body_sprite.offset = _base_sprite_offset
 			z_index = 0
@@ -750,6 +758,9 @@ func _physics_recoil(delta: float) -> void:
 
 func _physics_hurt(delta: float) -> void:
 	velocity = velocity.move_toward(Vector2.ZERO, friction * 0.6 * delta)
+	var hurt_mat := body_sprite.material as ShaderMaterial
+	if hurt_mat != null:
+		hurt_mat.set_shader_parameter("flash_amount", 1.0 if int(_state_time * 18.0) % 2 == 0 else 0.0)
 	if _state_time >= hurt_time and not GameState.is_dead():
 		_change_state(State.IDLE)
 
@@ -1117,7 +1128,8 @@ func _state_animation_base() -> StringName:
 		State.SLEEP:
 			return &"sleep" if body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(&"sleep_down") else &"idle"
 		State.HURT:
-			return &"idle"
+			var hurt_anim := StringName("hurt_%s" % _dir_name())
+			return &"hurt" if body_sprite.sprite_frames != null and body_sprite.sprite_frames.has_animation(hurt_anim) else &"idle"
 	return &"idle"
 
 
@@ -1139,7 +1151,10 @@ func _play_state_animation(restart: bool = false) -> void:
 	if base == &"idle" and state != State.IDLE:
 		body_sprite.pause()
 	if state == State.HURT:
-		body_sprite.self_modulate = Color(1.0, 0.45, 0.45)
+		body_sprite.self_modulate = Color.WHITE
+		var hurt_mat := body_sprite.material as ShaderMaterial
+		if hurt_mat != null:
+			hurt_mat.set_shader_parameter("flash_amount", 1.0)
 	_apply_sockets()
 
 

@@ -47,7 +47,7 @@ static func is_placeholder(id: String) -> bool:
 	return path == "" or not ResourceLoader.exists(path)
 
 
-## 64x64 texture for a speaker's mood (null if the speaker is unknown).
+## Portrait texture for a speaker's mood (64x64 or 48x48 strip; null if unknown).
 static func get_texture(id: String, mood: String) -> Texture2D:
 	mood = normalize_mood(mood)
 	var key: String = "%s/%s" % [id, mood]
@@ -58,10 +58,15 @@ static func get_texture(id: String, mood: String) -> Texture2D:
 		return null
 	var tex: AtlasTexture
 	if not is_placeholder(id):
+		var sheet: Texture2D = load(String(spk["portrait"]))
+		var default_h: int = sheet.get_height() if sheet != null else 64
+		var pcell: Array = spk.get("portrait_cell", [default_h, default_h])
+		var cw: int = int(pcell[0])
+		var ch: int = int(pcell[1])
 		tex = AtlasTexture.new()
-		tex.atlas = load(String(spk["portrait"]))
+		tex.atlas = sheet
 		var col: int = maxi(0, moods().find(mood))
-		tex.region = Rect2(col * 64, 0, 64, 64)
+		tex.region = Rect2(col * cw, 0, cw, ch)
 	else:
 		var ph: Dictionary = (spk.get("placeholder", {}) as Dictionary).duplicate()
 		ph.merge((spk.get("placeholder_moods", {}) as Dictionary).get(mood, {}), true)

@@ -313,6 +313,7 @@ static func _prop(level: Node, e: Dictionary, pos: Vector2) -> AtlasProp:
 	prop.base_offset_y = e["base_y"]
 	prop.hit_material = e["material"]
 	prop.flat_on_floor = bool(e.get("flat", false))
+	prop.fade_when_behind = String(e["id"]).begins_with("tree_")
 	prop.position = pos
 	level.add_child(prop, true)
 	if int(e["frames"]) > 1:
