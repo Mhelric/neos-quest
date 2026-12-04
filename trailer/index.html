@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1920, height=1080" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=block" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600;700&display=block" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <style>
   :root {
     --night: #12101f; --ink: #fff7e0; --gold: #f6c453; --leaf: #6cc46a;
     --sky: #7fd3ff; --violet: #8a5cff; --ember: #ff7a59;
-    --font-display: "Press Start 2P", monospace; --font-body: "Pixelify Sans", monospace;
+    --font-display: "Jersey 10", monospace; --font-body: "Pixelify Sans", monospace;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
@@ -21,21 +21,21 @@
   .center { position: absolute; left: 0; right: 0; text-align: center; }
   .story { font-family: var(--font-body); font-size: 58px; line-height: 1.35; text-shadow: 0 6px 0 #000a; }
   .story b { color: var(--gold); font-weight: 700; }
-  .kicker { font-family: var(--font-display); font-size: 28px; letter-spacing: 4px; color: var(--gold); }
-  .name { font-family: var(--font-display); font-size: 64px; color: var(--ink); text-shadow: 6px 6px 0 #000; }
+  .kicker { font-family: var(--font-display); font-size: 48px; letter-spacing: 5px; color: var(--gold); }
+  .name { font-family: var(--font-display); font-size: 140px; line-height: .9; color: var(--ink); text-shadow: 6px 6px 0 #000; }
   .role { font-size: 40px; color: #d9e8ff; margin-top: 18px; }
   .box { background: #1b1830ee; border: 6px solid var(--ink); box-shadow: 0 0 0 6px #000, 12px 12px 0 6px #0008; padding: 28px 40px; }
   .stars i { position: absolute; width: 6px; height: 6px; background: #fff; }
   .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 3px, #0002 3px 6px); z-index: 50; }
   .vign { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, #0000 55%, #000a 100%); z-index: 49; }
-  .tag { position: absolute; top: 48px; left: 56px; font-family: var(--font-display); font-size: 28px; padding: 16px 20px; background: var(--ember); color: #1a0e08; box-shadow: 6px 6px 0 #000; }
-  .cap { position: absolute; bottom: 70px; left: 56px; font-family: var(--font-display); font-size: 30px; padding: 20px 26px; background: #000c; border-left: 10px solid var(--gold); }
+  .tag { position: absolute; top: 48px; left: 56px; font-family: var(--font-display); font-size: 44px; letter-spacing: 2px; padding: 10px 22px; background: var(--ember); color: #1a0e08; box-shadow: 6px 6px 0 #000; }
+  .cap { position: absolute; bottom: 70px; left: 56px; font-family: var(--font-display); font-size: 60px; letter-spacing: 1px; padding: 20px 26px; background: #000c; border-left: 10px solid var(--gold); }
   .card { position: absolute; width: 520px; height: 230px; padding: 30px; background: #1b1830; border: 6px solid var(--ink); box-shadow: 0 0 0 6px #000, 10px 10px 0 6px #0009; }
-  .card h3 { font-family: var(--font-display); font-size: 28px; line-height: 1.5; color: var(--gold); margin-bottom: 14px; }
+  .card h3 { font-family: var(--font-display); font-size: 52px; line-height: 1; font-weight: 400; color: var(--gold); margin-bottom: 14px; }
   .card p { font-size: 30px; line-height: 1.25; color: #e8ecff; }
   .prism { position: absolute; left: 50%; top: 360px; width: 180px; height: 180px; margin-left: -90px; transform: rotate(45deg);
     background: conic-gradient(#ff6b6b, #ffd166, #6be675, #5ad1ff, #8a7bff, #ff6bd6, #ff6b6b); box-shadow: 0 0 0 10px #fff, 0 0 120px 40px #ffe9a6aa; }
-  .logo { font-family: var(--font-display); font-size: 150px; color: var(--gold); text-shadow: 0 10px 0 #a2581d, 0 20px 0 #000, 0 0 60px #ffd36e66; letter-spacing: 6px; }
+  .logo { font-family: var(--font-display); font-size: 230px; line-height: 1; color: var(--gold); text-shadow: 0 10px 0 #a2581d, 0 20px 0 #000, 0 0 60px #ffd36e66; letter-spacing: 6px; }
   .shot { position: absolute; width: 600px; height: 338px; image-rendering: pixelated; border: 6px solid var(--ink); box-shadow: 0 0 0 6px #000; }
 </style>
 </head>
@@ -107,7 +107,7 @@
   <!-- S5 50.9 - 65.5 : the road ahead (planned) -->
   <div id="s6" class="clip" data-start="50.9" data-duration="14.6" data-track-index="0" style="background:#1d4a2b">
     <img id="map2" class="px" src="assets/img/dawnhearth_field_map.png" style="position:absolute;width:2176px;height:1408px;left:-120px;top:-160px;filter:brightness(.38) saturate(.8)" />
-    <div class="center" style="top:70px"><span class="kicker" style="font-size:26px">THE ROAD AHEAD</span>
+    <div class="center" style="top:70px"><span class="kicker" style="font-size:56px">THE ROAD AHEAD</span>
       <div style="font-size:32px;color:#cfe8d0;margin-top:18px">Planned for the full adventure</div></div>
     <div class="card" id="c1" style="left:120px;top:240px"><h3>5 PRISMATIC REGALIA</h3><p>Five sacred relics held by the ancient tribes.</p></div>
     <div class="card" id="c2" style="left:700px;top:240px"><h3>5 WEAPONS + 5 TOOLS</h3><p>New weapons and a gadget for every dungeon's puzzle.</p></div>
@@ -135,11 +135,16 @@
   <!-- S7 80 - 92.9 : logo -->
   <div id="s8" class="clip" data-start="80" data-duration="12.9" data-track-index="0" style="background:radial-gradient(ellipse at 50% 45%,#2b2552 0%,#12101f 70%)">
     <div class="stars" id="stars4"></div>
-    <div class="center logo" id="logo" style="top:300px">NEO'S QUEST</div>
-    <div class="center" id="sub" style="top:520px;font-size:40px;color:#e8ecff">A 2D top-down pixel-art action-adventure</div>
-    <div class="spr" id="neoIdle" data-src="assets/sprites/neo_idle_v2_32x32.png" data-cell="32" data-cols="3" data-row="0" data-scale="9" data-fps="3" style="left:816px;top:610px"></div>
-    <div class="spr" id="ari3" data-src="assets/sprites/ari_whisp_idle_24x24.png" data-cell="24" data-cols="6" data-row="0" data-scale="7" data-fps="10" style="left:1010px;top:600px"></div>
-    <div class="center" id="dev" style="top:930px"><span class="kicker" style="font-size:28px">IN DEVELOPMENT &middot; MHELRIC.GITHUB.IO/NEOS-QUEST</span></div>
+    <div id="emb" style="position:absolute;left:870px;top:40px;width:180px;height:280px;filter:drop-shadow(0 0 40px #7fd3ff66) drop-shadow(10px 10px 0 #000)">
+      <img id="embSword" class="px" src="assets/sprites/emblem_sword.png" style="position:absolute;left:40px;top:10px;width:90px;height:170px" />
+      <img class="px" src="assets/sprites/emblem_shield.png" style="position:absolute;left:10px;top:120px;width:160px;height:160px" />
+      <div id="embGlint" style="position:absolute;left:70px;top:-20px;width:30px;height:30px;opacity:0;background:conic-gradient(from 45deg,#fff 0 25%,#0000 0 50%,#fff 0 75%,#0000 0)"></div>
+    </div>
+    <div class="center logo" id="logo" style="top:330px">NEO'S QUEST</div>
+    <div class="center" id="sub" style="top:580px;font-size:40px;color:#e8ecff">A 2D top-down pixel-art action-adventure</div>
+    <div class="spr" id="neoIdle" data-src="assets/sprites/neo_idle_v2_32x32.png" data-cell="32" data-cols="3" data-row="0" data-scale="8" data-fps="3" style="left:830px;top:650px"></div>
+    <div class="spr" id="ari3" data-src="assets/sprites/ari_whisp_idle_24x24.png" data-cell="24" data-cols="6" data-row="0" data-scale="6" data-fps="10" style="left:1010px;top:640px"></div>
+    <div class="center" id="dev" style="top:930px"><span class="kicker" style="font-size:46px">IN DEVELOPMENT &middot; MHELRIC.GITHUB.IO/NEOS-QUEST</span></div>
     <div id="fadeOut" style="position:absolute;inset:0;background:#000;opacity:0"></div>
   </div>
 
@@ -209,7 +214,8 @@
   fadeIn("#t2", 38.6, 0.8);
   fadeOut("#andres", 41.6, 0.5); fadeOut("#t2", 41.6, 0.5);
   tl.to("#peaRow", { opacity: 1, duration: 0.3 }, 42.0);
-  tl.fromTo(".pea", { x: -300 }, { x: 2600, duration: 5.2, ease: "none" }, 42.0);
+  tl.fromTo(".pea", { x: -300 }, { x: 3700, duration: 5.2, ease: "none" }, 42.0);
+  tl.to("#peaRow", { opacity: 0, duration: 0.3 }, 46.6);
   fadeIn("#t3", 42.4, 0.6);
   fadeOut("#t3", 46.4, 0.4);
   fadeIn("#ira", 46.8, 1.0, 0);
@@ -233,6 +239,11 @@
   fadeOut("#m3", 79.4, 0.4);
   // S8 - logo
   tl.fromTo("#logo", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 80.4);
+  tl.fromTo("#emb", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 80.2);
+  tl.fromTo("#emb", { y: 0 }, { y: -16, duration: 1.2, yoyo: true, repeat: 8, ease: "steps(4)" }, 80.2);
+  tl.fromTo("#embSword", { y: 0 }, { y: -20, duration: 0.4, ease: "steps(2)" }, 81.4);
+  tl.fromTo("#embGlint", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.4, duration: 0.3, yoyo: true, repeat: 1, ease: "steps(3)" }, 81.9);
+  tl.to("#embSword", { y: 0, duration: 0.5, ease: "steps(4)" }, 86.5);
   fadeIn("#sub", 81.8, 0.8);
   fadeIn("#neoIdle", 82.6, 0.6, 30); fadeIn("#ari3", 82.9, 0.6, -30);
   tl.fromTo("#ari3", { y: 0 }, { y: -26, duration: 0.8, yoyo: true, repeat: 9, ease: "sine.inOut" }, 83.5);
