@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=block" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  :root {
+    --night: #12101f; --ink: #fff7e0; --gold: #f6c453; --leaf: #6cc46a;
+    --sky: #7fd3ff; --violet: #8a5cff; --ember: #ff7a59;
+    --font-display: "Press Start 2P", monospace; --font-body: "Pixelify Sans", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+  #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: var(--font-body); color: var(--ink); }
+  .clip { position: absolute; inset: 0; overflow: hidden; }
+  .px { image-rendering: pixelated; }
+  .spr { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; }
+  .center { position: absolute; left: 0; right: 0; text-align: center; }
+  .story { font-family: var(--font-body); font-size: 58px; line-height: 1.35; text-shadow: 0 6px 0 #000a; }
+  .story b { color: var(--gold); font-weight: 700; }
+  .kicker { font-family: var(--font-display); font-size: 28px; letter-spacing: 4px; color: var(--gold); }
+  .name { font-family: var(--font-display); font-size: 64px; color: var(--ink); text-shadow: 6px 6px 0 #000; }
+  .role { font-size: 40px; color: #d9e8ff; margin-top: 18px; }
+  .box { background: #1b1830ee; border: 6px solid var(--ink); box-shadow: 0 0 0 6px #000, 12px 12px 0 6px #0008; padding: 28px 40px; }
+  .stars i { position: absolute; width: 6px; height: 6px; background: #fff; }
+  .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 3px, #0002 3px 6px); z-index: 50; }
+  .vign { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, #0000 55%, #000a 100%); z-index: 49; }
+  .tag { position: absolute; top: 48px; left: 56px; font-family: var(--font-display); font-size: 28px; padding: 16px 20px; background: var(--ember); color: #1a0e08; box-shadow: 6px 6px 0 #000; }
+  .cap { position: absolute; bottom: 70px; left: 56px; font-family: var(--font-display); font-size: 30px; padding: 20px 26px; background: #000c; border-left: 10px solid var(--gold); }
+  .card { position: absolute; width: 520px; height: 230px; padding: 30px; background: #1b1830; border: 6px solid var(--ink); box-shadow: 0 0 0 6px #000, 10px 10px 0 6px #0009; }
+  .card h3 { font-family: var(--font-display); font-size: 28px; line-height: 1.5; color: var(--gold); margin-bottom: 14px; }
+  .card p { font-size: 30px; line-height: 1.25; color: #e8ecff; }
+  .prism { position: absolute; left: 50%; top: 360px; width: 180px; height: 180px; margin-left: -90px; transform: rotate(45deg);
+    background: conic-gradient(#ff6b6b, #ffd166, #6be675, #5ad1ff, #8a7bff, #ff6bd6, #ff6b6b); box-shadow: 0 0 0 10px #fff, 0 0 120px 40px #ffe9a6aa; }
+  .logo { font-family: var(--font-display); font-size: 150px; color: var(--gold); text-shadow: 0 10px 0 #a2581d, 0 20px 0 #000, 0 0 60px #ffd36e66; letter-spacing: 6px; }
+  .shot { position: absolute; width: 600px; height: 338px; image-rendering: pixelated; border: 6px solid var(--ink); box-shadow: 0 0 0 6px #000; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="92.9" data-width="1920" data-height="1080">
+
+  <audio id="music" data-start="0" data-duration="92.9" data-track-index="9" src="assets/theme_trailer.mp3"></audio>
+
+  <!-- S1 0 - 7.27 : the goddess and the prism -->
+  <div id="s1" class="clip" data-start="0" data-duration="7.27" data-track-index="0">
+    <div class="stars" id="stars1"></div>
+    <div class="prism" id="prism"></div>
+    <div class="center story" id="s1a" style="top:640px">Long ago, the goddess <b>Phyllis</b> gave the kingdom of Philadeia<br/>a living rainbow crystal: <b>the Prism of Dawn</b>.</div>
+  </div>
+
+  <!-- S2a 7.27 - 12 : the prism breaks -->
+  <div id="s2" class="clip" data-start="7.27" data-duration="4.73" data-track-index="0" style="background:#0b0814">
+    <div class="stars" id="stars2"></div>
+    <div class="prism" id="prism2" style="filter:grayscale(1) brightness(.5)"></div>
+    <div class="center story" id="s2a" style="top:640px">Then a queen's greed <b style="color:var(--violet)">broke the light</b>.</div>
+    <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div>
+  </div>
+
+  <!-- S2b 12 - 21.8 : the heroes over the Dawnhearth map -->
+  <div id="s3" class="clip" data-start="12" data-duration="9.8" data-track-index="0">
+    <img id="map1" class="px" src="assets/img/dawnhearth_field_map.png" style="position:absolute;width:3264px;height:2112px;left:0;top:0" />
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#12101fcc 0 38%,#12101f00 70%)"></div>
+    <div id="neoCard" style="position:absolute;left:120px;top:300px">
+      <div class="kicker">THE BLACKSMITH'S BOY</div>
+      <div class="name" style="margin-top:22px">NEO</div>
+      <div class="role">Raised in Dawnhearth by Arthur the smith.<br/>Wields a sword, a shield, and a secret.</div>
+    </div>
+    <div id="ariCard" style="position:absolute;left:120px;top:300px;opacity:0">
+      <div class="kicker" style="color:var(--sky)">THE BOSSY WHISP</div>
+      <div class="name" style="margin-top:22px">ARI</div>
+      <div class="role">A tiny glowing fairy with no memory<br/>and very strong opinions.</div>
+    </div>
+    <div class="spr" id="neoWalk" data-src="assets/sprites/neo_walk_v2_32x32.png" data-cell="32" data-cols="4" data-row="0" data-scale="14" data-fps="8" style="left:1180px;top:330px"></div>
+    <div class="spr" id="ari1" data-src="assets/sprites/ari_whisp_idle_24x24.png" data-cell="24" data-cols="6" data-row="0" data-scale="12" data-fps="10" style="left:1520px;top:250px;opacity:0"></div>
+  </div>
+
+  <!-- S3 21.8 - 36.4 : real gameplay -->
+  <video id="vid1" class="clip" data-start="21.8" data-duration="8.5" data-track-index="1" muted src="assets/dawnhearth_field_1080.mp4" style="width:1920px;height:1080px;object-fit:cover"></video>
+  <video id="vid2" class="clip" data-start="30.3" data-duration="6.1" data-track-index="1" muted src="assets/arthurs_house_16_1080.mp4" style="width:1920px;height:1080px;object-fit:cover"></video>
+  <div id="s4" class="clip" data-start="21.8" data-duration="14.6" data-track-index="0">
+    <div class="tag" id="liveTag">IN-ENGINE GAMEPLAY &middot; CURRENT BUILD</div>
+    <div class="cap" id="cap1">Explore the village of Dawnhearth</div>
+    <div class="cap" id="cap2" style="opacity:0">Run, roll and swing your sword</div>
+    <div class="cap" id="cap3" style="opacity:0">Step inside Arthur's forge</div>
+  </div>
+
+  <!-- S4 36.4 - 50.9 : the threat -->
+  <div id="s5" class="clip" data-start="36.4" data-duration="14.5" data-track-index="0" style="background:radial-gradient(ellipse at 50% 60%,#2a1650 0%,#0c0716 70%)">
+    <div class="stars" id="stars3"></div>
+    <div id="t1" class="center story" style="top:150px">But the light is fading...</div>
+    <div class="spr" id="andres" data-src="assets/sprites/andres_idle_32x32.png" data-cell="32" data-cols="4" data-row="0" data-scale="16" data-fps="5" style="left:704px;top:300px;filter:brightness(.35) drop-shadow(0 0 30px #8a5cff) drop-shadow(0 0 60px #8a5cff)"></div>
+    <div id="t2" class="center story" style="top:850px;opacity:0">A <b style="color:var(--violet)">Dark Demon Lord</b> waits on the castle throne.</div>
+    <div id="peaRow" style="position:absolute;left:0;top:520px;width:1920px;height:300px;opacity:0">
+      <div class="spr pea" data-src="assets/sprites/peapod_walk_32x32.png" data-cell="32" data-cols="6" data-row="2" data-scale="9" data-fps="10" style="left:0;top:0"></div>
+      <div class="spr pea" data-src="assets/sprites/peapod_blossom_walk_32x32.png" data-cell="32" data-cols="6" data-row="2" data-scale="9" data-fps="10" style="left:-340px;top:20px"></div>
+      <div class="spr pea" data-src="assets/sprites/peapod_acorn_walk_32x32.png" data-cell="32" data-cols="6" data-row="2" data-scale="9" data-fps="10" style="left:-680px;top:0"></div>
+      <div class="spr pea" data-src="assets/sprites/peapod_sunband_walk_32x32.png" data-cell="32" data-cols="6" data-row="2" data-scale="9" data-fps="10" style="left:-1020px;top:20px"></div>
+    </div>
+    <div id="t3" class="center story" style="top:850px;opacity:0">Vine-legged <b style="color:var(--leaf)">Peapods</b> creep out of the wilds.</div>
+    <div class="spr" id="ira" data-src="assets/sprites/ira_cast_32x32.png" data-cell="32" data-cols="5" data-row="0" data-scale="16" data-fps="6" style="left:704px;top:300px;opacity:0;filter:drop-shadow(0 0 40px #ffd36e)"></div>
+    <div id="t4" class="center story" style="top:850px;opacity:0">And a lost princess holds the key to the <b>Prism of Dawn</b>.</div>
+  </div>
+
+  <!-- S5 50.9 - 65.5 : the road ahead (planned) -->
+  <div id="s6" class="clip" data-start="50.9" data-duration="14.6" data-track-index="0" style="background:#1d4a2b">
+    <img id="map2" class="px" src="assets/img/dawnhearth_field_map.png" style="position:absolute;width:2176px;height:1408px;left:-120px;top:-160px;filter:brightness(.38) saturate(.8)" />
+    <div class="center" style="top:70px"><span class="kicker" style="font-size:26px">THE ROAD AHEAD</span>
+      <div style="font-size:32px;color:#cfe8d0;margin-top:18px">Planned for the full adventure</div></div>
+    <div class="card" id="c1" style="left:120px;top:240px"><h3>5 PRISMATIC REGALIA</h3><p>Five sacred relics held by the ancient tribes.</p></div>
+    <div class="card" id="c2" style="left:700px;top:240px"><h3>5 WEAPONS + 5 TOOLS</h3><p>New weapons and a gadget for every dungeon's puzzle.</p></div>
+    <div class="card" id="c3" style="left:1280px;top:240px"><h3>PLAY AS ARI</h3><p>Switch to the Whisp to slip through grates and light the dark.</p></div>
+    <div class="card" id="c4" style="left:120px;top:540px"><h3>DAY &amp; NIGHT</h3><p>A living world with Save Statues and fast travel.</p></div>
+    <div class="card" id="c5" style="left:700px;top:540px"><h3>MEMORY SHARDS</h3><p>Match lore fragments to uncover the kingdom's secrets.</p></div>
+    <div class="card" id="c6" style="left:1280px;top:540px"><h3>4 ENDINGS</h3><p>Defy destiny. Your choices decide the fate of the land.</p></div>
+    <div class="center" id="plannedNote" style="top:900px;font-size:28px;color:#cfe8d0">Planned features. Details may change during development.</div>
+  </div>
+
+  <!-- S6 65.5 - 80 : montage -->
+  <div id="s7" class="clip" data-start="65.5" data-duration="14.5" data-track-index="0" style="background:#12101f">
+    <img id="map3" class="px" src="assets/img/dawnhearth_field_map.png" style="position:absolute;width:4352px;height:2816px;left:0;top:0" />
+    <div style="position:absolute;inset:0;background:#12101f88"></div>
+    <img class="shot" id="sh1" src="assets/img/shot_field_1.png" style="left:150px;top:150px;transform:rotate(-3deg)" />
+    <img class="shot" id="sh2" src="assets/img/shot_house_1.png" style="left:1170px;top:140px;transform:rotate(2deg)" />
+    <img class="shot" id="sh3" src="assets/img/shot_field_3.png" style="left:660px;top:560px;transform:rotate(-1deg)" />
+    <div id="m1" class="center story" style="top:470px;font-size:72px;opacity:0">Your sword.</div>
+    <div id="m2" class="center story" style="top:470px;font-size:72px;opacity:0">Your shield.</div>
+    <div id="m3" class="center story" style="top:470px;font-size:72px;opacity:0"><b>Your quest.</b></div>
+    <div class="spr" id="neoRun" data-src="assets/sprites/neo_run_v3_32x32.png" data-cell="32" data-cols="6" data-row="2" data-scale="10" data-fps="12" style="left:-400px;top:700px"></div>
+    <div class="spr" id="ari2" data-src="assets/sprites/ari_whisp_fly_24x24.png" data-cell="24" data-cols="6" data-row="2" data-scale="8" data-fps="12" style="left:-600px;top:640px"></div>
+  </div>
+
+  <!-- S7 80 - 92.9 : logo -->
+  <div id="s8" class="clip" data-start="80" data-duration="12.9" data-track-index="0" style="background:radial-gradient(ellipse at 50% 45%,#2b2552 0%,#12101f 70%)">
+    <div class="stars" id="stars4"></div>
+    <div class="center logo" id="logo" style="top:300px">NEO'S QUEST</div>
+    <div class="center" id="sub" style="top:520px;font-size:40px;color:#e8ecff">A 2D top-down pixel-art action-adventure</div>
+    <div class="spr" id="neoIdle" data-src="assets/sprites/neo_idle_v2_32x32.png" data-cell="32" data-cols="3" data-row="0" data-scale="9" data-fps="3" style="left:816px;top:610px"></div>
+    <div class="spr" id="ari3" data-src="assets/sprites/ari_whisp_idle_24x24.png" data-cell="24" data-cols="6" data-row="0" data-scale="7" data-fps="10" style="left:1010px;top:600px"></div>
+    <div class="center" id="dev" style="top:930px"><span class="kicker" style="font-size:28px">IN DEVELOPMENT &middot; MHELRIC.GITHUB.IO/NEOS-QUEST</span></div>
+    <div id="fadeOut" style="position:absolute;inset:0;background:#000;opacity:0"></div>
+  </div>
+
+  <div id="preload" data-layout-ignore style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0"><img src="assets/sprites/andres_idle_32x32.png" /><img src="assets/sprites/ari_whisp_fly_24x24.png" /><img src="assets/sprites/ari_whisp_idle_24x24.png" /><img src="assets/sprites/ira_cast_32x32.png" /><img src="assets/sprites/neo_idle_v2_32x32.png" /><img src="assets/sprites/neo_run_v3_32x32.png" /><img src="assets/sprites/neo_walk_v2_32x32.png" /><img src="assets/sprites/peapod_acorn_walk_32x32.png" /><img src="assets/sprites/peapod_blossom_walk_32x32.png" /><img src="assets/sprites/peapod_sunband_walk_32x32.png" /><img src="assets/sprites/peapod_walk_32x32.png" /></div>
+  <div class="vign" data-layout-ignore></div>
+  <div class="scan" data-layout-ignore></div>
+</div>
+
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  const $ = (s) => document.querySelector(s);
+
+  // deterministic starfields
+  let seed = 1337; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  ["#stars1", "#stars2", "#stars3", "#stars4"].forEach((id) => {
+    const host = $(id); let h = "";
+    for (let i = 0; i < 90; i++) {
+      const s = rnd() < 0.15 ? 9 : 5;
+      h += `<i style="left:${Math.floor(rnd() * 1920)}px;top:${Math.floor(rnd() * 1080)}px;width:${s}px;height:${s}px;opacity:${(0.3 + rnd() * 0.7).toFixed(2)}"></i>`;
+    }
+    host.innerHTML = h;
+  });
+
+  // pixel sprites: stepped background-position animation (seekable)
+  document.querySelectorAll(".spr").forEach((el) => {
+    const c = +el.dataset.cell, cols = +el.dataset.cols, row = +el.dataset.row, k = +el.dataset.scale, fps = +el.dataset.fps;
+    const size = c * k;
+    Object.assign(el.style, { width: size + "px", height: size + "px", backgroundImage: `url(${el.dataset.src})`,
+      backgroundSize: `${cols * size}px ${3 * size}px`, backgroundPosition: `0px ${-row * size}px` });
+    const loop = cols / fps;
+    const st = { f: 0 };
+    tl.to(st, { f: Math.ceil(93 * fps), duration: 93, ease: "none",
+      onUpdate: () => { el.style.backgroundPositionX = -(Math.floor(st.f) % cols) * size + "px"; } }, 0);
+  });
+
+  const fadeIn = (sel, t, d = 0.6, y = 20) => tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: d, ease: "power2.out" }, t);
+  const fadeOut = (sel, t, d = 0.5) => tl.to(sel, { opacity: 0, duration: d, ease: "power1.in" }, t);
+
+  // S1
+  tl.fromTo("#prism", { scale: 0.2, opacity: 0, rotation: 45 }, { scale: 1, opacity: 1, rotation: 225, duration: 3.2, ease: "power2.out" }, 0.4);
+  tl.to("#prism", { rotation: 405, duration: 4, ease: "none" }, 3.6);
+  fadeIn("#s1a", 1.6, 1.0);
+  // S2
+  fadeIn("#s2a", 8.0, 0.8);
+  tl.fromTo("#prism2", { x: 0 }, { x: 8, duration: 0.05, repeat: 30, yoyo: true, ease: "none" }, 9.2);
+  tl.fromTo("#flash", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 11.0);
+  tl.to("#prism2", { opacity: 0, duration: 0.01 }, 11.1);
+  tl.to("#flash", { opacity: 0, duration: 0.6 }, 11.2);
+  // S3 - map pan + heroes
+  tl.fromTo("#map1", { x: -400, y: -900 }, { x: -1200, y: -700, duration: 9.8, ease: "none" }, 12);
+  fadeIn("#neoCard", 12.3, 0.7, 30);
+  tl.fromTo("#neoWalk", { y: -40 }, { y: 20, duration: 4.4, ease: "none" }, 12);
+  fadeOut("#neoCard", 16.1, 0.4);
+  fadeIn("#ariCard", 16.6, 0.7, 30);
+  fadeIn("#ari1", 16.4, 0.6, -40);
+  tl.fromTo("#ari1", { y: 0 }, { y: -40, duration: 0.9, yoyo: true, repeat: 5, ease: "sine.inOut" }, 17.0);
+  // S4 - gameplay captions
+  fadeIn("#liveTag", 22.0, 0.4, -20);
+  fadeIn("#cap1", 22.4, 0.5, 20); fadeOut("#cap1", 26.0, 0.3);
+  fadeIn("#cap2", 26.4, 0.5, 20); fadeOut("#cap2", 30.0, 0.3);
+  fadeIn("#cap3", 30.6, 0.5, 20); fadeOut("#cap3", 35.6, 0.4);
+  // S5 - threat
+  fadeIn("#t1", 36.7, 1.0);
+  fadeOut("#t1", 39.6, 0.5);
+  tl.fromTo("#andres", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 1.4, ease: "power2.out" }, 37.2);
+  fadeIn("#t2", 38.6, 0.8);
+  fadeOut("#andres", 41.6, 0.5); fadeOut("#t2", 41.6, 0.5);
+  tl.to("#peaRow", { opacity: 1, duration: 0.3 }, 42.0);
+  tl.fromTo(".pea", { x: -300 }, { x: 2600, duration: 5.2, ease: "none" }, 42.0);
+  fadeIn("#t3", 42.4, 0.6);
+  fadeOut("#t3", 46.4, 0.4);
+  fadeIn("#ira", 46.8, 1.0, 0);
+  fadeIn("#t4", 47.3, 0.8);
+  fadeOut("#ira", 50.3, 0.5); fadeOut("#t4", 50.3, 0.5);
+  // S6 - planned features grid
+  tl.fromTo("#map2", { x: 0 }, { x: -120, duration: 14.6, ease: "none" }, 50.9);
+  ["#c1", "#c2", "#c3", "#c4", "#c5", "#c6"].forEach((c, i) => {
+    tl.fromTo(c, { opacity: 0, y: 60, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)" }, 51.6 + i * 1.82);
+  });
+  fadeIn("#plannedNote", 62.6, 0.6, 0);
+  // S7 - montage
+  tl.fromTo("#map3", { x: -600, y: -1300 }, { x: -2200, y: -1500, duration: 14.5, ease: "none" }, 65.5);
+  ["#sh1", "#sh2", "#sh3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 65.8 + i * 0.6));
+  tl.to(["#sh1", "#sh2", "#sh3"], { opacity: 0, y: -40, duration: 0.5, stagger: 0.1 }, 70.2);
+  fadeIn("#m1", 71.0, 0.4); fadeOut("#m1", 72.6, 0.3);
+  fadeIn("#m2", 73.0, 0.4); fadeOut("#m2", 74.6, 0.3);
+  fadeIn("#m3", 75.0, 0.5);
+  tl.fromTo("#neoRun", { x: 0 }, { x: 2600, duration: 6.5, ease: "none" }, 72.4);
+  tl.fromTo("#ari2", { x: 0 }, { x: 2600, duration: 6.5, ease: "none" }, 72.4);
+  fadeOut("#m3", 79.4, 0.4);
+  // S8 - logo
+  tl.fromTo("#logo", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 80.4);
+  fadeIn("#sub", 81.8, 0.8);
+  fadeIn("#neoIdle", 82.6, 0.6, 30); fadeIn("#ari3", 82.9, 0.6, -30);
+  tl.fromTo("#ari3", { y: 0 }, { y: -26, duration: 0.8, yoyo: true, repeat: 9, ease: "sine.inOut" }, 83.5);
+  fadeIn("#dev", 84.2, 0.8, 0);
+  tl.to("#fadeOut", { opacity: 1, duration: 1.6, ease: "none" }, 91.3);
+
+  window.__timelines["main"] = tl;
+  tl.seek(0);
+</script>
+</body>
+</html>

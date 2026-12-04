@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Neo's Quest | A 2D pixel-art action-adventure</title>
+<meta name="description" content="Neo's Quest is a 2D top-down pixel-art action-adventure built in Godot 4. Explore Philadeia with Neo, the blacksmith's boy, and Ari, a bossy Whisp." />
+<meta property="og:title" content="Neo's Quest" />
+<meta property="og:description" content="A 2D top-down pixel-art action-adventure in development." />
+<meta property="og:image" content="assets/img/og.png" />
+<meta name="theme-color" content="#12101f" />
+<link rel="icon" href="assets/img/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hud" id="top">
+  <a class="brand" href="#top" aria-label="Neo's Quest home">
+    <span class="hearts" aria-hidden="true"><i></i><i></i><i></i><i class="half"></i></span>
+    <span>NEO'S QUEST</span>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#trailer">Trailer</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#heroes">Heroes</a></li>
+      <li><a href="#gameplay">Gameplay</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+  </nav>
+  <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn music on">
+    <span class="sound-icon" aria-hidden="true"></span><span class="sound-label">Music off</span>
+  </button>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-map" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="kicker">A 2D top-down action-adventure</p>
+      <h1 id="hero-title" class="logo">NEO'S<br/>QUEST</h1>
+      <p class="lede">The Prism of Dawn has shattered. A blacksmith's boy and a bossy little Whisp set out across the kingdom of Philadeia to put the light back together.</p>
+      <div class="cta">
+        <a class="btn btn-gold" href="#trailer">&#9654; Watch the trailer</a>
+        <a class="btn" href="#roadmap">See the roadmap</a>
+      </div>
+      <p class="status"><span class="dot"></span> In development &middot; Built with Godot 4</p>
+    </div>
+    <div class="hero-cast" aria-hidden="true">
+      <div class="spr" data-src="assets/sprites/neo_idle_v2_32x32.png" data-cell="32" data-cols="3" data-fps="2" data-scale="7"></div>
+      <div class="spr float" data-src="assets/sprites/ari_whisp_idle_24x24.png" data-cell="24" data-cols="6" data-fps="10" data-scale="6"></div>
+    </div>
+    <div class="press" id="pressStart" aria-hidden="true">PRESS ANY KEY FOR MUSIC</div>
+  </section>
+
+  <section id="trailer" class="section dark" aria-labelledby="trailer-title">
+    <div class="wrap">
+      <h2 id="trailer-title" class="h2"><span>01</span> Official trailer</h2>
+      <div class="frame video-frame">
+        <video id="trailerVideo" controls preload="metadata" playsinline poster="assets/img/trailer_poster.jpg">
+          <source src="assets/video/neos_quest_trailer.mp4" type="video/mp4" />
+          Your browser can't play this video. <a href="assets/video/neos_quest_trailer.mp4">Download the trailer</a>.
+        </video>
+      </div>
+      <p class="note">The gameplay in the trailer is captured in-engine from the current build. Story scenes and the "Road ahead" section show planned content.</p>
+    </div>
+  </section>
+
+  <section id="story" class="section" aria-labelledby="story-title">
+    <div class="wrap two">
+      <div>
+        <h2 id="story-title" class="h2"><span>02</span> The story</h2>
+        <div class="dialog">
+          <p>Long ago, the goddess <b>Phyllis</b> gave the kingdom of Philadeia a living rainbow crystal: <b>the Prism of Dawn</b>. She hid it beneath Philadeia Castle and carved a prophecy about a winter sunrise when two children would decide the fate of the land.</p>
+          <p>Seventeen years later, <b>Queen Lazira</b> grabbed the Prism for herself. It fought back. Its heart tore loose as a dark <b>Eclipse Core</b>, a <b>Dark Demon Lord</b> rose on the throne, and a stray bolt of light swept a lost princess into the forest as a tiny glowing Whisp.</p>
+          <p>Far away in the village of <b>Dawnhearth</b>, a blacksmith's boy named <b>Neo</b> opens a chest, finds his first sword and shield, and runs straight into trouble.</p>
+          <span class="dialog-next" aria-hidden="true">&#9660;</span>
+        </div>
+      </div>
+      <figure class="prism-fig" aria-hidden="true"><div class="prism"></div></figure>
+    </div>
+  </section>
+
+  <section id="heroes" class="section dark" aria-labelledby="heroes-title">
+    <div class="wrap">
+      <h2 id="heroes-title" class="h2"><span>03</span> Heroes &amp; foes</h2>
+      <ul class="cast">
+        <li class="card">
+          <div class="spr" data-src="assets/sprites/neo_walk_v2_32x32.png" data-cell="32" data-cols="4" data-fps="8" data-scale="5"></div>
+          <h3>Neo</h3><p class="role">The blacksmith's boy</p>
+          <p>Raised in Dawnhearth by Arthur. Brave, a little reckless, and carrying a secret he doesn't know about yet.</p>
+        </li>
+        <li class="card">
+          <div class="spr float" data-src="assets/sprites/ari_whisp_fly_24x24.png" data-cell="24" data-cols="6" data-fps="10" data-scale="6"></div>
+          <h3>Ari</h3><p class="role">The bossy Whisp</p>
+          <p>A glowing fairy with no memory of who she was. Insists she can save the world by herself.</p>
+        </li>
+        <li class="card">
+          <div class="spr" data-src="assets/sprites/arthur_forge_hammer_32x32.png" data-cell="32" data-cols="6" data-fps="8" data-scale="5"></div>
+          <h3>Arthur</h3><p class="role">Dawnhearth's blacksmith</p>
+          <p>The only father Neo has ever known. Former royal smith, now hammering steel at his forge.</p>
+        </li>
+        <li class="card">
+          <div class="spr" data-src="assets/sprites/ira_cast_32x32.png" data-cell="32" data-cols="5" data-fps="6" data-scale="5"></div>
+          <h3>Princess Ira</h3><p class="role">The lost princess</p>
+          <p>Believed dead by the whole kingdom. Her story is tied to the Prism more closely than anyone knows.</p>
+        </li>
+        <li class="card">
+          <div class="spr" data-src="assets/sprites/andres_idle_32x32.png" data-cell="32" data-cols="4" data-fps="5" data-scale="5"></div>
+          <h3>General Andres</h3><p class="role">The fallen commander</p>
+          <p>The Queen's loyal general and Arthur's best friend. Reported killed when the Prism broke.</p>
+        </li>
+        <li class="card foe">
+          <div class="spr" data-src="assets/sprites/peapod_walk_32x32.png" data-cell="32" data-cols="6" data-fps="10" data-scale="5" data-row="2"></div>
+          <h3>Peapods</h3><p class="role">Vine-legged critters</p>
+          <p>Four-legged plant pests that scuttle and spit peas. Parry a pea back to stun them.</p>
+          <div class="variants" aria-label="Peapod variants">
+            <div class="spr sm" data-src="assets/sprites/peapod_blossom_walk_32x32.png" data-cell="32" data-cols="6" data-fps="10" data-scale="2" data-row="2"></div>
+            <div class="spr sm" data-src="assets/sprites/peapod_acorn_walk_32x32.png" data-cell="32" data-cols="6" data-fps="10" data-scale="2" data-row="2"></div>
+            <div class="spr sm" data-src="assets/sprites/peapod_sunband_walk_32x32.png" data-cell="32" data-cols="6" data-fps="10" data-scale="2" data-row="2"></div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="gameplay" class="section" aria-labelledby="gameplay-title">
+    <div class="wrap">
+      <h2 id="gameplay-title" class="h2"><span>04</span> Playable now</h2>
+      <p class="intro">What already works in the current build, captured straight from the engine.</p>
+      <div class="shots">
+        <figure class="frame"><img src="assets/img/shot_field_1.png" alt="Neo and Ari outside Arthur's house in Dawnhearth Field" loading="lazy" width="320" height="180" /><figcaption>Dawnhearth Field</figcaption></figure>
+        <figure class="frame"><img src="assets/img/shot_field_3.png" alt="Neo standing by the river and the wooden bridge in Dawnhearth" loading="lazy" width="320" height="180" /><figcaption>The river crossing</figcaption></figure>
+        <figure class="frame"><img src="assets/img/shot_house_1.png" alt="Inside Arthur's house: Neo, Ari and Arthur at the anvil" loading="lazy" width="320" height="180" /><figcaption>Arthur's house &amp; forge</figcaption></figure>
+      </div>
+      <ul class="features">
+        <li><b>16 px pixel art</b> with a 320&times;180 view, crisp nearest-neighbour scaling and animated tiles.</li>
+        <li><b>Responsive movement:</b> 8-way walking, running and a dodge roll with invincibility frames.</li>
+        <li><b>Sword &amp; shield combat:</b> a swing combo, a raised guard, a shield walk and a timed parry.</li>
+        <li><b>A living village:</b> swaying grass, waterfalls, lamp posts, trees that fade when you walk behind them.</li>
+        <li><b>Arthur's house:</b> open the equipment chest, sit on stools, sleep in your bed and talk to Arthur.</li>
+        <li><b>HUD &amp; dialogue:</b> hearts, Sol coins, item slots, location banners and a pause menu.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="ahead-title">
+    <div class="wrap">
+      <h2 id="ahead-title" class="h2"><span>05</span> The road ahead</h2>
+      <p class="intro">Planned for the full adventure. Details may change during development.</p>
+      <ul class="grid">
+        <li class="tile"><h3>5 Prismatic Regalia</h3><p>Five sacred relics held by the ancient tribes, each guarded by its own dungeon.</p></li>
+        <li class="tile"><h3>5 weapons, 5 tools</h3><p>New weapons for combat and a dungeon gadget for every set of puzzles.</p></li>
+        <li class="tile"><h3>Play as Ari</h3><p>Switch to the Whisp to slip through grates, light dark rooms and scout ahead.</p></li>
+        <li class="tile"><h3>Day &amp; night</h3><p>A world on a clock, with Save Statues and fast travel between regions.</p></li>
+        <li class="tile"><h3>Memory Shards</h3><p>Match lore fragments with the people you meet to uncover the kingdom's past.</p></li>
+        <li class="tile"><h3>Four endings</h3><p>"Defy Destiny": your choices decide how the prophecy ends.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="roadmap" class="section" aria-labelledby="roadmap-title">
+    <div class="wrap">
+      <h2 id="roadmap-title" class="h2"><span>06</span> Roadmap</h2>
+      <ol class="road">
+        <li class="done"><h3>Phase 1 &middot; Vertical slice</h3><p>Core systems: player controller, combat, HUD, scene transitions, save data.</p></li>
+        <li class="done"><h3>16 px art reboot</h3><p>A new art direction, Arthur's house, Dawnhearth Field and the Map Maker tool.</p></li>
+        <li class="now"><h3>Now &middot; Style polish</h3><p>Neo's animations, the cast at 16 px, terrain, shaders and character portraits.</p></li>
+        <li><h3>Phase 2 &middot; Core loop</h3><p>Region 1 and its first mini-dungeon, enemies and items.</p></li>
+        <li><h3>Phase 3 &middot; The kingdom</h3><p>All regions, the five dungeons and the full story.</p></li>
+        <li><h3>Phase 4 &middot; Release</h3><p>Polish, audio and a PC &amp; Android release.</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p><b>Neo's Quest</b> is made by <a href="https://mhelric.vercel.app" rel="noopener">Mhelric Banaag</a>: code, art and design.</p>
+    <p>Original music: "Dawn of Philadeia", composed procedurally for this project. <a href="assets/audio/theme_loop.mp3">Download the theme</a></p>
+    <p><a href="https://github.com/Mhelric/neos-quest" rel="noopener">Source on GitHub</a></p>
+  </div>
+</footer>
+
+<audio id="bgm" src="assets/audio/theme_loop.mp3" loop preload="auto"></audio>
+<script src="main.js"></script>
+</body>
+</html>

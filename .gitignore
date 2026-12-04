@@ -37,3 +37,8 @@ desktop.ini
 # Test screenshots (tests/run_tests.sh)
 /tests/shots/*
 !/tests/shots/.gdignore
+
+# HyperFrames trailer working files
+trailer/.hyperframes/
+trailer/node_modules/
+trailer/neos_quest_trailer.mp4
