@@ -20,7 +20,8 @@
   "left_flip_h": true,
   "source_script": [
     "art_raw/scripts/build_queen_lazira_idle_claude.py",
-    "art_raw/scripts/build_queen_lazira_walk_claude.py"
+    "art_raw/scripts/build_queen_lazira_walk_claude.py",
+    "art_raw/scripts/build_queen_lazira_cast_claude.py"
   ],
   "animations": {
     "idle": {
@@ -40,6 +41,24 @@
       "loop": true,
       "sheet_size": [
         128,
+        96
+      ]
+    },
+    "cast": {
+      "file": "assets/r0_placeholder/queen_lazira_cast_32x32.png",
+      "frames": 5,
+      "fps": 10,
+      "loop": false,
+      "cast_frame": 2,
+      "durations_ms": [
+        140,
+        90,
+        220,
+        120,
+        200
+      ],
+      "sheet_size": [
+        160,
         96
       ]
     }
