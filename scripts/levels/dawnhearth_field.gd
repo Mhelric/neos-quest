@@ -133,9 +133,11 @@ func _add_water_life() -> void:
 		return
 	var life := WaterLife.new()
 	life.name = "WaterLife"
-	life.lily_pads = clampi(open / 20, 0, 8)
-	life.leaves = clampi(open / 30, 0, 5)
-	life.fish = clampi(open / 40, 0, 4)
+	life.lily_pads = clampi(open / 14, 0, 12)
+	life.leaves = clampi(open / 22, 0, 8)
+	life.fish = clampi(open / 28, 0, 6)
+	life.reed_chance = 0.28
+	life.sparkle_every = Vector2(0.3, 1.0)
 	life.reed_min_water = 1
 	for fall: Dictionary in terrain.falls:
 		life.keep_clear.append(fall["clear"])
@@ -291,14 +293,22 @@ func _chimney_smoke(building: Node2D, at: Vector2) -> void:
 func _add_ambient() -> void:
 	var ambient := Ambient.new()
 	ambient.name = "Ambient"
+	ambient.leaf_every = Vector2(0.9, 2.4)
+	ambient.sparkle_every = Vector2(0.35, 1.1)
+	var flower_cells: Array[Vector2i] = []
 	for cell: Vector2i in _map_data.decals:
 		var kind: String = String(_map_data.decals[cell])
 		if kind in ["blossom", "daisy", "clover"]:
-			ambient.butterfly_homes.append(Vector2(cell * TILE) + Vector2(8, 8))
-			if ambient.butterfly_homes.size() >= 6:
-				break
-	for spot: Vector2 in [Vector2(300, 216), Vector2(440, 290), Vector2(760, 286), Vector2(540, 646)]:
-		if terrain.height_at(spot) == 0:
+			flower_cells.append(cell)
+	var bf_stride: int = maxi(1, flower_cells.size() / 10)
+	for i: int in range(0, flower_cells.size(), bf_stride):
+		ambient.butterfly_homes.append(Vector2(flower_cells[i] * TILE) + Vector2(8, 8))
+		if ambient.butterfly_homes.size() >= 10:
+			break
+	for spot: Vector2 in [
+			Vector2(140, 212), Vector2(300, 216), Vector2(440, 290),
+			Vector2(760, 286), Vector2(910, 148), Vector2(540, 646)]:
+		if terrain.height_at(spot) >= 0:
 			ambient.bird_spots.append(spot)
 	var tree_i: int = 0
 	var grass_i: int = 0
@@ -309,7 +319,7 @@ func _add_ambient() -> void:
 				ambient.leaf_sources.append((o["pos"] as Vector2) - Vector2(0, 12))
 			tree_i += 1
 		elif id == "tall_grass":
-			if grass_i % 2 == 0 and ambient.grass_points.size() < 20:
+			if grass_i % 2 == 0 and ambient.grass_points.size() < 30:
 				ambient.grass_points.append(o["pos"])
 			grass_i += 1
 	for y: int in range(19, 28, 3):
@@ -320,6 +330,34 @@ func _add_ambient() -> void:
 					and _map_data.char_at("surfaces", c + Vector2i.RIGHT) == "~":
 				ambient.water_points.append(Vector2(c * TILE) + Vector2(8, 8))
 	add_child(ambient)
+	_add_sunlit_motes()
+
+
+## Subtle sunlit floating meadow pollen/motes across the valley (disabled in screenshots unless waited).
+func _add_sunlit_motes() -> void:
+	var motes := CPUParticles2D.new()
+	motes.name = "SunlitMotes"
+	motes.z_index = 7
+	motes.position = room_rect.get_center()
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = room_rect.size * 0.48
+	motes.amount = 28
+	motes.lifetime = 5.5
+	motes.preprocess = 2.0
+	motes.direction = Vector2(0.8, 0.25)
+	motes.spread = 35.0
+	motes.gravity = Vector2(0.0, -2.0)
+	motes.initial_velocity_min = 4.0
+	motes.initial_velocity_max = 10.0
+	motes.scale_amount_min = 1.0
+	motes.scale_amount_max = 1.0
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.0, 0.94, 0.66, 0.0))
+	grad.add_point(0.25, Color(1.0, 0.94, 0.66, 0.55))
+	grad.add_point(0.75, Color(1.0, 1.0, 1.0, 0.45))
+	grad.set_color(grad.get_point_count() - 1, Color(1.0, 1.0, 1.0, 0.0))
+	motes.color_ramp = grad
+	add_child(motes)
 
 
 func _on_gate_pod_defeated() -> void:
