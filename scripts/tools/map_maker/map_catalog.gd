@@ -477,6 +477,20 @@ static func _curated_village_and_interior() -> void:
 		_add("interior_" + key, "Interior props", _pretty(key), "prop", INTERIOR + "interior_props_static_16px.png",
 				_rect(statics[key]), {"base": bases.get(key, Vector2.ZERO), "base_y": 1.0,
 				"material": &"wood" if bases.has(key) else &"", "flat": key in flat})
+	var village_rects: Dictionary = interior.get("village_props", {}).get("rects", {})
+	var village_bases: Dictionary = {
+		"herb_counter": Vector2(44, 14), "potion_shelf": Vector2(28, 12), "herb_rack": Vector2(20, 10),
+		"mortar_table": Vector2(22, 12), "flower_pot": Vector2(12, 8), "shop_counter": Vector2(44, 14),
+		"supply_shelf": Vector2(28, 12), "crate_stack": Vector2(22, 14), "rope_barrel": Vector2(14, 10),
+		"counter_cat": Vector2(12, 8), "inn_bar": Vector2(52, 14), "keg_rack": Vector2(28, 12),
+		"soup_table": Vector2(28, 14), "notice_board": Vector2(20, 10), "inn_bench": Vector2(24, 10),
+		"log_pile": Vector2(28, 14), "chopping_block": Vector2(14, 10), "wood_stove": Vector2(22, 14),
+		"saw_rack": Vector2(22, 10), "cot_bed": Vector2(22, 26),
+	}
+	for key: String in village_rects:
+		_add("interior_" + key, "Interior props", _pretty(key), "prop", INTERIOR + "village_interior_props_16px.png",
+				_rect(village_rects[key]), {"base": village_bases.get(key, Vector2.ZERO), "base_y": 1.0,
+				"material": &"wood"})
 	var animated: Dictionary = interior["animated_props"]
 	var solid_anim: Dictionary = {"forge_chimney_full": Vector2(40, 12), "chimney_fireplace": Vector2(28, 10),
 			"quench_tub": Vector2(16, 8), "cauldron_stew": Vector2(16, 8)}
@@ -573,6 +587,8 @@ static func _grid_sheets() -> void:
 			group = "Effects"
 		var path: String = PLACEHOLDER + String(g["file"])
 		var tex: Texture2D = load(path) as Texture2D
+		if tex == null:
+			continue
 		var cell := Vector2(int(g["w"]), int(g["h"]))
 		var fps: float = 6.0
 		for word: String in base_name.split("_"):

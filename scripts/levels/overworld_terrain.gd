@@ -5,14 +5,13 @@ extends Node2D
 ##   heights:  0 1 2 land levels, T forest canopy wall
 ##   surfaces: . grass, d dirt, ~ water (on any level: a pond or stream on a terrace
 ##             feeds the waterfall below it), c cobble, t tilled soil
-##   features: . none, S front stairs, W waterfall, X cracked wall, B bridge
-##             (S and W sit on a plateau's south lip; X is the centre of 3;
+##   features: . none, S front stairs, W waterfall, G cave mouth, X cracked wall, B bridge
+##             (S and W sit on a plateau's south lip; G and X are the centre of 3;
 ##             B is a 4x3 east-west or 3x4 north-south block over water; the
 ##             old v2 art used 5x2 and 3x4)
-## It paints the tile layers (v2 kit), spawns waterfalls, builds collision and
-## ledge hops, and answers height_at(). Dirt and water are corner-matched: all
-## 4 corners of a d or ~ cell are that material, so edges spill half a tile out.
-## Cave mouths (G) aren't built yet and are reported as errors.
+## It paints the tile layers (v2 kit), spawns waterfalls and cave mouths, builds
+## collision and ledge hops, and answers height_at(). Dirt and water are corner-matched:
+## all 4 corners of a d or ~ cell are that material, so edges spill half a tile out.
 
 const TILE: int = 16
 const OW: String = "res://assets/tilesets/overworld_16px/"
@@ -93,6 +92,8 @@ var canopy_overlay: TileMapLayer
 var falls: Array[Dictionary] = []
 ## Bridge decks in px.
 var bridges: Array[Rect2] = []
+## Cave mouths: {cell: Vector2i, door_pos: Vector2, spawn_pos: Vector2}.
+var caves: Array[Dictionary] = []
 ## Map mistakes found by build() (also push_error'd).
 var errors: PackedStringArray = PackedStringArray()
 
@@ -106,6 +107,7 @@ var _features: PackedStringArray
 ## Face cell -> {lip: Vector2i, row: int, rows: int}.
 var _faces: Dictionary = {}
 var _stair_cells: Dictionary = {}
+var _cave_door_cells: Dictionary = {}
 var _tileset: TileSet
 
 
@@ -113,6 +115,13 @@ var _tileset: TileSet
 
 func build(heights: PackedStringArray, surfaces: PackedStringArray, features: PackedStringArray,
 		decals: Dictionary = {}) -> void:
+	caves.clear()
+	_cave_door_cells.clear()
+	falls.clear()
+	bridges.clear()
+	errors.clear()
+	_stair_cells.clear()
+	_faces.clear()
 	_heights = heights
 	_surfaces = surfaces
 	_features = features
@@ -578,8 +587,6 @@ func _runs(ch: String) -> Array[Dictionary]:
 
 
 func _build_features() -> void:
-	if not _runs("G").is_empty():
-		_error("feature 'G' isn't built yet")
 	_build_bridges()
 	for run: Dictionary in _runs("S"):
 		_stamp_stairs(run["cell"], run["width"])
@@ -587,6 +594,9 @@ func _build_features() -> void:
 		_spawn_fall(run["cell"], run["width"])
 	for run: Dictionary in _runs("X"):
 		_stamp_cracked(run["cell"])
+	for run: Dictionary in _runs("G"):
+		for i: int in run["width"]:
+			_stamp_cave((run["cell"] as Vector2i) + Vector2i(i, 0))
 
 
 ## Each connected block of B cells becomes one bridge: the deck under Neo and
@@ -726,6 +736,29 @@ func _stamp_cracked(centre: Vector2i) -> void:
 	add_child(s)
 
 
+func _stamp_cave(centre: Vector2i) -> void:
+	var origin: Vector2i = centre + Vector2i(-1, 1)
+	if not (_faces.has(origin) and _faces.has(origin + Vector2i(2, 1))):
+		_error("cave mouth at %s needs 3 columns of cliff face" % centre)
+		return
+	var s := Sprite2D.new()
+	s.name = "CaveMouth"
+	var at := AtlasTexture.new()
+	at.atlas = load(OW + "cliff_caves_v2_16px.png") as Texture2D
+	at.region = Rect2(0, 0, 48, 32)
+	s.texture = at
+	s.centered = false
+	s.position = Vector2(origin * TILE)
+	s.z_index = -8
+	add_child(s, true)
+	_cave_door_cells[centre + Vector2i(0, 2)] = true
+	caves.append({
+		"cell": centre,
+		"door_pos": Vector2(centre.x * TILE + 8.0, (centre.y + 2) * TILE + 10.0),
+		"spawn_pos": Vector2(centre.x * TILE + 8.0, (centre.y + 3) * TILE + 8.0),
+	})
+
+
 # -------------------------------------------------------------- collision
 
 func _body(body_name: String) -> StaticBody2D:
@@ -778,7 +811,7 @@ func _collide_faces(body: StaticBody2D, y: int) -> void:
 		for x: int in size.x + 1:
 			var c := Vector2i(x, y)
 			var is_solid: bool = x < size.x and not _stair_cells.has(c) \
-					and (_is_lip(c) if lips else _faces.has(c))
+					and (_is_lip(c) if lips else (_faces.has(c) and not _cave_door_cells.has(c)))
 			if is_solid and start < 0:
 				start = x
 			elif not is_solid and start >= 0:
@@ -823,9 +856,10 @@ func _collide_water(body: StaticBody2D, c: Vector2i) -> void:
 ## A one-way hop along every plain south face that drops onto open ground.
 func _build_ledges() -> void:
 	var cracked: Dictionary = {}
-	for run: Dictionary in _runs("X"):
-		for dx: int in [-1, 0, 1]:
-			cracked[(run["cell"] as Vector2i) + Vector2i(dx, 0)] = true
+	for kind: String in ["X", "G"]:
+		for run: Dictionary in _runs(kind):
+			for dx: int in [-1, 0, 1]:
+				cracked[(run["cell"] as Vector2i) + Vector2i(dx, 0)] = true
 	for y: int in size.y:
 		var start: int = -1
 		for x: int in size.x + 1:

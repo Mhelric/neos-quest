@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/village_interior_16.gd" id="1_level"]
+[ext_resource type="TileSet" path="res://resources/tilesets/interior_16.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_r0.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/components/door_trigger.gd" id="4_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(20, 14)
+
+[node name="GeneralStore16" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_level")
+interior_id = "store"
+room_rect = Rect2(-32, -32, 320, 224)
+default_spawn = &"from_field"
+default_facing = Vector2(0, -1)
+area_id = &"general_store"
+ari_scene = "res://scenes/companions/ari_r0.tscn"
+pixel_view = true
+area_name = "Dawnhearth General Store"
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.84, 0.82, 0.86, 1)
+
+[node name="Floor" type="TileMapLayer" parent="."]
+z_index = -10
+tile_set = ExtResource("2_tiles")
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = -9
+tile_set = ExtResource("2_tiles")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(128, 142)
+
+[node name="from_field" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(128, 142)
+
+[node name="FrontDoor" type="Area2D" parent="."]
+position = Vector2(128, 167)
+script = ExtResource("4_door")
+target_scene = "res://scenes/levels/dawnhearth_field.tscn"
+target_spawn = &"from_store"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FrontDoor"]
+shape = SubResource("RectangleShape2D_door")

@@ -408,19 +408,14 @@ func run() -> void:
 	check(gs.sols > sols0, "and pays out Sols (%d -> %d)" % [sols0, gs.sols])
 	await shot("lookout")
 
-	# --- Locked cottage door ---
+	# --- Enterable village cottage door ---
 	var herb: Node2D = level.get_node("HerbalistCottage/Door")
-	await put(herb.global_position + Vector2(0, 12), Vector2.UP)
-	await tap(&"interact")
+	var herb_trigger: Node = level.get_node_or_null("HerbalistCottage/FrontDoor")
+	check(herb_trigger != null and String(herb_trigger.get("target_scene")).ends_with("herbalist_cottage_16.tscn"),
+		"the herbalist cottage has an enterable front door")
+	await put(herb.global_position + Vector2(14, 34), Vector2.UP)
 	await frames(10)
-	var dlg: Node = root.get_node("Dialogue")
-	check(dlg.call(&"is_talking"), "the herbalist's locked door has a note")
 	await shot("herbalist_door")
-	for i in 6:
-		await tap(&"interact")
-		await frames(12)
-		if not dlg.call(&"is_talking"):
-			break
 
 	# --- East gate + Ari ---
 	await put(Vector2(980, 352), Vector2.RIGHT)

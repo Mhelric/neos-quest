@@ -306,5 +306,134 @@
       "fps": 4,
       "loop": true
     }
+  },
+  "village_props": {
+    "file": "assets/tilesets/interior_16px/village_interior_props_16px.png",
+    "size": [
+      256,
+      96
+    ],
+    "rects": {
+      "herb_counter": [
+        2,
+        1,
+        48,
+        24
+      ],
+      "potion_shelf": [
+        54,
+        1,
+        32,
+        32
+      ],
+      "herb_rack": [
+        90,
+        1,
+        24,
+        24
+      ],
+      "mortar_table": [
+        118,
+        1,
+        24,
+        20
+      ],
+      "flower_pot": [
+        146,
+        1,
+        16,
+        18
+      ],
+      "shop_counter": [
+        166,
+        1,
+        48,
+        24
+      ],
+      "supply_shelf": [
+        218,
+        1,
+        32,
+        32
+      ],
+      "crate_stack": [
+        2,
+        34,
+        24,
+        24
+      ],
+      "rope_barrel": [
+        28,
+        34,
+        16,
+        22
+      ],
+      "counter_cat": [
+        46,
+        34,
+        16,
+        14
+      ],
+      "inn_bar": [
+        64,
+        34,
+        56,
+        24
+      ],
+      "keg_rack": [
+        122,
+        34,
+        32,
+        28
+      ],
+      "soup_table": [
+        156,
+        34,
+        32,
+        24
+      ],
+      "notice_board": [
+        190,
+        34,
+        24,
+        20
+      ],
+      "inn_bench": [
+        216,
+        34,
+        28,
+        14
+      ],
+      "log_pile": [
+        2,
+        63,
+        32,
+        22
+      ],
+      "chopping_block": [
+        38,
+        63,
+        16,
+        18
+      ],
+      "wood_stove": [
+        58,
+        63,
+        24,
+        32
+      ],
+      "saw_rack": [
+        86,
+        63,
+        24,
+        24
+      ],
+      "cot_bed": [
+        114,
+        63,
+        24,
+        32
+      ]
+    }
   }
 }

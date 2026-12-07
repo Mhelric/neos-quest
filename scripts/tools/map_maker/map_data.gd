@@ -350,7 +350,6 @@ func engine_features() -> Dictionary:
 					drop.call(c)
 				elif kind == "G":
 					caves.append(c)
-					drop.call(c)
 	for b: Dictionary in bridge_blocks():
 		if not b["ok"]:
 			problems.append({"rect": Rect2i(b["cell"], b["block"]),
