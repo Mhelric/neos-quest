@@ -61,7 +61,8 @@ func walk(action: StringName, n: int) -> void:
 func shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_texture().get_image()
-	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
+	if img.get_width() < 1280:
+		img.resize(1280, 720, Image.INTERPOLATE_NEAREST)
 	img.save_png(OUT + "field_" + name + ".png")
 
 
@@ -456,7 +457,11 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			var img: Image = root.get_texture().get_image()
 			img.convert(Image.FORMAT_RGBA8)
-			var origin: Vector2 = -level.get_viewport().canvas_transform.origin
+			var ct: Transform2D = level.get_viewport().canvas_transform
+			var sc: Vector2 = ct.get_scale()
+			if img.get_width() != 320 or img.get_height() != 180:
+				img.resize(320, 180, Image.INTERPOLATE_NEAREST)
+			var origin := Vector2(-ct.origin.x / sc.x, -ct.origin.y / sc.y)
 			map.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(origin.round()))
 	DirAccess.make_dir_recursive_absolute("res://docs/images")
 	map.save_png("res://docs/images/dawnhearth_field_map.png")

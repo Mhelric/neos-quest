@@ -80,6 +80,8 @@ const DECALS: Dictionary = {
 }
 
 var size: Vector2i = Vector2i.ZERO
+var ground_base: TileMapLayer
+var ground_mid: TileMapLayer
 var ground: TileMapLayer
 var detail: TileMapLayer
 var cliffs: TileMapLayer
@@ -109,6 +111,7 @@ var _faces: Dictionary = {}
 var _stair_cells: Dictionary = {}
 var _cave_door_cells: Dictionary = {}
 var _tileset: TileSet
+static var _blend_textures: Dictionary = {}
 
 
 # ------------------------------------------------------------------- build
@@ -132,6 +135,8 @@ func build(heights: PackedStringArray, surfaces: PackedStringArray, features: Pa
 			_error("every map needs %d rows of %d characters" % [size.y, size.x])
 			return
 	_tileset = _make_tileset()
+	ground_base = _layer("GroundBase", -10)
+	ground_mid = _layer("GroundMid", -10)
 	ground = _layer("Ground", -10)
 	detail = _layer("GroundDetail", -10)
 	cliffs = _layer("Cliffs", -9)
@@ -199,20 +204,69 @@ func _make_tileset() -> TileSet:
 	ts.set_custom_data_layer_name(0, "ground")
 	ts.set_custom_data_layer_type(0, TYPE_STRING)
 	var sheets: Array = [
-		[SRC_GROUND, sheet_path("ground"), "overworld_ground"],
-		[SRC_CLIFFS, sheet_path("cliffs"), "overworld_cliffs"],
-		[SRC_WATER, sheet_path("water"), "overworld_water"],
-		[SRC_CANOPY, sheet_path("canopy"), "overworld_canopy"],
-		[SRC_SOIL, sheet_path("soil"), "overworld_soil"],
-		[SRC_COBBLE, sheet_path("cobble"), "overworld_cobble"],
+		[SRC_GROUND, "ground", sheet_path("ground"), "overworld_ground"],
+		[SRC_CLIFFS, "cliffs", sheet_path("cliffs"), "overworld_cliffs"],
+		[SRC_WATER, "water", sheet_path("water"), "overworld_water"],
+		[SRC_CANOPY, "canopy", sheet_path("canopy"), "overworld_canopy"],
+		[SRC_SOIL, "soil", sheet_path("soil"), "overworld_soil"],
+		[SRC_COBBLE, "cobble", sheet_path("cobble"), "overworld_cobble"],
 	]
 	for s: Array in sheets:
-		var src: TileSetAtlasSource = TileAnimations.make_source(load(s[1]) as Texture2D, s[2])
+		var tex: Texture2D = _blend_texture(String(s[1]), String(s[2]))
+		var src: TileSetAtlasSource = TileAnimations.make_source(tex, String(s[3]))
 		ts.add_source(src, s[0])
 		for i: int in src.get_tiles_count():
 			var c: Vector2i = src.get_tile_id(i)
 			src.get_tile_data(c, 0).set_custom_data("ground", _material(s[0], c))
 	return ts
+
+
+static func _blend_texture(key: String, path: String) -> Texture2D:
+	if art != "v3" or key in ["ground", "canopy"]:
+		return load(path) as Texture2D
+	var cache_key: String = key + ":" + path
+	if _blend_textures.has(cache_key):
+		return _blend_textures[cache_key]
+	var base_tex: Texture2D = load(path) as Texture2D
+	if base_tex == null or base_tex.get_image() == null:
+		return base_tex
+	var img: Image = base_tex.get_image().duplicate() as Image
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	for y: int in h:
+		for x: int in w:
+			var c: Color = img.get_pixel(x, y)
+			if c.a8 != 255:
+				continue
+			var is_grass: bool = c.r8 == 143 and c.g8 == 199 and c.b8 == 116
+			var is_dark: bool = c.r8 == 109 and c.g8 == 163 and c.b8 == 94
+			var is_hi: bool = c.r8 == 184 and c.g8 == 222 and c.b8 == 144
+			if key == "cobble":
+				if is_grass:
+					img.set_pixel(x, y, Color(0, 0, 0, 0))
+				elif is_dark:
+					img.set_pixel(x, y, Color8(56, 44, 38, 86))
+			elif key == "soil":
+				if is_grass:
+					img.set_pixel(x, y, Color(0, 0, 0, 0))
+				elif is_dark:
+					img.set_pixel(x, y, Color8(56, 44, 38, 86))
+				elif is_hi:
+					img.set_pixel(x, y, Color8(235, 212, 160, 96))
+			elif key == "water":
+				if is_grass:
+					img.set_pixel(x, y, Color(0, 0, 0, 0))
+				elif is_hi:
+					img.set_pixel(x, y, Color8(235, 212, 160, 108))
+			elif key == "cliffs":
+				if (x < 48 and y < 47) or (x >= 48 and x < 80 and y < 32):
+					if is_grass:
+						img.set_pixel(x, y, Color(0, 0, 0, 0))
+	var out: ImageTexture = ImageTexture.create_from_image(img)
+	_blend_textures[cache_key] = out
+	return out
 
 
 ## Footstep material of an atlas cell (also what WaterLife reads).
@@ -311,6 +365,17 @@ func _paint_ground() -> void:
 			var cobble: int = corner_index(c, "c")
 			var dirt: int = corner_index(c, "d")
 			var soil: int = corner_index(c, "t")
+			if dirt > 0:
+				ground_base.set_cell(c, SRC_GROUND, Vector2i(dirt % 8, 2 + dirt / 8))
+			else:
+				ground_base.set_cell(c, SRC_GROUND, Vector2i(_grass_variant(c), 0))
+			if water > 0 and water < 15:
+				if _char(_surfaces, c) == "c":
+					ground_mid.set_cell(c, SRC_GROUND, Vector2i(4 + _cobble_variant(c), 5))
+				elif cobble > 0:
+					ground_mid.set_cell(c, SRC_COBBLE, Vector2i(cobble % 8, cobble / 8))
+				elif soil > 0:
+					ground_mid.set_cell(c, SRC_SOIL, Vector2i(soil % 8, soil / 8))
 			if water == 15:
 				ground.set_cell(c, SRC_WATER, Vector2i(_water_variant(c) * 4, 4))
 			elif water > 0:
@@ -319,10 +384,10 @@ func _paint_ground() -> void:
 				ground.set_cell(c, SRC_GROUND, Vector2i(4 + _cobble_variant(c), 5))
 			elif cobble > 0:
 				ground.set_cell(c, SRC_COBBLE, Vector2i(cobble % 8, cobble / 8))
-			elif dirt > 0:
-				ground.set_cell(c, SRC_GROUND, Vector2i(dirt % 8, 2 + dirt / 8))
 			elif soil > 0:
 				ground.set_cell(c, SRC_SOIL, Vector2i(soil % 8, soil / 8))
+			elif dirt > 0:
+				ground.set_cell(c, SRC_GROUND, Vector2i(dirt % 8, 2 + dirt / 8))
 			else:
 				ground.set_cell(c, SRC_GROUND, Vector2i(_grass_variant(c), 0))
 

@@ -1184,6 +1184,8 @@ func _fire_frame_events() -> void:
 			_roll_event(event)
 		elif state == State.IDLE and event == "hold" and String(anim).begins_with("idle_"):
 			_idle_hold()
+		elif event == "footstep" and state == State.MOVE and (is_running or _dash_left > 0.0):
+			_kick_dust(2, 18.0, 0.26)
 		animation_event.emit(event, frame)
 
 
