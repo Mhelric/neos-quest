@@ -316,7 +316,7 @@ func _swim_fish(f: Dictionary, delta: float) -> void:
 		return
 	s.flip_h = to.x < 0.0
 	var next: Vector2 = s.position + to.normalized() * fish_speed * delta
-	if _is_cleared(next, 8.0):
+	if _is_cleared(next, 8.0) or not is_open_water(next):
 		f["target"] = _random_open_point()
 		return
 	s.position = next
