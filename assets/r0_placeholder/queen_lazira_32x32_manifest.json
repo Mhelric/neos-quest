@@ -1,0 +1,47 @@
+{
+  "entity": "queen_lazira",
+  "form": "human",
+  "style": "v2_spired_crown_plum_cape",
+  "sprite_size": [
+    21,
+    31
+  ],
+  "cell_size": [
+    32,
+    32
+  ],
+  "ground_y": 30,
+  "palette": "assets/palette/neos_quest_16px.hex",
+  "row_order": [
+    "down",
+    "up",
+    "right"
+  ],
+  "left_flip_h": true,
+  "source_script": [
+    "art_raw/scripts/build_queen_lazira_idle_claude.py",
+    "art_raw/scripts/build_queen_lazira_walk_claude.py"
+  ],
+  "animations": {
+    "idle": {
+      "file": "assets/r0_placeholder/queen_lazira_idle_32x32.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true,
+      "sheet_size": [
+        128,
+        96
+      ]
+    },
+    "walk": {
+      "file": "assets/r0_placeholder/queen_lazira_walk_32x32.png",
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "sheet_size": [
+        128,
+        96
+      ]
+    }
+  }
+}
