@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/dawnhearth_cave_16.gd" id="1_level"]
+[ext_resource type="TileSet" path="res://resources/tilesets/cave_16.tres" id="2_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_r0.tscn" id="3_player"]
+[ext_resource type="Script" path="res://scripts/components/door_trigger.gd" id="4_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(18, 12)
+
+[node name="DawnhearthCave16" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_level")
+room_rect = Rect2(-32, -32, 320, 240)
+default_spawn = &"from_field"
+default_facing = Vector2(0, -1)
+area_id = &"dawnhearth_cave"
+ari_scene = "res://scenes/companions/ari_r0.tscn"
+pixel_view = true
+area_name = "Dawnhearth Grotto"
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.62, 0.66, 0.78, 1)
+
+[node name="Floor" type="TileMapLayer" parent="."]
+z_index = -10
+tile_set = ExtResource("2_tiles")
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = -9
+tile_set = ExtResource("2_tiles")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+position = Vector2(120, 162)
+
+[node name="from_field" type="Marker2D" parent="." groups=["spawn_point"]]
+position = Vector2(120, 162)
+
+[node name="ExitDoor" type="Area2D" parent="."]
+position = Vector2(120, 185)
+script = ExtResource("4_door")
+target_scene = "res://scenes/levels/dawnhearth_field.tscn"
+target_spawn = &"from_cave"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitDoor"]
+shape = SubResource("RectangleShape2D_exit")

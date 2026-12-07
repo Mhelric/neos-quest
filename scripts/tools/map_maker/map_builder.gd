@@ -28,23 +28,13 @@ const DOOR_REGION := Rect2(0, 0, 28, 36)
 static var _frames: Dictionary = {}
 
 
-## Terrain plus cave mouths. `info` is data.engine_features(). `preview` skips
+## Terrain built through OverworldTerrain. `info` is data.engine_features(). `preview` skips
 ## collision (the editor's view).
 static func terrain(parent: Node, data: RefCounted, info: Dictionary, preview: bool = false) -> OverworldTerrain:
 	var t: OverworldTerrain = PreviewTerrain.new() if preview else OverworldTerrain.new()
 	t.name = "Terrain"
 	parent.add_child(t)
 	t.build(data.heights, data.surfaces, info["features"], data.decals)
-	for lip: Vector2i in info["caves"]:
-		var mouth := Sprite2D.new()
-		mouth.name = "CaveMouth"
-		mouth.texture = load(CAVE_SHEET) as Texture2D
-		mouth.region_enabled = true
-		mouth.region_rect = Rect2(0, 0, 48, 32)
-		mouth.centered = false
-		mouth.position = Vector2((lip + Vector2i(-1, 1)) * TILE)
-		mouth.z_index = -8
-		t.add_child(mouth, true)
 	return t
 
 

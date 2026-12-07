@@ -12,21 +12,41 @@ const Builder := preload("res://scripts/tools/map_maker/map_builder.gd")
 const TILE: int = 16
 const MAP_PATH: String = "res://data/maps/dawnhearth_field_v2.gd"
 const HOUSE_SCENE: String = "res://scenes/levels/arthurs_house_16.tscn"
+const CAVE_SCENE: String = "res://scenes/levels/dawnhearth_cave_16.tscn"
 const VILLAGE: String = "res://assets/tilesets/village_16px/"
 const ARI_ARRIVAL: Vector2 = Vector2(1040, 360)
 
 const BUILDING_META: Dictionary = {
-	"building_arthurs_house": {"name": "ArthursHouse", "key": "arthurs_house", "enter": true},
-	"building_cottage_steep_gable": {"name": "HerbalistCottage", "key": "cottage_steep_gable"},
-	"building_village_general_store": {"name": "GeneralStore", "key": "village_general_store"},
-	"building_village_inn": {"name": "RisingDawnInn", "key": "village_inn"},
-	"building_cottage_tall_peak": {"name": "WoodcutterCottage", "key": "cottage_tall_peak"},
-}
-const LOCKED_LINES: Dictionary = {
-	"HerbalistCottage": ["The herbalist's door is locked.", "A note on it reads: \"Out picking herbs by the lake. Back by dusk!\""],
-	"GeneralStore": ["\"CLOSED for stocktaking.\"", "Through the window: rope, lamp oil, and a very smug cat."],
-	"RisingDawnInn": ["The Rising Dawn Inn. The door is barred this early.", "Something smells like onion soup."],
-	"WoodcutterCottage": ["The woodcutter's door is locked.", "Loud snoring rumbles from inside."],
+	"building_arthurs_house": {
+		"name": "ArthursHouse",
+		"key": "arthurs_house",
+		"scene": HOUSE_SCENE,
+		"return_spawn": &"from_house",
+	},
+	"building_cottage_steep_gable": {
+		"name": "HerbalistCottage",
+		"key": "cottage_steep_gable",
+		"scene": "res://scenes/levels/herbalist_cottage_16.tscn",
+		"return_spawn": &"from_herbalist",
+	},
+	"building_village_general_store": {
+		"name": "GeneralStore",
+		"key": "village_general_store",
+		"scene": "res://scenes/levels/general_store_16.tscn",
+		"return_spawn": &"from_store",
+	},
+	"building_village_inn": {
+		"name": "RisingDawnInn",
+		"key": "village_inn",
+		"scene": "res://scenes/levels/rising_dawn_inn_16.tscn",
+		"return_spawn": &"from_inn",
+	},
+	"building_cottage_tall_peak": {
+		"name": "WoodcutterCottage",
+		"key": "cottage_tall_peak",
+		"scene": "res://scenes/levels/woodcutter_cottage_16.tscn",
+		"return_spawn": &"from_woodcutter",
+	},
 }
 const CHIMNEYS: Dictionary = {
 	"arthurs_house": Vector2(114, 9),
@@ -71,6 +91,7 @@ func _ready() -> void:
 	if player != null:
 		player.ground_height = maxi(terrain.height_at(player.global_position), 0)
 	_build_objects()
+	_build_cave_doors()
 	_add_ambient()
 
 
@@ -121,6 +142,24 @@ func _add_water_life() -> void:
 	life.keep_clear.append_array(terrain.bridges)
 	add_child(life)
 	life.layer_path = life.get_path_to(ground)
+
+
+func _build_cave_doors() -> void:
+	for i: int in terrain.caves.size():
+		var cave: Dictionary = terrain.caves[i]
+		var trigger := DoorTrigger.new()
+		trigger.name = "CaveDoor" if i == 0 else "CaveDoor%d" % i
+		trigger.target_scene = CAVE_SCENE
+		trigger.target_spawn = &"from_field"
+		trigger.arrive_facing = Vector2.UP
+		trigger.position = cave["door_pos"]
+		Builder._shape(trigger, Rect2(-7, -6, 14, 12))
+		add_child(trigger)
+		var spawn := Marker2D.new()
+		spawn.name = "from_cave" if i == 0 else "from_cave_%d" % i
+		spawn.add_to_group(&"spawn_point")
+		spawn.position = cave["spawn_pos"]
+		add_child(spawn)
 
 
 func _build_objects() -> void:
@@ -177,21 +216,19 @@ func _build_building(o: Dictionary, e: Dictionary) -> void:
 	var pos: Vector2 = o["pos"]
 	var pivot: Vector2 = e["pivot"]
 	var body: StaticBody2D
-	if bool(meta.get("enter", false)):
-		body = _build_enterable_house(bname, e, pos)
+	var scene_path: String = String(meta.get("scene", ""))
+	if not scene_path.is_empty():
+		var return_spawn: StringName = meta.get("return_spawn", &"from_house")
+		body = _build_enterable_house(bname, e, pos, scene_path, return_spawn)
 	else:
-		var copy: Dictionary = o.duplicate(true)
-		var extra: Dictionary = (copy.get("extra", {}) as Dictionary).duplicate()
-		if not extra.has("locked_note") and LOCKED_LINES.has(bname):
-			extra["locked_note"] = LOCKED_LINES[bname]
-		copy["extra"] = extra
-		body = Builder.play_object(self, _map_data, copy) as StaticBody2D
+		body = Builder.play_object(self, _map_data, o) as StaticBody2D
 		body.name = bname
 	if CHIMNEYS.has(key):
 		_chimney_smoke(body, (CHIMNEYS[key] as Vector2) - pivot)
 
 
-func _build_enterable_house(bname: String, e: Dictionary, pos: Vector2) -> StaticBody2D:
+func _build_enterable_house(bname: String, e: Dictionary, pos: Vector2,
+		target_scene: String, return_spawn: StringName) -> StaticBody2D:
 	var spec: Dictionary = e["spec"]
 	var pivot: Vector2 = e["pivot"]
 	var foot_y: float = float(spec["foot_y"])
@@ -212,18 +249,25 @@ func _build_enterable_house(bname: String, e: Dictionary, pos: Vector2) -> Stati
 			Rect2(door_rect.end.x, wall_rect.position.y, wall_rect.end.x - door_rect.end.x, wall_rect.size.y),
 			Rect2(door_rect.position.x, wall_rect.position.y, door_rect.size.x, 12)]:
 		Builder._shape(body, Rect2(r.position - pivot, r.size))
-	var swing := BuildingDoor.new()
-	swing.name = "Door"
-	swing.position = door_off - pivot
-	body.add_child(swing)
+	if spec.has("door_sprite_offset"):
+		var swing := BuildingDoor.new()
+		swing.name = "Door"
+		swing.position = door_off - pivot
+		body.add_child(swing)
 	var trigger := DoorTrigger.new()
 	trigger.name = "FrontDoor"
-	trigger.target_scene = HOUSE_SCENE
-	trigger.target_spawn = &"from_yard"
+	trigger.target_scene = target_scene
+	trigger.target_spawn = &"from_field" if target_scene != HOUSE_SCENE else &"from_yard"
 	trigger.arrive_facing = Vector2.UP
 	trigger.position = Vector2(door_rect.get_center().x, foot_y - 7.0) - pivot
 	Builder._shape(trigger, Rect2(-8, -5, 16, 10))
 	body.add_child(trigger)
+	if get_node_or_null(NodePath(String(return_spawn))) == null:
+		var spawn := Marker2D.new()
+		spawn.name = String(return_spawn)
+		spawn.add_to_group(&"spawn_point")
+		spawn.position = pos + Vector2(door_rect.get_center().x, foot_y + 18.0) - pivot
+		add_child(spawn)
 	return body
 
 
