@@ -9,6 +9,14 @@
 > - v2 changes to approved art are proposals: deliver `_v2` files and previews, and the user approves before anything is replaced.
 
 ## Completed in last session
+- **(Claude Code, 2026-12-09) Enemy roster decided:** `docs/enemy_roster.md` lists the 20 base enemy archetypes. Each entry has its home region, size, behaviour loop, the tool or weapon that counters it, and its variants (about 45 variants in all).
+  - **User decisions:**
+    - Keep all 20.
+    - The death thief (**Glintgrabber**) counts as one of the 20.
+    - Every enemy gets a new creative name. The Peapod keeps its name because the lore, the boss *Mother Peapod* and the existing code use it.
+  - **Recorded in the master plan:** the content-caps row links to the roster, and RT-TOOL-02 is marked decided at roster level.
+  - **Dracons stay friendly:** the Dracon Flame-Berserker mini-boss is the only hostile Dracon.
+  - **Not built yet:** the engine work, RT-ENM-01 / 03 / 04.
 - **(Antigravity, 2026-12-08, branch `feat/dawnhearth-moonstone-overworld`) Dawnhearth Village Overworld Regeneration (Moonstone Island × TMC Quality), Multi-Layer Tileset Blending & Feel Polish:**
   - **Seamless Multi-Layer Terrain Blending (`scripts/levels/overworld_terrain.gd`):** Added cached `ImageTexture` alpha-blending (`_blend_texture`) for `v3` cobble curbs, tilled soil, water shorelines, and cliff rims paired with stacked `GroundBase` / `GroundMid` / `Ground` layers so cobble, soil beds, dirt paths, water edges, and cliff rims merge smoothly without grass halos; prioritized `soil > 0` ahead of `dirt > 0` on `Ground`.
   - **Fish Swim Containment (`scripts/components/water_life.gd`):** Guarded `_swim_fish()` with `is_open_water(next)` so pond fish never swim across concave shorelines onto dry paths.

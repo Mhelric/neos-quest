@@ -50,7 +50,7 @@
 | **Towns / Hubs** | **2 Towns** | **Dawnhearth Village** (Starter Village with Arthur's Forge) & **Crownhaven** (Royal Hub Town that grows as travelers from all 13 races migrate in) |
 | **Main Dungeons** | **6 Dungeons** | 5 Prismatic Regalia Dungeons + **Corrupted Philadeia Castle (Final Citadel)** |
 | **Bosses & Mini-Bosses** | **6 Main Bosses (+1 True Final Boss) & 6 Mini-Bosses** | 1 Mini-Boss and 1 Main Boss per dungeon, plus **Queen Lazira** as the True Ending Final Boss |
-| **Unique Base Enemy Types** | **20 Base Archetypes** | Re-used across regions with elemental/nocturnal variants & AI tweaks (starting with the **Peapod**) |
+| **Unique Base Enemy Types** | **20 Base Archetypes** | Re-used across regions with elemental/nocturnal variants & AI tweaks (starting with the **Peapod**). **Roster decided 2026-12-09:** [`enemy_roster.md`](enemy_roster.md) (the Glintgrabber death thief counts as one of the 20) |
 | **Core Weapons & Upgrades** | **5 Core Weapons (+ Shield & Dash)** | **Sword**, **Axe**, **Spear**, **Bow**, **Staff** — all upgradable across **3 Tiers** at Arthur's Forge |
 | **Dungeon Gimmick Tools** | **5 Dedicated Zelda Tools** | **Vine-Hookshot**, **Ember Bomb-Censer**, **Tidal Gust Jar**, **Cyclone Boomerang**, **Prism Lantern** |
 | **Races / Species** | **13 Living Species** | Populating the 5 regions and migrating to Crownhaven Hub Town via side quests & Memory Shards |
@@ -502,7 +502,7 @@ Attach the character's concept sheet from `art_raw/sources/` to every character 
 | RT-ENM-04 | Enemies | Always stop, face Neo and wind up before attacking (TMC) | ≥ 0.35 s readable tell rule | 2 | *pending* |
 | RT-ENM-05 | Enemies | Sight radius, "!" alert, food lures, stealth perks (Moonstone) | Light stealth? | 3 | *pending* |
 | RT-TOOL-01 | Tools | Every item has a combat, puzzle and traversal use (TMC) | Audit all 10 weapons and tools | 2 | *pending* |
-| RT-TOOL-02 | Tools | Tools strip enemy defences (TMC Gust Jar vs Peahat) | One counter-enemy per tool | 2–3 | *pending* |
+| RT-TOOL-02 | Tools | Tools strip enemy defences (TMC Gust Jar vs Peahat) | One counter-enemy per tool | 2–3 | **Decided 2026-12-09 (roster level):** every tool has 2–3 counter-enemies in [`enemy_roster.md`](enemy_roster.md); not built yet |
 | RT-TOOL-03 | Tools | Movement penalty while using a tool (TMC) | 70 / 60 / 40 % speeds | 2 | *pending* |
 | RT-TOOL-04 | Tools | Radial Quick Wheel (Moonstone) | Hold for the wheel, tap to cycle | 3 | *pending* |
 | RT-TOOL-05 | Tools | Tween-driven throws such as the boomerang (Moonstone) | Curves for the boomerang, ember cores and hookshot | 3 | *pending* |
