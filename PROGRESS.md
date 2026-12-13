@@ -9,6 +9,36 @@
 > - v2 changes to approved art are proposals: deliver `_v2` files and previews, and the user approves before anything is replaced.
 
 ## Completed in last session
+- **(Claude Code, 2026-12-13) Peapod v5 rejected and deleted** (the user keeps the current Peapod). **Arthur and Andres colour check:** every live sheet already uses 18 colours per character, all on the master palette, so they meet the ≤ 20 rule; no redraw needed.
+- **(Claude Code, 2026-12-10) First Gemini character sheets filed** from the user's batch in `Downloads/sheets`. They are saved in `art_raw/sources/`, a git-ignored folder, so they stay local.
+  - **Enemies (sheet + variants):**
+    - Peapod (`peapod_charsheet.jpg`, now the full-resolution original)
+    - Snagtooth Lancer (sheet + variants)
+    - Mallow (sheet + variants)
+    - Nightflit (sheet + variants)
+    - Rootgnasher (sheet + variants)
+    - Clinkerback (sheet only; variants still to do)
+  - **Species:** Philadean and Light Elf.
+  - **Still to generate:**
+    - Enemies #7–19 and the 4 Glintgrabber thieves
+    - Clinkerback variants
+    - 14 species sheets (Dark Elf through Grimalkin)
+  - The batch also had 11 dialogue-portrait mood grids (Ari, Arthur, Andres, Ira, Lazira, Neo; painted and pixel versions). I didn't file them because `art_raw/sources/portraits/` already holds each character's sheet.
+- **(Claude Code, 2026-12-10) Gemini prompts for species character sheets:** `docs/species_reference_prompts.md` has 16 prompts (Nano Banana 3) covering the 13 races. Goblinkind is split into Goblin, Hobgoblin and Moblin, and the Elves into Light and Dark.
+  - Each sheet has FRONT / BACK / SIDE and one ACTION pose, using `arthur_concept.jpg` as the style and layout reference.
+  - The Whisp prompt also attaches `ari_whisp_concept.jpg`, and the Florakin prompt also attaches `peapod_charsheet.jpg`.
+  - Save results to `art_raw/sources/species_<file>_charsheet.jpg`. Each sheet needs the user's approval.
+- **(Claude Code, 2026-12-09) Classic Peapod v4 (32×32) — rejected; the user keeps the current Peapod (2026-12-13).**
+  - Design source: `art_raw/sources/peapod_v4_reference.webp` (round pod head, spiky leaf crown + curled tendril, angry gold eyes, round cannon mouth front / trumpet snout side, moss thorax, thin spider legs with brown claws).
+  - Builder: `art_raw/scripts/build_peapod_v4_ref_claude.py` (ASCII part maps + procedural 1 px legs → 4x paint → Aseprite CLI snap + quantize → Aseprite sheet pack; work files in `art_raw/work/peapod_v4/`). `--model` renders a quick one-frame-per-anim board.
+  - Candidates (drop-in grids, rows down/up/right, ground y=29): `art_raw/candidates/peapod_{idle,walk,spit,stunned}_v4_32x32.png` (6/6/5/6 frames). QA 14–15 colours, 0 off-palette, no-copy PASS.
+  - Previews: `art_raw/previews/peapod_v4_vs_current_compare.gif` (current vs v4, all anims, 3 directions), per-anim sheets and per-direction GIFs `peapod_*_v4_32x32_*`.
+  - On approval: copy over `assets/r0_placeholder/peapod_*_32x32.png`, back up the old ones in `art_raw/backups/`, and check the muzzle offsets in `data/peapod_r0_classic_animations.json` (v4 mouth sits at about (0,-11) down / (11,-14) right). Variants (acorn/blossom/sunband) are not redrawn yet.
+  - Note: the uncommitted 64 px `assets/sprites/enemies/peapod_*_64x64.png` changes on `art/peapod-sheet-rework` were left untouched.
+- **(Claude Code, 2026-12-10) Gemini prompts for enemy character sheets:** `docs/enemy_reference_prompts.md` has the prompts (Nano Banana 3).
+  - The user's new Peapod sheet is saved as `art_raw/sources/peapod_charsheet.jpg`. It is the style and layout reference: FRONT / BACK / SIDE on top, ATTACK and DEATH below, white background, title at the top left.
+  - One sheet prompt per enemy (#2–19, plus 4 Glintgrabber thieves), each with its own attack and death pose, plus a front-view variants prompt where the enemy has variants.
+  - Save results to `art_raw/sources/<file>_charsheet.jpg`. Each sheet needs the user's approval before sprite work starts.
 - **(Claude Code, 2026-12-09) Enemy roster decided:** `docs/enemy_roster.md` lists the 20 base enemy archetypes. Each entry has its home region, size, behaviour loop, the tool or weapon that counters it, and its variants (about 45 variants in all).
   - **User decisions:**
     - Keep all 20.
@@ -545,8 +575,8 @@
 - **Next up (16 px reboot, branch `reboot/16px`; Neo first):**
   - **Section 7 decided (2026-11-28):** keep 320×180; every character ≤ 20 colours in fixed slots (Neo's 16 slots plus 4 spare, the gold pin shares slot 7); sel-out on lit hair and shoulder edges; idle = hold + blink with `idle_fidget` every 3rd cycle; animation JSON gets `durations` + `events`; no near-black on ground; `CanopyOverlay` holds crowns, eaves and rails, and a crown fades to 60 % while Neo is under it; a fixed atlas slot layout per terrain family.
   - **Claude Code:** A4 is approved and installed (2026-12-01); C4 and C5 are built (see above). **A5** is approved and installed. Next: the user checks `perfect_screen.tscn` with F6.
-  - ~~**The user / Antigravity / Claude Code:** review Task A4~~ (done) (`art_raw/previews/perfect_screen_mock_1x_4x.png` + `assets/tilesets/*/*_v2*` + `layout.json` + `data/animated_tiles.json`) on branch `art/perfect-screen-tilekit`. Approve merge to `main`, then **C4** (`OverworldTerrain` layers & `animated_tiles.json`) / **C5** (build the `20×11` perfect screen) and **A5** (ambient life). Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
-  - **The user / Antigravity / Claude Code:** Task A3 (`art_raw/previews/neo_v2_all_sheets_4x.png`, 8× animated GIFs, and the 9 `assets/r0_placeholder/*_v2_32x32.png` sheets) is **APPROVED (2026-11-28)**, merged to `main` and wired in game (C3, 2026-11-29). The A3+ v3 motion pass is wired too (C3, 2026-12-01). Ready for Antigravity to start **R1.5 task A4** (terrace & waterfall ground tiles) when prompted. Later, bring Arthur (23 colours) and Andres (22–23) down to ≤ 20 as `_v2` proposals.
+  - ~~**The user / Antigravity / Claude Code:** review Task A4~~ (done) (`art_raw/previews/perfect_screen_mock_1x_4x.png` + `assets/tilesets/*/*_v2*` + `layout.json` + `data/animated_tiles.json`) on branch `art/perfect-screen-tilekit`. Approve merge to `main`, then **C4** (`OverworldTerrain` layers & `animated_tiles.json`) / **C5** (build the `20×11` perfect screen) and **A5** (ambient life).
+  - **The user / Antigravity / Claude Code:** Task A3 (`art_raw/previews/neo_v2_all_sheets_4x.png`, 8× animated GIFs, and the 9 `assets/r0_placeholder/*_v2_32x32.png` sheets) is **APPROVED (2026-11-28)**, merged to `main` and wired in game (C3, 2026-11-29). The A3+ v3 motion pass is wired too (C3, 2026-12-01). Ready for Antigravity to start **R1.5 task A4** (terrace & waterfall ground tiles) when prompted.
   - **Claude Code (proposed `data/neo_r0_animations.json` timing for C1 / C3 once A2 is approved):**
     - `idle` hold `2.5–4.0 s` randomized in code, blink `80 ms + 50 ms`; `idle_fidget` every 3rd idle cycle; `walk` `8 fps`. Socket anchors in `data/neo_r0_socket_anchors.json` remain valid (`32×32`, foot pivot `(16, 30)`).
     ```json
